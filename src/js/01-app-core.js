@@ -250,9 +250,7 @@ async function madaLoadMeta(extra){
   const authors=[...new Set(posts.map(p=>p.author_id).filter(Boolean))];
   const u=madaCurrentUser.id;
   MM={likes:{},mine:{},cm:{},saved:{},saves:{},shares:{},rps:{},fol:{}};
-  // Chunk IN lists so a long feed cannot produce an oversized request URL.
-  // Counts still need one row per reaction/comment until an aggregate RPC exists;
-  // see docs/PERFORMANCE-SCALING.md for the proposed server-side contract.
+  // Chunk IN lists; see docs/PERFORMANCE-SCALING.md.
   const fetchIn=async(table,cols,col,vals,apply)=>{
     const out=[];
     for(let i=0;i<vals.length;i+=100){

@@ -8,9 +8,7 @@ const inner=(k,st,label)=>{
  if(st==="on")return '<span class="ai-wv" aria-hidden="true"><i></i><i></i><i></i></span><span class="ic">'+IC.stop+'</span>'+t;
  return '<span class="ic">'+(IC[k]||IC.sum)+'</span>'+t};
 window.madaAiChip={IC,
- // One shared AI actions row per post card, placed after the post text and
- // its "read more" toggle; summarize/explain decorators both append here so
- // the chips sit side by side instead of stacking around "read more".
+ // Shared AI actions row per post card, after text/read-more.
  row:(a,p)=>{let r=a.querySelector(":scope > .ai-post-row, .ai-post-row");
   if(!r){r=document.createElement("div");r.className="ai-ps ai-post-row";
    const n=p.nextElementSibling;(n&&n.hasAttribute("data-more")?n:p).insertAdjacentElement("afterend",r)}
