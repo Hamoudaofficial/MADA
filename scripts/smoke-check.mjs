@@ -34,7 +34,12 @@ ok(at("17-liquid-glass.js") > at("16-mentions.js"), "liquid glass specular scrip
 {const cssBytes=readdirSync(join(root,"src/styles")).filter(f=>f.endsWith(".css")).reduce((s,f)=>s+Buffer.byteLength(read("src/styles/"+f)),0);
  const jsBytes=readdirSync(join(root,"src/js")).filter(f=>f.endsWith(".js")).reduce((s,f)=>s+Buffer.byteLength(read("src/js/"+f)),0);
  ok(cssBytes<=275000,`CSS budget holds (${cssBytes} <= 275000 bytes)`);
- ok(jsBytes<=475000,`JS budget holds (${jsBytes} <= 475000 bytes)`);}
+ ok(jsBytes<=475000,`JS budget holds (${jsBytes} <= 475000 bytes)`);
+ // One shared confirm dialog only: comment deletion delegates to madaAsk
+ // (13-ask-dialog.js) instead of carrying a second copy of the dialog.
+ const cd=read("src/js/11-comment-delete.js");
+ ok(cd.includes("window.madaAsk?madaAsk(msg,sub)"),"comment delete reuses shared madaAsk dialog");
+ ok(!cd.includes("cm-dlg-b"),"comment delete has no duplicate dialog markup");}
 {const lg=read("src/styles/28-liquid-glass.css");
  ok((lg.match(/backdrop-filter:/g)||[]).length<=20,"liquid glass blur declarations are capped");
  ok(lg.includes("prefers-reduced-transparency")&&lg.includes("forced-colors"),"liquid glass accessibility fallbacks present");
@@ -121,6 +126,10 @@ ok(aiApi.includes("/functions/v1/mada-ai-credit") && aiApi.includes("user.token"
 ok(aiApi.includes("OPENROUTER_API_KEY") && aiApi.includes("SAMBANOVA_API_KEY") && aiApi.includes("openrouter/free"), "Groq+OpenRouter+SambaNova merged, keys from env only");
 ok(aiApi.includes('m.endsWith(":free")'), "OpenRouter paid models can never be configured");
 ok(aiApi.includes("provider-health") && aiApi.includes("probe(p)"), "provider key health check exists");
+ok(aiApi.includes("!admins.length || !admins.includes(u.id)"), "provider-health fails closed without an admin list");
+{ const chatFn = aiApi.slice(aiApi.indexOf("async function chat")); ok(chatFn.indexOf("inFlight.add(user.id)") > -1 && chatFn.indexOf("inFlight.add(user.id)") < chatFn.indexOf("await takeQuota(user.id)"), "chat takes the per-user lock before quota awaits"); }
+ok((aiApi.match(/inFlight\.add\(user\.id\)/g) || []).length === 2, "assist/psum share the per-user AI concurrency lock");
+ok(aiApi.includes('typeof b.conversation_id === "string"'), "chat validates conversation_id type and shape before querying");
 ok(read("docs/AI-PROVIDERS.md").includes("No free AI API is unlimited"), "provider limits documented honestly");
 ok(aiApi.includes("openai/gpt-oss-120b") && aiApi.includes("openai/gpt-oss-20b") && aiApi.includes("qwen/qwen3.8-27b") && !aiApi.includes("llama-3.3-70b-versatile"), "Groq chain uses live free models, retired Llama removed");
 ok(aiApi.includes("nvidia/nemotron-3-ultra-550b-a55b:free") && aiApi.includes("google/gemma-4-31b-it:free") && aiApi.includes("gemma-4-31B-it"), "OpenRouter :free and SambaNova gemma alternatives in chain");
@@ -138,7 +147,8 @@ ok(read("index.html").includes("interactive-widget=resizes-content"), "viewport 
  ok(idx.includes("html:not(.mada-ready) :is(#app,#nav,#sheet,#toast,#madaAuthModal,#madaOff,#madaMaint,#madaNetBar){visibility:hidden!important}"),"FOUC gate hides app, mobile nav, auth and overlays until ready");
  ok(idx.includes("function cssReady")&&idx.includes('classList.add("mada-ready")'),"reveal waits for late stylesheets (AI/design layers) before showing UI");
  ok(idx.includes("},2500)}")&&idx.includes("setTimeout(function(){window.madaBoot()},6000)"),"FOUC gate has CSS and boot failsafe timeouts, never hides forever");
- ok(idx.includes("<noscript><style>#mada-loader{display:none!important}</style></noscript>"),"noscript hides loader instead of trapping the page");}
+ ok(idx.includes("<noscript><style>#mada-loader{display:none!important}</style></noscript>"),"noscript hides loader instead of trapping the page");
+ ok(idx.includes("Math.max(0,250-(Date.now()-t0))")&&!idx.includes("Math.max(0,800-")&&idx.indexOf('classList.add("mada-ready")')<idx.indexOf("Math.max(0,250-"),"loader minimum is 250ms and reveal still waits for cssReady before it fades");}
 {const lg=read("src/styles/28-liquid-glass.css");
  ok(lg.includes("تناسق الهاتف الكامل")&&lg.includes("--m-pad:16px")&&lg.includes("--m-r:20px"),"mobile consistency tokens unify spacing and radius");
  ok(lg.includes("header,.ai-h{min-height:52px")&&lg.includes(".post,.card,.sb-card,.ai-sug,.msec,.empty{border-radius:var(--m-r)"),"mobile AI header and cards match other sections");
@@ -307,14 +317,16 @@ try {
 }
 
 
-// Cache/versioning: HTML revalidates always; /src assets carry a content
-// hash version and are immutable-cached, so the first refresh after a
-// deploy shows the update with no manual cache clearing and no polling.
+// Cache/versioning: HTML revalidates always; each /src asset carries its
+// own content-hash version and is immutable-cached, so the first refresh
+// after a deploy shows the update with no manual cache clearing, and
+// changing one file invalidates only that file's cache entry.
 {
-  const { assetVersion } = await import("./version-assets.mjs");
-  const v = assetVersion();
-  ok(assetRefs.length >= 49 && assetRefs.every(r => r.endsWith("?v=" + v)),
-    `all ${assetRefs.length} asset refs versioned with current content hash ${v} (run npm run assets:version after src changes)`);
+  const { fileVersion } = await import("./version-assets.mjs");
+  ok(assetRefs.length >= 49 && assetRefs.every(r => r.endsWith("?v=" + fileVersion(r))),
+    `all ${assetRefs.length} asset refs versioned with their own current content hash (run npm run assets:version after src changes)`);
+  ok(new Set(assetRefs.map(r => r.split("?v=")[1])).size > 1,
+    "asset versions are per-file, not one shared hash for all of src");
   const vc = JSON.parse(read("vercel.json"));
   const hdr = src => (vc.headers.find(h => h.source === src)?.headers || [])
     .find(h => h.key === "Cache-Control")?.value || "";
@@ -678,14 +690,19 @@ try {
   ok(!layer.includes("linear-gradient"), "profile/follow layer uses no gradients");
 }
 
-{ // voice chat avatar (blueprint mode, lazy state videos)
+{ // voice chat avatar (plain black mode, lazy state videos)
   const v = read("src/js/08-ai-voice.js"), c = read("src/styles/22-ai-voice.css");
   ok(v.includes('poster="/assets/avatar/poster.jpg"') && v.includes('preload="none"')
     && v.includes('"/assets/avatar/"+AV[Z.st]+".mp4"')
     && v.includes('thinking:"listening"') && v.includes('data-aiv="mute"')
     && !v.includes("aiv-orb"), "voice avatar: poster, lazy state videos, mute, no orb");
-  ok(c.includes(".aiv-frame{") && c.includes("#04182e") && !c.includes(".aiv-orb"),
-    "voice blueprint background and avatar frame");
+  ok(c.includes(".aiv-frame{") && c.includes("background:#000") && !c.includes("aiv-bg")
+    && !c.includes("linear-gradient(rgba(96,180,255") && !v.includes("aiv-tag"),
+    "voice plain black background, clean avatar frame, no blueprint");
+  ok(v.includes('class="aiv-ty" hidden') && v.includes('closest(".aiv-ty")') === false
+    && v.includes('classList.contains("aiv-ty")') && v.includes("submit(tx)")
+    && !v.includes('a==="type"){end()'),
+    "voice typing stays in-screen and sends via voice path");
   const { statSync } = await import("node:fs");
   for (const f of ["idle.mp4","listening.mp4","speaking.mp4","poster.jpg"]) {
     const n = statSync(join(root,"assets/avatar",f)).size;

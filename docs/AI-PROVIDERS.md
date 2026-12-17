@@ -44,8 +44,11 @@ so no balance can ever be charged by accident.
 
 ## Testing a key before relying on it
 
-`POST /api/ai/provider-health` with a signed-in user's bearer token (admin
-only when `AI_ADMIN_USER_IDS` is set) sends one tiny `ping` request
+`POST /api/ai/provider-health` with a signed-in admin's bearer token sends
+one tiny `ping` request. It fails closed: unless `AI_ADMIN_USER_IDS` is set
+and contains the caller's user id, it returns 403 — provider configuration
+and status are never exposed to ordinary signed-in users, and nobody else
+can trigger probe requests against the provider keys. The check
 (max 1 output token) to each configured provider and returns per provider:
 `configured`, `ok`, HTTP `status`, `model`, and `alternatives` (how many models that provider contributes to the chain; only the first is probed, so the check burns one request per provider). Keys and provider error
 bodies are never returned. Results are cached 5 minutes so the check
