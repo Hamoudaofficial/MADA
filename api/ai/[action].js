@@ -45,7 +45,7 @@ async function authUser(req) {
     const r = await fetch(E.SUPABASE_URL + "/auth/v1/user", { signal: AbortSignal.timeout(5000), headers: { apikey: E.SUPABASE_ANON_KEY, Authorization: "Bearer " + tok } });
     if (!r.ok) return null;
     const u = await r.json();
-    return u && u.id ? { id: u.id } : null;
+    return u && u.id ? { id: u.id, token: tok } : null;
   } catch (e) { return null; }
 }
 
@@ -63,17 +63,16 @@ const refundQuota = uid => q("update ai_usage set requests=greatest(requests-1,0
 async function quotaInfo(uid) {
   const r = await q("select requests from ai_usage where user_id=$1 and day=current_date", [uid]);
   const d = new Date(); const reset = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1));
-  return { used: r[0] ? r[0].requests : 0, limit: limitFor(uid), resets_at: reset.toISOString(), credits_deduction: !!E.SUPABASE_SERVICE_ROLE_KEY, msg_cost: await msgUnits() };
+  return { used: r[0] ? r[0].requests : 0, limit: limitFor(uid), resets_at: reset.toISOString(), credits_deduction: !!(E.SUPABASE_SERVICE_ROLE_KEY || (E.SUPABASE_URL && E.SUPABASE_ANON_KEY)), msg_cost: await msgUnits() };
 }
 
 /* ---------- AI plan-credit deduction (Supabase) ----------
-   The chat server historically deducted ONLY the Neon daily message quota;
-   plan credits (ai_plans/ai_topup_packs/user_ai_state, shown in
-   subscriptions) were never touched, so a paid balance never decreased.
-   Deduction runs through the ai_consume RPC with the service-role key.
-   Until SUPABASE_SERVICE_ROLE_KEY is set in Vercel (and ai_consume/ai_refund
-   verified in the DB — see docs/AI-CREDIT-DEDUCTION.md) this is a no-op and
-   quotaInfo reports credits_deduction:false so the UI stays honest. */
+   Deduction runs through the ai_consume RPC. Preferred path: the
+   mada-ai-credit Edge Function, where Supabase injects the service-role key
+   itself — the key is never copied to Vercel. We forward the user's own
+   access token plus the existing anon key; the function verifies identity
+   and deducts only for that user. If SUPABASE_SERVICE_ROLE_KEY is set in
+   Vercel anyway, the direct RPC path below is used instead. */
 let _cfgCache = { at: 0, units: 1 };
 async function msgUnits() {
   if (Date.now() - _cfgCache.at < 60000) return _cfgCache.units;
@@ -96,17 +95,27 @@ async function rpcAdmin(name, body) {
   return { ok: r.ok, data, message: (data && (data.message || data.hint)) || "" };
 }
 // Returns {skipped} | {ok,units,credits} | {error:"insufficient_ai_credits"|"fair_use_exceeded"|"providers_busy"}
-async function consumeCredits(uid) {
-  if (!E.SUPABASE_SERVICE_ROLE_KEY) return { skipped: true };
+async function creditCall(user, action, units) {
+  if (E.SUPABASE_SERVICE_ROLE_KEY) return rpcAdmin(action === "consume" ? "ai_consume" : "ai_refund", { p_user: user.id, p_units: units });
+  if (!E.SUPABASE_URL || !E.SUPABASE_ANON_KEY || !user.token) return null;
+  const r = await fetch(E.SUPABASE_URL + "/functions/v1/mada-ai-credit",
+    { method: "POST", signal: AbortSignal.timeout(6000),
+      headers: { apikey: E.SUPABASE_ANON_KEY, Authorization: "Bearer " + user.token, "Content-Type": "application/json" },
+      body: JSON.stringify({ action, units }) });
+  const data = await r.json().catch(() => null);
+  return { ok: r.ok, status: r.status, data, message: (data && (data.error || data.message || data.hint)) || "" };
+}
+async function consumeCredits(user) {
   const units = await msgUnits();
-  const r = await rpcAdmin("ai_consume", { p_user: uid, p_units: units }).catch(() => null);
-  if (!r) return { error: "providers_busy" };
+  const r = await creditCall(user, "consume", units).catch(() => null);
+  if (!r) return { skipped: true };
+  if (r.status === 404) return { skipped: true }; // Edge Function not deployed yet: never block chat
   if (!r.ok) return { error: /insufficient_ai_credits/.test(r.message) ? "insufficient_ai_credits" : /fair_use_exceeded/.test(r.message) ? "fair_use_exceeded" : "providers_busy" };
   const d = r.data || {};
   return { ok: true, units: d.unlimited ? 0 : units, credits: typeof d.credits === "number" ? d.credits : null, unlimited: !!d.unlimited };
 }
-const refundCredits = (uid, units) => (E.SUPABASE_SERVICE_ROLE_KEY && units > 0)
-  ? rpcAdmin("ai_refund", { p_user: uid, p_units: units }).catch(() => {}) : Promise.resolve();
+const refundCredits = (user, units) => (units > 0)
+  ? creditCall(user, "refund", units).catch(() => {}) : Promise.resolve();
 
 /* ---------- providers ---------- */
 const have = { gemini: () => !!E.GEMINI_API_KEY, groq: () => !!E.GROQ_API_KEY, openrouter: () => !!E.OPENROUTER_API_KEY, sambanova: () => !!E.SAMBANOVA_API_KEY, cloudflare: () => !!(E.CF_ACCOUNT_ID && E.CF_API_TOKEN) };
@@ -390,7 +399,7 @@ async function complete(user, req, prompt, sys) {
   const order = pickOrder(prompt, { private: false, region: blockedRegion(req.headers["x-vercel-ip-country"]), attachments: false });
   if (!order.length) return null;
   if (!(await takeQuota(user.id))) return "quota";
-  const charge = await consumeCredits(user.id);
+  const charge = await consumeCredits(user);
   if (charge.error) { await refundQuota(user.id); return charge.error; }
   let out = "";
   try {
@@ -400,7 +409,7 @@ async function complete(user, req, prompt, sys) {
       if (ev.fail) break;
     }
   } catch (e) {}
-  if (!out.trim()) { await refundQuota(user.id); await refundCredits(user.id, charge.units || 0); return null; }
+  if (!out.trim()) { await refundQuota(user.id); await refundCredits(user, charge.units || 0); return null; }
   return out.trim().slice(0, 4000);
 }
 async function assist(req, res) {
@@ -476,7 +485,7 @@ async function chat(req, res) {
   if (!order.length) return res.status(503).json({ error: region ? "region_restricted" : "providers_busy" });
   if (inFlight.has(user.id)) return fail(res, 429, "rate_limited");
   if (!(await takeQuota(user.id))) return fail(res, 429, "quota_exceeded");
-  const charge = await consumeCredits(user.id);
+  const charge = await consumeCredits(user);
   if (charge.error) { await refundQuota(user.id); return fail(res, charge.error === "providers_busy" ? 503 : 402, charge.error); }
   inFlight.add(user.id);
   try {
@@ -520,12 +529,12 @@ async function chat(req, res) {
       await q("update ai_conversations set updated_at=now() where id=$1", [conv]).catch(() => {});
       ev("done", { engine, quota: await quotaInfo(user.id).catch(() => null), credits: charge.skipped ? null : { charged: charge.units || 0, balance: charge.credits, unlimited: !!charge.unlimited } });
     } else if (!ac.signal.aborted) {
-      if (failed) { await refundQuota(user.id); await refundCredits(user.id, charge.units || 0); }
+      if (failed) { await refundQuota(user.id); await refundCredits(user, charge.units || 0); }
       ev("error", { code: "providers_busy" });
     }
     res.end();
   } catch (e) {
-    await refundQuota(user.id); await refundCredits(user.id, charge.units || 0);
+    await refundQuota(user.id); await refundCredits(user, charge.units || 0);
     if (!res.headersSent) return fail(res, 503, "providers_busy");
     res.write(`event: error\ndata: ${JSON.stringify({ code: "providers_busy" })}\n\n`); res.end();
   } finally { inFlight.delete(user.id); }
