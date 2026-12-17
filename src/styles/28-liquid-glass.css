@@ -105,3 +105,19 @@ html[data-glass="on"] :is(.sb-cta,.btn:not(.btn-ghost)){
     -webkit-backdrop-filter:none;backdrop-filter:none;forced-color-adjust:none;
   }
 }
+
+/* ---- frame-smoothness / lag tier (measured: blur+refraction+card paint) ---- */
+.post{content-visibility:auto;contain-intrinsic-size:auto 340px}
+@media (max-width:640px){
+  html[data-glass="on"]{--lg-blur:blur(11px) saturate(1.6) brightness(1.06)}
+}
+html[data-perf="low"][data-glass="on"]{--lg-blur:blur(7px) saturate(1.35) brightness(1.04)}
+html[data-perf="low"][data-glass="on"][data-refract] :is(nav#nav,.tabs,#toast){
+  -webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);
+}
+html[data-perf="low"][data-glass="on"] :is(.post,.card,.sb-pl,.sb-card,.sb-lv,.st-card,.mc,.msec,.note,.au-card){
+  box-shadow:var(--lg-rim),0 4px 12px rgba(0,0,0,.2);
+}
+html[data-perf="low"][data-glass="on"] :is(.ib,.pill,.btn,.sb-cta,.seg button,.tabs button,nav button,.gb,.fol){
+  transition:transform .28s var(--lg-spring),filter .2s;
+}

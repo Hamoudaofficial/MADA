@@ -107,3 +107,22 @@ html[data-glass="on"] .ai-dots i{box-shadow:0 0 8px color-mix(in srgb,#22d3ee 55
 @keyframes aiWord{from{opacity:0}to{opacity:1}}
 @keyframes aiEnd{from{opacity:1}to{opacity:0}}
 @media (prefers-reduced-motion:reduce){.ai-dots i{animation:none;opacity:.8;transform:none}.ai-w{animation:none}.ai-live::after{animation:none}.ai-live.ai-end::after{animation:none;opacity:0}}
+.ai-modes{display:flex;align-items:center;gap:8px;padding:6px 2px;flex-wrap:wrap}
+.ai-modes small{color:var(--mut);font-size:.72rem}
+.ai-acts{display:inline-flex;gap:2px;align-items:center}
+.ai-qbar{display:block;height:4px;border-radius:99px;background:color-mix(in srgb,var(--mut) 25%,transparent);overflow:hidden;margin:0 auto 6px;max-width:320px}
+.ai-qbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#6366f1,#d946ef);transition:width .4s ease}
+.ai-assistant h4{margin:.5em 0 .3em;font-size:1em}
+.ai-assistant p{margin:.35em 0}
+.ai-assistant ul,.ai-assistant ol{margin:.35em 0;padding-inline-start:1.3em}
+.ai-assistant li{margin:.2em 0}
+.ai-assistant blockquote{margin:.4em 0;padding:.2em .8em;border-inline-start:3px solid #6366f1;color:var(--mut)}
+.ai-assistant hr{border:0;border-top:1px solid var(--line);margin:.6em 0}
+@media (prefers-reduced-motion:reduce){.ai-qbar i{transition:none}}
+#aiFab{position:fixed;inset-inline-end:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;width:54px;height:54px;border-radius:50%;border:1px solid color-mix(in srgb,#fff 35%,transparent);background:linear-gradient(135deg,#22d3ee,#6366f1 55%,#d946ef);box-shadow:0 10px 30px rgba(99,102,241,.45),inset 0 1px 0 rgba(255,255,255,.5);display:grid;place-items:center;cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+#aiFab svg{width:26px;height:26px}
+#aiFab:active{transform:scale(.92)}
+#aiFab[hidden]{display:none}
+.ai-comp-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.ai-comp-bar small{color:var(--mut);font-size:.7rem}
+@media (prefers-reduced-motion:reduce){#aiFab{transition:none}}
