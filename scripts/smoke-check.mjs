@@ -153,6 +153,7 @@ ok(ai.includes("كيف أقدر أساعدك؟") && ai.includes("ai-sug") && ai.
 ok(lgAi.includes(".ai-rm{width:100%;max-width:760px") && lgAi.includes(".ai-assistant{background:transparent;border:0;box-shadow:none"), "AI conversation is a centered reading column, assistant reply without heavy bubble");
 ok(lgAi.includes(".ai-user{max-width:min(78%,560px)") && lgAi.includes("background:var(--card2);color:var(--tx)"), "AI user message is a calm neutral bubble");
 ok(lgAi.includes(".ai-comp{width:100%;max-width:760px") && lgAi.includes("border-radius:28px") && ai.includes("اسأل MADA AI"), "AI composer is a floating capsule with ask placeholder");
+ok(lgAi.includes(".ai-comp{background:var(--card2);border:0;border-radius:28px") && lgAi.includes("#app .cbar textarea{background:var(--card2);border:0;border-radius:26px"), "message composers are familiar borderless soft surfaces");
 ok(lgAi.includes('html[data-glass="off"] .ai-comp') && lgAi.includes(".ai-chips{display:grid;grid-template-columns:1fr 1fr"), "AI page respects glass off and suggestion grid");
 ok(aiCss.includes(".ai-h{display:flex") && aiCss.includes("height:52px") && aiCss.includes(".ai-mode[aria-pressed"), "AI layout keeps messages as the hero with compact fixed bars");
 
