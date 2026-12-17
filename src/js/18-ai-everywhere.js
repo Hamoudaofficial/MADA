@@ -32,7 +32,7 @@ function decorateComposer(root){
  const ta=root.querySelector&&root.querySelector("#cx");
  if(!ta||ta.dataset.aiw)return;ta.dataset.aiw="1";
  const bar=document.createElement("div");bar.className="ai-comp-bar";
- bar.innerHTML=[["improve",L("✨ حسّن الصياغة","✨ Improve")],["title_tags",L("🏷 عنوان ووسوم","🏷 Title & tags")]].map(([m,t])=>`<button type="button" class="ai-chip sm" data-aiw="${m}">${t}</button>`).join("")+`<small>${L("يستهلك من حصة AI اليومية عند الضغط فقط","Uses daily AI quota only when tapped")}</small>`;
+ bar.innerHTML=[["improve","spark",L("حسّن الصياغة","Improve")],["title_tags","tag",L("عنوان ووسوم","Title & tags")]].map(([m,icn,t])=>`<button type="button" class="ai-chip sm" data-aiw="${m}">${ic(icn)}${t}</button>`).join("")+`<small>${L("يستهلك من حصة AI اليومية عند الضغط فقط","Uses daily AI quota only when tapped")}</small>`;
  ta.insertAdjacentElement("afterend",bar);
 }
 // Explain button on long posts + profile summary chip
@@ -40,7 +40,7 @@ function decoratePosts(root){
  root.querySelectorAll&&root.querySelectorAll("article.post[data-pid]:not([data-aix])").forEach(a=>{
   a.dataset.aix="1";const p=a.querySelector(".pb");if(!p||(p.textContent||"").trim().length<200)return;
   const w=document.createElement("div");w.className="ai-ps";
-  w.innerHTML=`<button type="button" class="ai-chip sm" data-aiexplain>${L("💡 اشرح بالذكاء الاصطناعي","💡 Explain with AI")}</button>`;
+  w.innerHTML=`<button type="button" class="ai-chip sm" data-aiexplain>${ic("bulb")}${L("اشرح بالذكاء الاصطناعي","Explain with AI")}</button>`;
   p.insertAdjacentElement("afterend",w);
  });
 }
@@ -49,7 +49,7 @@ function decorateProfile(root){
  const bio=root.querySelector&&root.querySelector(".pfc p");
  if(!bio||bio.dataset.aip||(bio.textContent||"").trim().length<20)return;bio.dataset.aip="1";
  const b=document.createElement("button");b.type="button";b.className="ai-chip sm";b.dataset.aiprofile="1";
- b.textContent=L("✨ لخّص هذا الحساب","✨ Summarize this account");
+ b.innerHTML=ic("spark")+L("لخّص هذا الحساب","Summarize this account");
  bio.insertAdjacentElement("afterend",b);
 }
 document.addEventListener("click",async e=>{

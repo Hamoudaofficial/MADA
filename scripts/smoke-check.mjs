@@ -18,7 +18,8 @@ ok(jsFiles.length >= 18, `syntax compiles (${jsFiles.length} files)`);
 
 // 2) Index assets exist and load in the intended order.
 const html = read("index.html");
-const assets = [...html.matchAll(/(?:src|href)="(\/src\/[^"]+)"/g)].map(m => m[1].slice(1));
+const assetRefs = [...html.matchAll(/(?:src|href)="(\/src\/[^"]+)"/g)].map(m => m[1]);
+const assets = assetRefs.map(r => r.slice(1).split("?")[0]);
 ok(assets.length > 40, `index references ${assets.length} local assets`);
 for (const a of assets) ok(existsSync(join(root, a)), `asset exists: ${a}`);
 const at = name => assets.findIndex(a => a.endsWith(name));
@@ -178,6 +179,61 @@ try {
   ok(core.includes("if(!gestured)return") && core.includes("gestured=1"), "long video player only plays after explicit user gesture");
   ok(lg.includes('html[data-glass="off"][data-theme] nav#nav button.add'), "desktop sidebar create button contrast covered with glass off");
   ok(lg.includes('html[data-glass="on"] nav#nav button.add'), "create button vivid with glass on too");
+}
+
+
+// UI icons, not emoji: interface glyphs come from the SVG sprite.
+// Emoji remain only as user content (picker, long-press reactions) and as
+// lookup keys converting legacy DB feature icons to sprite names.
+{
+  const ai = read("src/js/06-ai.js"), ev = read("src/js/18-ai-everywhere.js");
+  const subs = read("src/js/01c-subscriptions.js"), core = read("src/js/01-app-core.js");
+  const base = read("src/styles/01-base.css");
+  for (const id of ["zap","brain","spark","tag","bulb","thumb-up","thumb-down","x","link","infinity","gift"])
+    ok(html.includes(`<symbol id="${id}"`), `sprite has ${id} icon`);
+  ok(ai.includes('ic("zap")') && ai.includes('ic("brain")') && !ai.includes("⚡") && !ai.includes("🧠"), "AI fast/deep modes use SVG icons");
+  ok(ai.includes('ic("thumb-up")') && ai.includes('ic("thumb-down")') && !ai.includes("👍") && !ai.includes("👎"), "AI feedback uses SVG icons with labels");
+  ok(ev.includes('ic("bulb")') && !ev.includes("✨") && !ev.includes("🏷") && !ev.includes("💡"), "AI-everywhere chips use SVG icons");
+  ok(subs.includes('ic("gift")') && subs.includes('ic("check")') && !subs.includes("✓\")") && !subs.includes('esc(g.icon)'), "subscriptions/gifts use SVG icons, DB gift emoji not rendered");
+  ok(!core.includes("🎉") && !core.includes(">✕<") && !core.includes("🔗") && core.includes('ic("x")') && core.includes('ic("link")'), "core close/link/toast glyphs are icons or plain text");
+  ok(!base.includes('content:"✓"'), "tier perk check is an SVG mask, not a glyph");
+  const lp = read("src/js/01b-longpress.js");
+  ok(lp.includes("😂") && core.includes("madaEmoDraw"), "emoji picker and reaction content untouched");
+}
+
+
+// Color system: one primary, sparing accent, neutral surfaces, gradient
+// reserved for logo/primary action/subscriptions hero (docs/COLOR-SYSTEM.md).
+{
+  const lg = read("src/styles/28-liquid-glass.css");
+  ok(lg.includes("--ds-cyan:#35c4d8") && lg.includes("--bg:#0a0c10"), "dark palette: primary cyan on neutral near-black");
+  ok(lg.includes(':root[data-theme="light"]') && lg.includes("--ds-cyan:#0a7286"), "light palette keeps AA primary");
+  ok(lg.includes("--ok:#4cc38a") && lg.includes("--warn:#f0b429") && lg.includes("--bad:#f26d6d"), "fixed semantic colors");
+  const tail = lg.slice(lg.indexOf("MADA color system"));
+  ok(!tail.includes("#d946ef") && !tail.includes("#c026d3") && !tail.includes("#6366f1"), "no indigo/fuchsia gradient in color-system layer");
+  ok(tail.includes("saturate(1.25)"), "glass saturation calmed");
+  ok(tail.includes(".ring{background:var(--ds-cyan)}"), "story ring is solid primary, not gradient");
+}
+
+
+// Cache/versioning: HTML revalidates always; /src assets carry a content
+// hash version and are immutable-cached, so the first refresh after a
+// deploy shows the update with no manual cache clearing and no polling.
+{
+  const { assetVersion } = await import("./version-assets.mjs");
+  const v = assetVersion();
+  ok(assetRefs.length >= 49 && assetRefs.every(r => r.endsWith("?v=" + v)),
+    `all ${assetRefs.length} asset refs versioned with current content hash ${v} (run npm run assets:version after src changes)`);
+  const vc = JSON.parse(read("vercel.json"));
+  const hdr = src => (vc.headers.find(h => h.source === src)?.headers || [])
+    .find(h => h.key === "Cache-Control")?.value || "";
+  ok(hdr("/") === "no-cache", "root HTML is no-cache (revalidate on every refresh)");
+  ok(hdr("/(index.html|sw.js|manifest.json)") === "no-cache", "index/sw/manifest are no-cache");
+  ok(hdr("/src/(.*)").includes("immutable") && hdr("/src/(.*)").includes("max-age=31536000"),
+    "versioned assets are immutable-cached for a year");
+  const sw = read("sw.js");
+  ok(!sw.includes('addEventListener(\'fetch\'') && !sw.includes('addEventListener("fetch"'),
+    "service worker is push-only and never intercepts fetches");
 }
 
 console.log(`\nSMOKE PASS (${checks} checks)`);
