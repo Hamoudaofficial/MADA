@@ -1,4 +1,4 @@
-/* ===== long-press on comments: 3 quick reactions with effects ===== */
+/*long-press on comments: 3 quick reactions with effects*/
 (()=>{const SEL='[data-cm],[data-xc],[data-ra="comment"]',FX={laugh:{e:"😂",n:16,an:"lpl",du:1.5,s:"r1",c:"255,200,60"},love:{e:"😍",n:14,an:"lpv",du:1.7,s:"r2",c:"255,80,140"},fire:{e:"🔥",n:18,an:"lpf",du:1.2,s:"r3",c:"255,120,40"}};
 let t=0,sx=0,sy=0,sw=0,pk=null,pt=0;
 async function save(b,em){try{const u=madaCurrentUser&&madaCurrentUser.id;

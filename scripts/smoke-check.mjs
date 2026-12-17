@@ -192,10 +192,13 @@ ok(core.includes("fbCur") && core.includes("fbDone") && core.includes("rows.leng
 ok(core.includes('x.post_id+"|"') && core.includes("id:n?p.id") && core.includes("p.media_urls"), "reels dedupe by post+src: same link in different posts and multiple videos per post all show");
 ok(core.includes("if(R.done)return madaRLFallback()") && core.includes("i>=ss.length-3)madaRLPage()"), "reels keep loading more near the end after RPC is exhausted");
 ok(!core.includes("code===4)madaRLBad") && core.includes("()=>madaRLRetryBtn(s)"), "reel playback error shows retry, never deletes the slide");
-ok(core.includes("R.navTo=i") && core.includes("R.navUntil") && core.includes("scrollTop-tsi*R.sc.clientHeight"), "reel navigation steps one slide from current index with transition lock, no double-step on swipe");
+ok(core.includes("R.navTo=i") && core.includes("madaRLSettle") && core.includes("Math.abs(i-R.idx)>1") && core.includes("R.drag"), "reel navigation is deterministic: one slide per gesture, locked until settle, never activates >1 away");
+ok(read("src/styles/28-liquid-glass.css").includes(".rls-s{overflow:hidden;touch-action:none") && core.includes("touchmove") && core.includes("vel>500"), "reels container has no native scroll/snap to add a step; manual drag clamped to one slide with intent threshold");
+ok(core.includes("s._em=Date.now()+900") && core.includes('nx?"none":"auto"') && core.includes("stall<2&&++n<6"), "reel playback: detach error muted, next slide not preloaded, progress-aware stall window before retry/fail");
+ok(read("src/styles/28-liquid-glass.css").includes(".rl.ready::before{opacity:0}") && core.includes("s.dataset.t=vt"), "reel slide shows designed title/host cover until canplay, not bare black");
 ok(core.includes("madaRLFallback().then") && read("src/styles/28-liquid-glass.css").includes("radial-gradient(120% 80% at 50% 0%"), "failed reel is skipped/refilled and slides have a designed cover backdrop, not bare black");
 ok(core.includes("function madaRLMerge") && core.includes("g!==R.gen") && !core.includes("items:[],idx:-1,busy:0") && !core.includes("R.items=c"), "reels list only grows: cumulative merge, stale async ignored by generation, state kept across exit/return");
-ok(core.includes("madaRLGo") && core.includes('addEventListener("wheel"') && core.includes('"ArrowDown"') && core.includes("touchend") && core.includes('addEventListener("scroll"'), "reels navigate by wheel, arrows, swipe and scroll-snap");
+ok(core.includes("madaRLGo") && core.includes('addEventListener("wheel"') && core.includes('"ArrowDown"') && core.includes("touchend") && core.includes('addEventListener("scroll"'), "reels navigate by wheel, arrows, swipe and guarded scroll");
 ok(core.includes("rl-bg") && core.includes('classList.toggle("wide"') && glass28rl(), "wide reels get blurred extended backdrop");
 function glass28rl(){return read("src/styles/28-liquid-glass.css").includes(".rl.wide .rl-bg{opacity:1}")}
 ok(core.includes("madaVidTitle") && core.includes("vp-title") && core.includes("madaPostBody(p,\"\")"), "feed video posts show a clear title above the player");

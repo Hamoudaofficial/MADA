@@ -123,7 +123,6 @@ function toggleLv(l){if(st.myLv.has(l))return;const s=new Set(st.myLv);s.add(l);
  confirmOp({title:L("تفعيل مستوى الاشتراك","Activate subscription tier"),sub:nm,
  rows:[[L("سعر المستوى للمتابعين","Follower price"),d?num(d.price)+" "+pts+" / "+L("شهر","mo"):L("غير متاح","Unavailable")],[L("الظهور","Visibility"),L("سيظهر لمتابعيك ليشتركوا فيه","Visible to followers so they can subscribe")],[L("الإيقاف","Turning off"),L("لا يمكن إيقافه بعد التفعيل","It cannot be turned off once activated")]],
  cta:L("نعم، فعّل المستوى","Yes, activate"),fn:()=>rpc("creator_set_levels",{p_levels:[...s]}),ok:L("تم تفعيل المستوى","Tier activated")})}
-const lvRow=(d,a)=>`<div class="sb-lv t${d.level}"><div class="sb-row"><b>${esc(d.title_ar)}</b><span>${num(d.price)} ${pts}/${L("شهر","mo")}</span></div><ul class="sb-pk">${(Array.isArray(d.perks)?d.perks:[]).map(f=>`<li>${esc(f)}</li>`).join("")}</ul>${a}</div>`;
 function body(){
  const n=st.notice?`<div class="empty sb-state ${st.notice.kind==="success"?"sb-state-ok":"sb-state-err"}" role="${st.notice.kind==="success"?"status":"alert"}"><p><b>${st.notice.kind==="success"?L("تم بنجاح","Success"):L("النتيجة غير محسومة","Outcome unresolved")}</b></p><p>${esc(st.notice.msg)}</p><button class="btn" data-sb="dismissnotice">${L("حسنًا","OK")}</button></div>`:"";
  return n+body0()}
