@@ -1,23 +1,38 @@
 
 (()=>{
-const A={msgs:[],conv:null,busy:false,draft:"",ctrl:null,list:null,quota:null,quotaState:"idle",engine:""};
+const A={msgs:[],conv:null,busy:false,draft:"",ctrl:null,list:null,quota:null,quotaState:"idle",engine:"",mode:(()=>{try{return localStorage.getItem("madaAiMode")==="deep"?"deep":"fast"}catch(e){return"fast"}})(),fb:{}};
 const gt=async()=>{try{const r=await madaSb.auth.getSession();return(r.data&&r.data.session&&r.data.session.access_token)||""}catch(e){return""}};
 const IL='<svg class="ai-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',IT='<svg class="ai-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
 const listHtml=()=>{const l=A.list;if(!l)return"";const it=l.items;return `<div class="ai-list" role="dialog" aria-label="${L("المحادثات","Chats")}"><h3>${L("المحادثات","Chats")}</h3><div class="ai-lg">${l.loading?think():it&&it.length?it.map(c=>`<div class="ai-li${c.id===A.conv?" on":""}"><button class="o" data-ai-open="${esc(c.id)}"><b dir="auto">${esc(c.title||L("محادثة","Chat"))}</b><small>${esc(new Date(c.updated_at).toLocaleString(S.lang==="ar"?"ar":"en",{dateStyle:"medium",timeStyle:"short"}))}</small></button><button class="x" data-ai-del="${esc(c.id)}" aria-label="${L("حذف المحادثة","Delete chat")}">${IT}</button></div>`).join(""):`<p class="ai-note">${L("لا توجد محادثات محفوظة.","No saved chats.")}</p>`}</div><button class="ai-chip" data-ai-listx>${L("إغلاق","Close")}</button></div>`};
 const ERR={insufficient_ai_credits:["انتهى رصيدك من الذكاء الاصطناعي. اشحن للمتابعة.","Your AI credit has run out. Top up to continue."],fair_use_exceeded:["بلغت حد الاستخدام العادل لليوم.","You reached today’s fair-use limit."],unauthorized:["سجّل الدخول لاستخدام MADA AI.","Sign in to use MADA AI."],quota_exceeded:["انتهت حصتك اليومية. جرّب غدًا.","Daily quota reached. Try again tomorrow."],providers_busy:["الخدمة مشغولة حاليًا. حاول بعد قليل.","The service is busy. Try again shortly."],region_restricted:["هذه الميزة غير متاحة في منطقتك.","Not available in your region."],bad_request:["تعذر إرسال الرسالة.","Couldn’t send the message."],rate_limited:["طلبات كثيرة بسرعة. انتظر قليلًا.","Too many requests. Wait a moment."],not_found:["المحادثة غير موجودة.","Conversation not found."]};
-const SUG=[["لخّص لي نصًا طويلًا","Summarize a long text"],["ساعدني أكتب منشورًا","Help me write a post"],["اشرح لي فكرة بشكل مبسّط","Explain an idea simply"],["اكتب لي كودًا","Write some code"]];
+const SUG=[["اكتب لي منشورًا جذابًا عن فكرتي، وسأخبرك بها","Help me write an engaging post about my idea"],["لخّص لي نصًا سألصقه في نقاط واضحة","Summarize a text I will paste, in clear points"],["اشرح لي فكرة صعبة بمثال من الحياة اليومية","Explain a hard idea with a real-life example"],["راجع خطتي وقل لي أقوى نقاطها وأخطر ثغراتها","Review my plan: strengths and biggest risks"],["عندي مشكلة في المنصة، ساعدني أحلها خطوة بخطوة","I have a problem on the platform, help me fix it step by step"],["اشرح لي أقسام MADA وكيف أستخدم المحفظة والنقاط","Explain MADA sections and how the wallet and points work"]];
 const AILOGO=c=>`<span class="ai-logo ${c||""}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6-5.6-1.9 5.6-1.9z" fill="#fff"/><path d="M18.5 14l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" fill="#fff" opacity=".9"/></svg></span>`;
 const AITAG=()=>`<span class="ai-tag">${L("ذكاء اصطناعي","AI")}</span>`;
 const fmt=x=>{
- let h=esc(x);
- h=h.replace(/```(?:[a-zA-Z0-9_+-]*)\n?([\s\S]*?)```/g,(m,c)=>`<pre dir="ltr"><code>${c.replace(/\n$/,"")}</code></pre>`);
- h=h.replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>");
- return h.replace(/\n/g,"<br>");
+ const blocks=[];
+ let h=esc(x).replace(/```(?:[a-zA-Z0-9_+-]*)\n?([\s\S]*?)```/g,(m,c)=>{blocks.push(`<pre dir="ltr"><code>${c.replace(/\n$/,"")}</code></pre>`);return "\u0001"+(blocks.length-1)+"\u0001"});
+ const inline=t=>t.replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/(^|\s)\*([^\s*][^*\n]*?)\*/g,"$1<i>$2</i>");
+ const out=[];let list=null;
+ const close=()=>{if(list){out.push(list==="ul"?"</ul>":"</ol>");list=null}};
+ for(const raw of h.split("\n")){
+  const ln=raw.trim();
+  const ph=ln.match(/^\u0001(\d+)\u0001$/);
+  if(ph){close();out.push(blocks[+ph[1]]);continue}
+  if(!ln){close();continue}
+  let m;
+  if(m=ln.match(/^#{1,3}\s+(.+)$/)){close();out.push(`<h4>${inline(m[1])}</h4>`)}
+  else if(/^(-{3,}|\*{3,})$/.test(ln)){close();out.push("<hr>")}
+  else if(m=ln.match(/^&gt;\s?(.*)$/)){close();out.push(`<blockquote>${inline(m[1])}</blockquote>`)}
+  else if(m=ln.match(/^[-*•]\s+(.+)$/)){if(list!=="ul"){close();out.push("<ul>");list="ul"}out.push(`<li>${inline(m[1])}</li>`)}
+  else if(m=ln.match(/^\d+[.)]\s+(.+)$/)){if(list!=="ol"){close();out.push("<ol>");list="ol"}out.push(`<li>${inline(m[1])}</li>`)}
+  else{close();out.push(`<p>${inline(ln)}</p>`)}
+ }
+ close();return out.join("");
 };
 const think=()=>`<span class="ai-think" role="status"><span class="ai-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ai-tl">${L("يفكّر…","Thinking…")}</span></span>`;
 const msgHtml=(m,i)=>m.role==="user"
  ?`<div class="ai-rm ai-u"><div class="ai-m ai-user" id="${m.id}">${fmt(m.text)}</div></div>`
- :`<div class="ai-rm ai-a">${AILOGO("sm")}<div class="ai-col"><div class="ai-m ai-assistant${m.err?" ai-err":""}${m.live&&m.text?" ai-live":""}" id="${m.id}">${m.text?fmt(m.text):think()}</div>${!m.live&&m.text&&!m.err?`<button class="ai-cp" data-ai-copy="${i}">${L("نسخ","Copy")}</button>`:""}</div></div>`;
+ :`<div class="ai-rm ai-a">${AILOGO("sm")}<div class="ai-col"><div class="ai-m ai-assistant${m.err?" ai-err":""}${m.live&&m.text?" ai-live":""}" id="${m.id}">${m.text?fmt(m.text):think()}</div>${!m.live&&m.text?`<span class="ai-acts"><button class="ai-cp" data-ai-copy="${i}">${L("نسخ","Copy")}</button>${m.err?`<button class="ai-cp" data-ai-retry>${L("إعادة المحاولة","Retry")}</button>`:`<button class="ai-cp" data-ai-fb="up:${i}" aria-pressed="${A.fb[i]==="up"}">👍</button><button class="ai-cp" data-ai-fb="down:${i}" aria-pressed="${A.fb[i]==="down"}">👎</button>`}</span>`:""}</div></div>`;
 const hero=()=>`<div class="ai-hero"><div class="ai-orb-big" aria-hidden="true"><i></i><i></i>${AILOGO("xl")}</div><h2>${L("كيف أساعدك اليوم؟","How can I help today?")}</h2><p>${L("اكتب سؤالك أو اختر اقتراحًا.","Type a question or pick a suggestion.")}</p><div class="ai-chips">${SUG.map(s=>`<button class="ai-chip" data-ai-chip="${esc(L(s[0],s[1]))}">${esc(L(s[0],s[1]))}</button>`).join("")}</div></div>`;
 let seq=0;
 async function loadQuota(){if(A.quotaState==="loading"||!madaCurrentUser)return;A.quotaState="loading";try{A.quota=await aiCall("/api/ai/quota");window.__aiQ=A.quota;A.quotaState="ready"}catch(e){A.quotaState="error"}draw()}
@@ -25,14 +40,15 @@ const quotaHtml=()=>{const q=A.quota,reset=q&&q.resets_at?new Date(q.resets_at).
  const main=A.quotaState==="loading"?L("جارٍ تحميل حصة الرسائل اليومية من الخادم…","Loading today’s message quota from the server…")
  :A.quotaState==="error"?L("تعذر تحميل حصة الرسائل اليومية؛ رصيد خطة AI الظاهر أعلاه مصدره حساب الاشتراكات.","Could not load the daily message quota; the AI plan balance above comes from your subscription account.")
  :q?L("حصة الرسائل اليومية من الخادم: استخدمت "+q.used+" من "+q.limit+(reset?" · تتجدد "+reset:""),"Daily message quota from the server: "+q.used+" of "+q.limit+" used"+(reset?" · resets "+reset:"")):"";
- return main?`<p class="ai-note" role="status">${esc(main)} ${esc(L("قد يوجّه الخادم الرد بين مزوّدين/نماذج بحسب التوفر؛ لا تُعرض تكلفة وحدات لكل رسالة لأن الخادم لا يعلنها.","The server may route replies between providers/models by availability; no per-message unit cost is shown because the server does not announce one."))}${A.engine?" "+esc(L("آخر محرك رد: ","Last reply engine: ")+A.engine):""}${A.quotaState==="error"?` <button class="ai-chip" data-ai-quota>${L("إعادة تحميل الحصة","Reload quota")}</button>`:""}</p>`:""};
+ const bar=q&&q.limit>0?`<span class="ai-qbar" aria-hidden="true"><i style="width:${Math.min(100,Math.round(100*q.used/q.limit))}%"></i></span>`:"";
+ return main?`<p class="ai-note" role="status">${bar}${esc(main)} ${esc(L("قد يوجّه الخادم الرد بين مزوّدين/نماذج بحسب التوفر؛ لا تُعرض تكلفة وحدات لكل رسالة لأن الخادم لا يعلنها.","The server may route replies between providers/models by availability; no per-message unit cost is shown because the server does not announce one."))}${A.engine?" "+esc(L("آخر محرك رد: ","Last reply engine: ")+A.engine):""}${A.quotaState==="error"?` <button class="ai-chip" data-ai-quota>${L("إعادة تحميل الحصة","Reload quota")}</button>`:""}</p>`:""};
 V.ai=()=>{if(madaCurrentUser&&A.quotaState==="idle")loadQuota();
  const hd=`<header class="ai-h"><button class="ib" data-go="msgs" aria-label="${L("رجوع إلى الرسائل","Back to messages")}">${ic("back")}</button>${AILOGO("hd")}<h1>MADA AI ${AITAG()}</h1>${!A.busy?`<button class="ib" data-ai-list aria-label="${L("المحادثات","Chats")}">${IL}</button>`:""}${A.conv&&!A.busy?`<button class="ib" data-ai-del="${esc(A.conv)}" aria-label="${L("حذف المحادثة","Delete chat")}">${IT}</button>`:""}${A.msgs.length&&!A.busy?`<button class="ib" data-ai-new aria-label="${L("محادثة جديدة","New chat")}">${ic("plus")}</button>`:""}</header>`;
  if(!madaCurrentUser){A.msgs=[];A.conv=null;A.list=null;A.quota=null;A.quotaState="idle";A.engine="";window.__aiQ=null;return hd+`<div class="empty">${ic("star")}<p>${L("سجّل الدخول لاستخدام MADA AI.","Sign in to use MADA AI.")}</p></div>`}
  const aur=`<div class="ai-aurora" aria-hidden="true"><i></i><i></i><i></i></div>`;
  const body=A.msgs.length?A.msgs.map(msgHtml).join(""):hero();
  const btn=A.busy?`<button class="ai-btn" data-ai-stop aria-label="${L("إيقاف","Stop")}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg></button>`:`<button class="ai-btn" data-ai-send ${A.draft&&A.draft.trim()?"":"disabled"} aria-label="${L("إرسال","Send")}">${ic("send")}</button>`;
- return aur+`<div class="ai-page">${hd}${window.madaSubs?madaSubs.meter():""}${quotaHtml()}<p class="ai-note">${L("قد يمر ردّك عبر مزوّدين خارجيين للذكاء الاصطناعي. لا ترسل بيانات حساسة.","Replies may pass through external AI providers. Don’t send sensitive data. AI units are your MADA AI usage balance inside the platform.")}</p><div id="aiLog" class="ai-log" role="log" aria-live="polite">${body}</div>${window.madaAiVoice?madaAiVoice.row():""}<div class="ai-comp"><textarea id="aiIn" rows="1" maxlength="8000" aria-label="${L("اكتب رسالتك","Type your message")}" placeholder="${L("اكتب رسالتك…","Type your message…")}">${esc(A.draft)}</textarea>${window.madaAiVoice?madaAiVoice.mic():""}${btn}</div>${listHtml()}</div>`;
+ return aur+`<div class="ai-page">${hd}${window.madaSubs?madaSubs.meter():""}${quotaHtml()}<p class="ai-note">${L("قد يمر ردّك عبر مزوّدين خارجيين للذكاء الاصطناعي. لا ترسل بيانات حساسة.","Replies may pass through external AI providers. Don’t send sensitive data. AI units are your MADA AI usage balance inside the platform.")}</p><div id="aiLog" class="ai-log" role="log" aria-live="polite">${body}</div><div class="ai-modes" role="group" aria-label="${L("وضع الرد","Reply mode")}"><button class="ai-chip sm" data-ai-mode="fast" aria-pressed="${A.mode==="fast"}">⚡ ${L("سريع","Fast")}</button><button class="ai-chip sm" data-ai-mode="deep" aria-pressed="${A.mode==="deep"}">🧠 ${L("عميق","Deep")}</button><small>${A.mode==="deep"?L("تحليل أعمق للأسئلة المعقدة","Deeper analysis for complex questions"):L("أسرع أول كلمة للأسئلة اليومية","Fastest first word for everyday questions")}</small></div>${window.madaAiVoice?madaAiVoice.row():""}<div class="ai-comp"><textarea id="aiIn" rows="1" maxlength="8000" aria-label="${L("اكتب رسالتك","Type your message")}" placeholder="${L("اكتب رسالتك…","Type your message…")}">${esc(A.draft)}</textarea>${window.madaAiVoice?madaAiVoice.mic():""}${btn}</div>${listHtml()}</div>`;
 };
 const rmq=matchMedia("(prefers-reduced-motion:reduce)");
 const fx=(()=>{const AC=window.AudioContext||window.webkitAudioContext;let cx=null,ok=false;
@@ -66,7 +82,7 @@ async function send(pre){
  draw();
  const ctrl=A.ctrl=new AbortController();
  try{
-  const r=await fetch("/api/ai/chat",{method:"POST",signal:ctrl.signal,headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({message:text,conversation_id:A.conv||undefined})});
+  const r=await fetch("/api/ai/chat",{method:"POST",signal:ctrl.signal,headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({message:text,mode:A.mode,conversation_id:A.conv||undefined})});
   if(!r.ok||!r.body){let c="providers_busy";try{c=(await r.json()).error||c}catch(e){}throw {code:c}}
   const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
   for(;;){
@@ -121,6 +137,9 @@ document.addEventListener("click",e=>{
  else if(b.hasAttribute("data-ai-open"))openConv(b.dataset.aiOpen);
  else if(b.hasAttribute("data-ai-del"))delConv(b.dataset.aiDel);
  else if(b.hasAttribute("data-ai-chip"))send(b.dataset.aiChip);
+ else if(b.hasAttribute("data-ai-mode")){A.mode=b.dataset.aiMode==="deep"?"deep":"fast";try{localStorage.setItem("madaAiMode",A.mode)}catch(e){}draw()}
+ else if(b.hasAttribute("data-ai-retry")&&!A.busy){const u=[...A.msgs].reverse().find(m=>m.role==="user");if(u){A.msgs=A.msgs.filter(m=>!m.err);send(u.text)}}
+ else if(b.hasAttribute("data-ai-fb")){const[k,i]=b.dataset.aiFb.split(":");A.fb[i]=A.fb[i]===k?null:k;try{localStorage.setItem("madaAiFb",JSON.stringify(A.fb))}catch(e){}toast(L("شكرًا، حفظنا تقييمك على هذا الجهاز","Thanks, feedback saved on this device"));draw()}
  else if(b.hasAttribute("data-ai-copy")){const m=A.msgs[+b.dataset.aiCopy];if(m&&navigator.clipboard)navigator.clipboard.writeText(m.text).then(()=>toast(L("تم النسخ","Copied"))).catch(()=>toast(L("تعذر النسخ","Couldn’t copy")))}
 });
 document.addEventListener("input",e=>{const t=e.target;if(t&&t.id==="aiIn"){A.draft=t.value;const sb=document.querySelector("[data-ai-send]");if(sb)sb.disabled=!t.value.trim();t.style.height="auto";t.style.height=Math.min(t.scrollHeight,140)+"px"}});

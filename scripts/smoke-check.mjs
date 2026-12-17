@@ -91,11 +91,38 @@ ok(!subs.includes("st.plans=pl||[]"), "failed plan source does not overwrite dat
 const ai = read("src/js/06-ai.js");
 ok(ai.includes('aiCall("/api/ai/quota")'), "AI daily quota loads from server");
 ok(ai.includes("لا يعلنها"), "AI does not invent per-message unit cost");
+const aiApi = read("api/ai/[action].js");
+ok(aiApi.includes('taskOf') && aiApi.includes('mode === "deep"'), "AI routes by task and fast/deep mode");
+ok(aiApi.includes("فرّق صراحة بين المؤكد والاستنتاج والتخمين"), "AI system prompt separates fact from guess");
+ok(aiApi.includes("budget = 12000"), "AI history uses a bounded context budget");
+const aiEvery = read("src/js/18-ai-everywhere.js");
+ok(aiEvery.includes("aiFab") && aiEvery.includes("data-aiw"), "AI floating entry and composer assistant exist");
+ok(!aiEvery.includes("setInterval(()=>call"), "AI everywhere never auto-spends quota");
+ok(aiApi.includes("platformContext") && aiApi.includes("معرفة المنصة الموثقة"), "AI retrieves documented platform knowledge by keywords");
+ok(aiApi.includes("لا تطلب أبدًا كلمة مرور") && aiApi.includes("لا تختلق ميزات أو أسعارًا"), "platform assistant never asks passwords or invents features/prices");
+ok(aiApi.includes("شراء النقاط بأموال حقيقية غير متاح حاليًا") && aiApi.includes("رفع الفيديو المباشر متوقف حاليًا"), "knowledge states points purchase and direct video upload status");
+ok(ai.includes("عندي مشكلة في المنصة"), "AI starter suggestions include platform problem help");
 
 // 5) Feed video: a failed HLS library load must not poison later retries.
 const core = read("src/js/01-app-core.js");
 ok(core.includes("if(madaVP.lib===pr)madaVP.lib=null"), "HLS library failure clears cached promise");
 ok(core.includes("recoverMediaError"), "HLS media error recovery is wired");
+ok(core.includes("youtube-nocookie.com/embed/"), "YouTube links use nocookie embed facade");
+ok(core.includes("player.vimeo.com/video/"), "Vimeo links use official embed facade");
+ok(core.includes('preload="none"'), "feed video does not preload before press");
+ok(!core.includes("rootMargin:\"300px\""), "feed video no longer auto-loads near viewport");
+ok(core.includes("فتح الرابط الأصلي"), "video failure offers open-original link");
+ok(core.includes("mada_vpos_"), "long video resumes from last position");
+ok(core.includes("rl-prog"), "reels have thin progress bar");
+const idxHtml = read("index.html");
+ok(idxHtml.includes("frame-src https://www.youtube-nocookie.com https://player.vimeo.com"), "CSP allows only YouTube/Vimeo embed frames");
+const glass28 = read("src/styles/28-liquid-glass.css"), glass17 = read("src/js/17-liquid-glass.js"), vidCss = read("src/styles/04-video.css");
+ok(glass28.includes("content-visibility:auto"), "offscreen posts skip rendering (lag fix)");
+ok(glass28.includes('data-perf="low"'), "low-end device tier reduces blur/refraction");
+ok(glass17.includes("scrollT"), "specular highlight pauses during scroll");
+ok(!vidCss.includes(".vp-c{margin:0 8px 8px;border-radius:18px;padding:18px 12px 6px;background:linear-gradient(transparent,color-mix(in srgb,var(--media-bg) 55%,transparent));border:1px solid color-mix(in srgb,var(--on-media) 16%,transparent);-webkit-backdrop-filter"), "no backdrop blur repainting over playing video");
+ok(glass28.includes('html[data-glass="off"] #nav .add') && glass28.includes("color:var(--bg)!important"), "glass-off center create button keeps full contrast");
+ok(glass28.includes(".cp-acts .btn"), "glass-off publish button keeps full contrast");
 
 // 6) Real-money point purchase is unavailable; contact is manual via Help Center.
 ok(core.includes("شراء النقاط بأموال حقيقية غير متاح حاليًا"), "wallet states real-money point purchase is unavailable");
