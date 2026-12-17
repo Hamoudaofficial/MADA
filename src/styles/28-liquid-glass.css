@@ -420,3 +420,51 @@ html[data-glass] nav#nav button.add:focus-visible{
     border:1px solid ButtonText;box-shadow:none}
   html[data-glass] nav#nav button.add .i{color:ButtonText!important;stroke:ButtonText}
 }
+
+/* ===== مدخل AI: كبسولة علوية على الهاتف، جانبي على سطح المكتب (2026-12-17) =====
+   لا AI في الشريط السفلي نهائيًا: الشريط 5 أعمدة متساوية دائمًا،
+   والإنشاء الأوسط السماوي داخل عموده. على الهاتف كبسولة بنفسجية
+   صغيرة في الشريط العلوي بجانب البحث/الإشعارات. */
+@media (max-width:899px){
+  nav#nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+  nav#nav button{min-width:0;padding-inline:2px}
+  nav#nav button span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html[data-glass] nav#nav button.add{
+    width:min(54px,100%);height:auto;aspect-ratio:1/1;
+    min-width:48px;min-height:48px;margin:-16px auto 0}
+  header{gap:6px}
+  header h1{min-width:0}
+  #aiFab{display:inline-flex;align-items:center;gap:5px;flex:none;
+    height:44px;min-height:44px;margin:0;padding:0 11px;border-radius:999px;
+    border:1px solid color-mix(in srgb,var(--ds-violet) 55%,transparent);
+    background:color-mix(in srgb,var(--ds-violet) 22%,var(--card));
+    color:#fff;font-size:.8rem;font-weight:700}
+  :root[data-theme="light"] #aiFab{color:var(--ds-violet-deep)}
+  #aiFab svg{width:17px;height:17px;flex:none;color:var(--ds-violet)}
+  #aiFab .ai-fab-l{display:none}
+}
+@media (max-width:380px){
+  header h1{font-size:1.15rem}
+  /* شاشات ضيقة: أيقونة فقط حتى لا يزحم العنوان/البحث/الإشعارات */
+  #aiFab{padding:0 13px}
+  #aiFab .ai-fab-s{display:none}
+}
+@media (min-width:900px){
+  nav#nav #aiFab{display:flex;align-items:center;gap:12px;color:#fff}
+  :root[data-theme="light"] nav#nav #aiFab{color:var(--ds-violet-deep)}
+  nav#nav #aiFab svg{width:22px;height:22px;flex:none}
+  nav#nav #aiFab[aria-current="page"]{
+    background:color-mix(in srgb,var(--ds-violet) 34%,var(--card));
+    border-color:var(--ds-violet);
+    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ds-violet) 60%,transparent)}
+}
+/* شريحة سياق الصفحة في محرر AI: ظاهرة وقابلة للإزالة، لا قيمة مخفية */
+.ai-ctx{display:inline-flex;align-items:center;gap:5px;max-width:100%;
+  padding-block:4px;padding-inline:10px 6px;border-radius:999px;font-size:.72rem;
+  border:1px solid color-mix(in srgb,var(--ds-violet) 45%,transparent);
+  background:color-mix(in srgb,var(--ds-violet) 16%,var(--card));color:var(--tx)}
+.ai-ctx .i{width:13px;height:13px;color:var(--ds-violet);flex:none}
+.ai-ctx>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ai-ctx button{display:grid;place-items:center;width:22px;height:22px;flex:none;
+  border-radius:50%;color:var(--mut)}
+.ai-ctx button .i{width:12px;height:12px;color:inherit}
