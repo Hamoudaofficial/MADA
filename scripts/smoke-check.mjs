@@ -256,4 +256,17 @@ try {
     "service worker is push-only and never intercepts fetches");
 }
 
+// AI credit capsule: icon + number + unit, low/empty semantic states,
+// tap opens honest details (balance/plan/quota/deduction), animated update.
+{
+  const subs = read("src/js/01c-subscriptions.js");
+  const aiCss = read("src/styles/20-ai.css");
+  ok(subs.includes('class="sb-unit"') && subs.includes('data-sb="balinfo"'), "credit capsule shows unit and opens details");
+  ok(subs.includes("function balinfo()") && subs.includes("حصة رسائل اليوم المتبقية"), "details sheet shows daily quota left");
+  ok(subs.includes("غير مفعّل بعد على الخادم"), "details state deduction honestly until service key");
+  ok(subs.includes("cr<=0") && subs.includes("empty"), "empty-credit state is distinct");
+  ok(aiCss.includes(".sb-meter.bump") && aiCss.includes("prefers-reduced-motion"), "balance update animates, reduced-motion respected");
+  ok(aiCss.includes(".ai-h{display:flex;align-items:center;gap:6px;height:52px"), "AI top bar stays 52px");
+}
+
 console.log(`\nSMOKE PASS (${checks} checks)`);

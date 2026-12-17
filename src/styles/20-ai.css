@@ -177,3 +177,25 @@ html.kb-on .ai-comp{margin-top:4px}
 .ai-lha svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:560px){.ai-h .ai-tag{display:none}}
 @media (max-width:400px){.ai-h .ai-logo.sm{display:none}}
+
+/* كبسولة رصيد AI: أيقونة + رقم + وحدة، حالات انخفاض/نفاد دلالية */
+.ai-h .sb-meter{border-radius:999px;padding:4px 12px 4px 8px}
+[dir=rtl] .ai-h .sb-meter{padding:4px 8px 4px 12px}
+.ai-h .sb-tx{display:flex;align-items:baseline;gap:4px}
+.ai-h .sb-tx b{display:inline-flex;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums}
+.sb-unit{font-size:.72rem;font-weight:600;color:var(--mut)}
+.sb-num{unicode-bidi:isolate}
+.sb-meter .sb-ic{display:grid;place-items:center;width:26px;height:26px;color:var(--ds-violet,#7c6cf0)}
+.sb-meter .sb-ic .i{width:18px;height:18px}
+.sb-meter.mid .sb-unit{color:var(--warn)}
+.sb-meter.lo .sb-unit,.sb-meter.empty .sb-tx b{color:var(--bad,#f26d6d)}
+.sb-meter.bump{animation:sb-bump .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes sb-bump{35%{transform:scale(1.07)}}
+.sb-rows{display:grid;gap:2px;margin:10px 0}
+.sb-row2{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.sb-row2 span{color:var(--mut);font-size:.86rem}
+.sb-row2 b{text-align:end;font-variant-numeric:tabular-nums}
+.sb-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sb-acts .btn{flex:1;min-height:48px}
+@media (prefers-reduced-motion:reduce){.sb-meter.bump{animation:none}}
+@media (max-width:400px){.ai-h .sb-unit{display:none}}
