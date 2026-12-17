@@ -135,7 +135,7 @@ ok(read("index.html").includes("interactive-widget=resizes-content"), "viewport 
 ok(ai.includes("ai-ht") && ai.includes("quotaShort") && ai.includes("madaAiVoice.row()"), "AI header is one compact bar with quota, balance meter and voice icon");
 ok(ai.includes("ai-info") && ai.includes("data-ai-infox") && ai.includes("madaAiInfoX"), "AI privacy note is small, dismissible and empty-state only");
 ok(ai.includes('class="ai-comp">${modes}') && ai.includes("ai-crow"), "AI fast/deep modes are segmented inside the composer");
-ok(aiCss.includes("nav#nav:has(>#aiFab") && !aiCss.includes("#aiFab{position:fixed"), "AI entry is integrated into navigation, not floating over content");
+ok(!aiCss.includes("#aiFab") && read("src/styles/28-liquid-glass.css").includes("header #aiFab{"), "AI entry has one canonical style source, integrated not floating");
 const lgAi = read("src/styles/28-liquid-glass.css");
 ok(ai.includes("كيف أقدر أساعدك؟") && ai.includes("ai-sug") && ai.includes("ai-sug-ic"), "AI empty state has centered greeting and suggestion cards with icons");
 ok(lgAi.includes(".ai-rm{width:100%;max-width:760px") && lgAi.includes(".ai-assistant{background:transparent;border:0;box-shadow:none"), "AI conversation is a centered reading column, assistant reply without heavy bubble");
@@ -194,7 +194,7 @@ ok(glass28.includes("content-visibility:auto"), "offscreen posts skip rendering 
 ok(glass28.includes('data-perf="low"'), "low-end device tier reduces blur/refraction");
 ok(glass17.includes("scrollT"), "specular highlight pauses during scroll");
 ok(!vidCss.includes(".vp-c{margin:0 8px 8px;border-radius:18px;padding:18px 12px 6px;background:linear-gradient(transparent,color-mix(in srgb,var(--media-bg) 55%,transparent));border:1px solid color-mix(in srgb,var(--on-media) 16%,transparent);-webkit-backdrop-filter"), "no backdrop blur repainting over playing video");
-ok(glass28.includes('html[data-glass="off"] #nav .add') && glass28.includes("color:var(--bg)!important"), "glass-off center create button keeps full contrast");
+ok(glass28.includes("html[data-glass] nav#nav>button.add{") && glass28.includes("background:#0e9db8!important"), "center create button keeps full contrast in both glass states");
 ok(glass28.includes(".cp-acts .btn"), "glass-off publish button keeps full contrast");
 
 // 6) Real-money point purchase is unavailable; contact is manual via Help Center.
@@ -242,11 +242,12 @@ try {
   const lg = read("src/styles/28-liquid-glass.css");
   ok(!ai.includes("window.madaCurrentUser") && ai.includes('typeof madaCurrentUser'), "AI fab reads let-global user, not window");
   ok(core.includes("if(!gestured)return") && core.includes("gestured=1"), "long video player only plays after explicit user gesture");
-  ok(lg.includes('html[data-glass="off"][data-theme] nav#nav button.add'), "desktop sidebar create button contrast covered with glass off");
-  ok(lg.includes('html[data-glass="on"] nav#nav button.add'), "create button vivid with glass on too");
-  ok(lg.includes("html[data-glass] nav#nav button.add{") && lg.includes("background:#0a7286!important") && lg.includes("border-radius:18px"), "create button: solid cyan rounded square, distinct from violet AI capsule");
-  ok(lg.includes("width:54px;height:54px") && lg.includes("margin:-20px auto 0"), "create button raised 54px touch target on mobile");
-  ok(!/button\.add\{[^}]*linear-gradient/.test(lg.slice(lg.lastIndexOf("زر الإنشاء: هوية مستقلة"))), "create button has no gradient or violet glow");
+  const canon = lg.slice(lg.lastIndexOf("زرّا الذكاء والنشر: مصدر واحد أخير"));
+  ok(canon.includes("background:#0e9db8!important") && canon.includes("border-radius:19px") && canon.includes("width:56px;height:56px") && canon.includes("margin:-18px auto 0"), "create button: raised 56px solid-cyan rounded square, distinct from violet AI capsule");
+  ok(canon.includes("header #aiFab{") && canon.includes("min-width:64px;height:44px") && canon.includes("var(--ds-violet) 26%"), "mobile AI capsule is a clear 44px violet pill in the top header");
+  ok(!/button\.add\{[^}]*linear-gradient/.test(canon), "create button has no gradient or violet glow");
+  const early = ["01-base.css","11-glass-2026.css","15-glass-off.css","16-ios26.css","20-ai.css"].map(f=>read("src/styles/"+f)).join("");
+  ok(!early.includes("#aiFab") && !/nav \.add/.test(early), "no stale AI/create rules in earlier layers override the canonical source");
 }
 
 
@@ -352,19 +353,19 @@ try {
     "mobile AI capsule sits in top header beside search, desktop in sidebar");
   ok(lgCss.includes("nav#nav{grid-template-columns:repeat(5,minmax(0,1fr))}"),
     "mobile bottom bar is five equal columns with no AI item");
-  ok(lgCss.includes("height:38px;min-height:38px;margin:0;padding:0 9px")
-    && lgCss.includes("#aiFab svg{width:16px;height:16px")
-    && lgCss.includes("#aiFab{width:38px;padding:0}"),
-    "mobile AI capsule is compact 38px, neutral surface, icon-only on narrow screens");
+  ok(lgCss.includes("header #aiFab{") && lgCss.includes("min-width:64px;height:44px")
+    && lgCss.includes("header #aiFab svg{width:19px;height:19px")
+    && !lgCss.includes("header #aiFab .ai-fab-s{display:none}"),
+    "mobile AI capsule is a clear violet 44px pill with AI text, even on narrow screens");
   let colsOk = true;
   for (let vw = 320; vw <= 430; vw += 5) {
     const col = (vw - 24 - 2) / 5; // bar inset 12px each side + 1px borders
-    if (col < 48 || Math.min(54, col) > col || 5 * col + 2 + 24 !== vw) colsOk = false;
+    if (col < 48 || Math.min(56, col) > col || 5 * col + 2 + 24 !== vw) colsOk = false;
   }
   ok(colsOk, "bottom-bar columns sum to bar width, touch >=48px at 320-430px");
-  ok(lgCss.includes("nav#nav #aiFab{display:flex;align-items:center;gap:12px;color:#fff}")
+  ok(lgCss.includes("nav#nav #aiFab{order:8;display:flex;align-items:center;gap:12px")
     && lgCss.includes('nav#nav #aiFab[aria-current="page"]'),
-    "desktop AI item: white text, balanced icon, clear active state");
+    "desktop AI item: violet pill, balanced icon, clear active state");
   ok(aiEvery.includes('b.setAttribute("aria-current","page")')
     && !ai.includes('#nav button[data-go="msgs"]'),
     "AI view marks AI active, never Messages, and sidebar does not shrink");
@@ -592,7 +593,7 @@ try {
   ok(lg.includes("منصة هادئة عالمية") && lg.includes(".ai-aurora{display:none}")
     && lg.includes(".ai-row::after,.ai-orb-big i{display:none}"),
     "calm layer kills aurora glow and continuous AI motion");
-  ok(lg.includes("#aiFab:focus-visible{outline:2px solid var(--ds-violet)")
+  ok(lg.includes("#aiFab:focus-visible{outline:3px solid var(--ds-violet)")
     && lg.includes('nav#nav #aiFab .ai-fab-l{display:inline}')
     && every.includes('placeFab') && settings.includes("madaAiFab"),
     "AI entry: top capsule/sidebar item with name, focus state, settings hide intact");
@@ -612,8 +613,8 @@ try {
   const layer = lg.slice(lg.indexOf("تناسق صفحة الذكاء على الهاتف"));
   ok(layer.includes("grid-template-columns:repeat(5,minmax(0,1fr));padding-inline:6px")
     && layer.includes("justify-self:center;align-self:center")
-    && layer.includes("width:52px;height:52px;min-width:52px;min-height:52px"),
-    "center create button is geometrically centered in equal 5-column bar, 52px touch target");
+    && layer.includes("width:56px;height:56px;min-width:56px;min-height:56px"),
+    "center create button is geometrically centered in equal 5-column bar, 56px touch target");
   ok(layer.includes(".ai-h .sb-cost{display:none}") && layer.includes(".ai-h .sb-mw{flex:0 1 auto;min-width:0}")
     && layer.includes(".ai-h .ib,.ai-h .ai-vs .ai-chip{width:44px;height:44px"),
     "AI header: short unclipped balance capsule, deduction status in details, 44px back/AI buttons");

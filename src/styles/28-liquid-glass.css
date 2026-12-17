@@ -114,12 +114,6 @@ html[data-perf="low"][data-glass="on"] :is(.ib,.pill,.btn,.sb-cta,.seg button,.t
    colors, and 27-design-system made #nav buttons muted — so the center create
    button was muted-gray on near-black, and create/publish .btn was --bg text
    on --card2 (black on black in dark theme). */
-html[data-glass="off"] #nav .add{
-  background:var(--tx)!important;color:var(--bg)!important;
-  border:1px solid var(--line);
-  box-shadow:0 0 0 3px var(--gold),0 0 0 6px var(--bg);
-}
-html[data-glass="off"] #nav .add .i{color:var(--bg);stroke:currentColor}
 html[data-glass="off"] #nav button{color:color-mix(in srgb,var(--tx) 80%,var(--mut))}
 html[data-glass="off"] #nav button[aria-current="page"]{color:color-mix(in srgb,var(--gold) 65%,var(--tx))}
 html[data-glass="off"] :is(.cp .btn,.cp-acts .btn,.btn:not(.btn-ghost)){
@@ -131,28 +125,9 @@ html[data-glass="off"] :is(.cp [data-dr],.btn-ghost){
 html[data-glass="off"] :is(.ib,.gb,.tabs button,.seg button,.pill,.mlb button){color:var(--tx)}
 html[data-glass="off"] .gsw[aria-checked="true"] i{background:var(--ink)}
 @media (forced-colors:active){
-  html[data-glass="off"] :is(#nav .add,.cp .btn,.cp-acts .btn){
+  html[data-glass="off"] :is(.cp .btn,.cp-acts .btn){
     background:ButtonFace!important;color:ButtonText!important;border:1px solid ButtonText;box-shadow:none;
   }
-}
-
-/* create/publish buttons: vivid in BOTH glass states, mobile bar AND
-   desktop sidebar (sidebar .add carries ::after label text). */
-html[data-glass="on"] nav#nav button.add{
-  background:linear-gradient(135deg,#22d3ee,#6366f1 55%,#d946ef)!important;
-  color:#fff!important;opacity:1;filter:none;
-}
-html[data-glass="off"] nav#nav button.add,
-html[data-glass="off"][data-theme] nav#nav button.add{
-  background:linear-gradient(135deg,#0ea5c6,#4f46e5 55%,#c026d3)!important;
-  color:#fff!important;opacity:1;filter:none;
-  border:1px solid rgba(255,255,255,.35);
-  box-shadow:0 8px 24px rgba(79,70,229,.4);
-}
-
-@media (min-width:900px){
-  html[data-glass="off"] nav#nav button.add{width:auto;min-height:52px}
-  
 }
 
 /* UI icons (2026-12-17): interface glyphs are inline SVG icons from the
@@ -254,21 +229,6 @@ html[data-glass="on"] .sb-hero{
   border:1px solid var(--line);
   box-shadow:var(--ds-shadow-card);
 }
-/* create/publish: primary-family gradient, no indigo-fuchsia, both glass states */
-html[data-glass="on"] nav#nav button.add,
-html[data-glass="off"] nav#nav button.add,
-html[data-glass="off"][data-theme] nav#nav button.add{
-  background:linear-gradient(135deg,#35c4d8,#1d9db8)!important;
-  color:#06222b!important;
-  border:1px solid rgba(255,255,255,.25);
-  box-shadow:0 6px 18px rgba(0,0,0,.32);
-}
-nav#nav button.add .i,nav#nav button.add::after{color:#06222b!important;stroke:#06222b}
-@media (min-width:900px){
-  html[data-glass="off"] :is(.cp .btn,.cp-acts .btn){
-    background:linear-gradient(135deg,#35c4d8,#1d9db8)!important;color:#06222b!important;
-  }
-}
 html[data-glass="on"] :is(.sb-cta,.btn:not(.btn-ghost)){
   box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 6px 16px rgba(0,0,0,.3);
 }
@@ -333,91 +293,6 @@ html[data-glass] .gsw[aria-checked=false]{background:color-mix(in srgb,var(--tx)
 .st-sh{font-size:.82rem}
 .sub{font-size:.88rem}
 
-/* ===== زر الإنشاء: هوية مستقلة تمامًا عن زر AI (2026-12-17) =====
-   AI = كبسولة بنفسجية شفافة بأيقونة spark ونص AI.
-   الإنشاء = مربع مستدير بارز سماوي مصمت (لا تدرج/بنفسجي/توهج)
-   بأيقونة + بيضاء كبيرة؛ على سطح المكتب زر عريض بنص «إنشاء».
-   نفس المظهر مع الزجاج وبدونه وفي الفاتح والداكن. */
-html[data-glass] nav#nav button.add{
-  width:54px;height:54px;min-width:54px;min-height:54px;
-  margin:-20px auto 0;border-radius:18px;
-  background:#0a7286!important;color:#fff!important;
-  border:1px solid rgba(255,255,255,.28);
-  box-shadow:0 0 0 3px var(--bg),0 8px 18px rgba(0,0,0,.28);
-  display:grid;place-items:center;opacity:1;filter:none;
-  transition:transform .22s cubic-bezier(.2,1.4,.3,1),background .18s;
-}
-html[data-glass] nav#nav button.add .i{
-  width:28px;height:28px;color:#fff!important;stroke:#fff;stroke-width:2.6}
-html[data-glass] nav#nav button.add:active{transform:scale(.92)}
-html[data-glass] nav#nav button.add:focus-visible{
-  outline:3px solid var(--ds-cyan);outline-offset:3px}
-@media (hover:hover){
-  html[data-glass] nav#nav button.add:hover{background:#0b8199!important}
-}
-@media (min-width:900px){
-  html[data-glass] nav#nav button.add{
-    width:100%;height:auto;min-height:52px;margin:12px 0 0;
-    border-radius:16px;padding:12px 16px;
-    grid-auto-flow:column;justify-content:center;gap:8px;
-    font-size:1rem;font-weight:700;
-    box-shadow:0 6px 16px rgba(0,0,0,.24)}
-  html[data-glass] nav#nav button.add .i{width:22px;height:22px}
-  html[data-glass] nav#nav button.add::after{
-    content:attr(aria-label);color:#fff!important;font-size:1rem}
-  /* AI يبقى كبسولة بنفسجية مميزة فوقه */
-  #aiFab{border-radius:999px}
-}
-@media (prefers-reduced-motion:reduce){
-  html[data-glass] nav#nav button.add{transition:none}
-  html[data-glass] nav#nav button.add:active{transform:none}
-}
-@media (forced-colors:active){
-  html[data-glass] nav#nav button.add{
-    background:ButtonFace!important;color:ButtonText!important;
-    border:1px solid ButtonText;box-shadow:none}
-  html[data-glass] nav#nav button.add .i{color:ButtonText!important;stroke:ButtonText}
-}
-
-/* ===== مدخل AI: كبسولة علوية على الهاتف، جانبي على سطح المكتب (2026-12-17) =====
-   لا AI في الشريط السفلي نهائيًا: الشريط 5 أعمدة متساوية دائمًا،
-   والإنشاء الأوسط السماوي داخل عموده. على الهاتف كبسولة بنفسجية
-   صغيرة في الشريط العلوي بجانب البحث/الإشعارات. */
-@media (max-width:899px){
-  nav#nav{grid-template-columns:repeat(5,minmax(0,1fr))}
-  nav#nav button{min-width:0;padding-inline:2px}
-  nav#nav button span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  html[data-glass] nav#nav button.add{
-    width:min(54px,100%);height:auto;aspect-ratio:1/1;
-    min-width:48px;min-height:48px;margin:-16px auto 0}
-  header{gap:6px}
-  header h1{min-width:0}
-  /* كبسولة مدمجة هادئة متناسقة مع أيقونات الشريط العلوي (.ib):
-     سطح محايد كجيرانها، والبنفسجي للأيقونة ولمسة حافة خفيفة فقط */
-  #aiFab{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;
-    height:38px;min-height:38px;margin:0;padding:0 9px;border-radius:999px;
-    border:1px solid color-mix(in srgb,var(--ds-violet) 28%,var(--line));
-    background:color-mix(in srgb,var(--ds-violet) 8%,color-mix(in srgb,var(--tx) 7%,transparent));
-    box-shadow:inset 0 1px 0 color-mix(in srgb,var(--tx) 14%,transparent);
-    color:var(--tx);font-size:.75rem;font-weight:650;line-height:1}
-  #aiFab svg{width:16px;height:16px;flex:none;color:var(--ds-violet)}
-  #aiFab .ai-fab-l{display:none}
-}
-@media (max-width:380px){
-  header h1{font-size:1.15rem}
-  /* شاشات ضيقة: أيقونة فقط حتى لا يزحم العنوان/البحث/الإشعارات */
-  #aiFab{width:38px;padding:0}
-  #aiFab .ai-fab-s{display:none}
-}
-@media (min-width:900px){
-  nav#nav #aiFab{display:flex;align-items:center;gap:12px;color:#fff}
-  :root[data-theme="light"] nav#nav #aiFab{color:var(--ds-violet-deep)}
-  nav#nav #aiFab svg{width:22px;height:22px;flex:none}
-  nav#nav #aiFab[aria-current="page"]{
-    background:color-mix(in srgb,var(--ds-violet) 34%,var(--card));
-    border-color:var(--ds-violet);
-    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ds-violet) 60%,transparent)}
-}
 /* شريحة سياق الصفحة في محرر AI: ظاهرة وقابلة للإزالة، لا قيمة مخفية */
 .ai-ctx{display:inline-flex;align-items:center;gap:5px;max-width:100%;
   padding-block:4px;padding-inline:10px 6px;border-radius:999px;font-size:.72rem;
@@ -831,40 +706,6 @@ h3{font-size:1.02rem;font-weight:650;margin:22px 2px 10px}
 .sb-pl{box-shadow:var(--ds-shadow-card)}
 .sb-tabs button[aria-selected=true]{background:var(--card2);color:var(--tx);box-shadow:none}
 .sh,.sb-sh,.cf-b{box-shadow:var(--ds-shadow-pop)}
-/* زر الذكاء: كبسولة علوية هادئة هاتفًا، عنصر جانبي واضح سطح مكتب */
-#aiFab{transition:background var(--ds-dur) ease,border-color var(--ds-dur) ease,transform var(--ds-dur) ease}
-#aiFab:active{transform:scale(.96)}
-#aiFab:focus-visible{outline:2px solid var(--ds-violet);outline-offset:2px}
-#aiFab[aria-current="page"]{background:color-mix(in srgb,var(--ds-violet) 18%,var(--card));
-  border-color:color-mix(in srgb,var(--ds-violet) 45%,var(--line));color:var(--tx)}
-@media(max-width:899px){
-  #aiFab{height:40px;min-height:40px;padding:0 12px;gap:6px;
-    background:var(--card);border:1px solid var(--line);box-shadow:none;
-    color:var(--tx);font-size:.8rem;font-weight:650}
-  #aiFab svg{width:17px;height:17px;color:var(--ds-violet)}
-  :root[data-theme="light"] #aiFab svg{color:var(--ds-violet-deep)}
-}
-@media(max-width:380px){#aiFab{width:40px;padding:0}}
-@media(min-width:900px){
-  nav#nav #aiFab{display:flex;align-items:center;gap:12px;width:100%;
-    min-height:50px;margin:0;padding:10px 14px;border-radius:14px;
-    background:transparent;border:1px solid transparent;color:var(--tx);
-    font-size:1rem;font-weight:600;box-shadow:none}
-  nav#nav #aiFab svg{width:20px;height:20px;padding:6px;box-sizing:content-box;
-    border-radius:10px;color:var(--ds-violet);
-    background:color-mix(in srgb,var(--ds-violet) 14%,transparent)}
-  :root[data-theme="light"] nav#nav #aiFab{color:var(--tx)}
-  :root[data-theme="light"] nav#nav #aiFab svg{color:var(--ds-violet-deep)}
-  nav#nav #aiFab .ai-fab-s{display:none}
-  nav#nav #aiFab .ai-fab-l{display:inline}
-  nav#nav #aiFab[aria-current="page"]{
-    background:color-mix(in srgb,var(--ds-violet) 14%,transparent);
-    border-color:transparent;box-shadow:none}
-}
-@media(hover:hover){
-  #aiFab:hover{border-color:color-mix(in srgb,var(--ds-violet) 40%,var(--line))}
-  nav#nav #aiFab:hover{background:color-mix(in srgb,var(--tx) 6%,transparent)}
-}
 /* دردشة الذكاء: أسطح محايدة، بنفسجي للذكاء فقط، بلا تدرجات */
 .ai-h{border-bottom:1px solid var(--line)}
 .ai-h .ai-logo.sm,.ai-a .ai-logo.sm,.ai-page .ai-hero .ai-logo.xl{
@@ -1017,12 +858,6 @@ html[data-glass="on"] .sb-meter{background:color-mix(in srgb,var(--card) 82%,tra
   nav#nav{grid-template-columns:repeat(5,minmax(0,1fr));padding-inline:6px;
     align-items:center}
   nav#nav>button{justify-self:stretch;min-width:0}
-  html[data-glass] nav#nav button.add{
-    justify-self:center;align-self:center;
-    width:52px;height:52px;min-width:52px;min-height:52px;aspect-ratio:auto;
-    margin:-14px 0 0;border-radius:17px;
-    background:#0d7d90!important;box-shadow:0 0 0 3px var(--bg),0 6px 14px rgba(0,0,0,.26)}
-  html[data-glass] nav#nav button.add .i{width:26px;height:26px;stroke-width:2.6}
   /* داخل صفحة الذكاء: الشريط السفلي أهدأ بصريًا حتى لا ينافس المحرر،
      ويبقى زر الإنشاء واضحًا كفعل أساسي وحيد */
   html.ai-on nav#nav{box-shadow:none;border-color:color-mix(in srgb,var(--line) 70%,transparent)}
@@ -1081,7 +916,6 @@ html[data-glass="on"] .sb-meter{background:color-mix(in srgb,var(--card) 82%,tra
   .ai-h .sb-meter{padding:4px 10px}
 }
 @media(max-width:320px){
-  html[data-glass] nav#nav button.add{width:48px;height:48px;min-width:48px;min-height:48px}
   .ai-h .sb-unit{display:none}
 }
 
@@ -1174,4 +1008,80 @@ html[data-glass="on"] .sb-meter{background:color-mix(in srgb,var(--card) 82%,tra
 }
 @media(prefers-reduced-motion:reduce){
   .cover .eb,.pav .eb{transition:none}
+}
+
+/* ===== زرّا الذكاء والنشر: مصدر واحد أخير (2026-12-17) =====
+   الذكاء = كبسولة بنفسجية واضحة في الشريط العلوي هاتفًا (ليس سفليًا).
+   النشر = مربع مستدير سماوي مصمت بارز في منتصف الشريط السفلي.
+   حُذفت قواعدهما المتعارضة من الطبقات السابقة بدل تكديس طبقة جديدة. */
+#aiFab{cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:transform .16s ease,background .16s ease,border-color .16s ease}
+#aiFab[hidden]{display:none}
+#aiFab:active{transform:scale(.95)}
+#aiFab:focus-visible{outline:3px solid var(--ds-violet);outline-offset:2px}
+@media(max-width:899px){
+  nav#nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+  header{gap:6px}header h1{min-width:0}
+  header #aiFab{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    flex:none;min-width:64px;height:44px;min-height:44px;margin:0;padding:0 13px;
+    border-radius:999px;border:1.5px solid color-mix(in srgb,var(--ds-violet) 62%,var(--line));
+    background:color-mix(in srgb,var(--ds-violet) 26%,var(--card))!important;
+    color:var(--tx);font-size:.86rem;font-weight:800;line-height:1;letter-spacing:.02em;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 12px rgba(0,0,0,.18)}
+  header #aiFab svg{width:19px;height:19px;flex:none;color:var(--ds-violet)}
+  :root[data-theme="light"] header #aiFab{color:var(--ds-violet-deep);
+    background:color-mix(in srgb,var(--ds-violet) 18%,#fff)!important}
+  :root[data-theme="light"] header #aiFab svg{color:var(--ds-violet-deep)}
+  header #aiFab .ai-fab-l{display:none}
+  header #aiFab[aria-current="page"]{border-color:var(--ds-violet);
+    background:color-mix(in srgb,var(--ds-violet) 38%,var(--card))!important}
+}
+@media(max-width:380px){header h1{font-size:1.12rem}header #aiFab{min-width:60px;padding:0 11px}}
+@media(min-width:900px){
+  nav#nav #aiFab{order:8;display:flex;align-items:center;gap:12px;width:100%;
+    min-height:52px;margin:0;padding:10px 14px;border-radius:16px;
+    border:1.5px solid color-mix(in srgb,var(--ds-violet) 50%,var(--line));
+    background:color-mix(in srgb,var(--ds-violet) 20%,var(--card))!important;
+    color:var(--tx);font-size:1rem;font-weight:750;box-shadow:none}
+  nav#nav #aiFab svg{width:22px;height:22px;flex:none;color:var(--ds-violet)}
+  :root[data-theme="light"] nav#nav #aiFab{color:var(--ds-violet-deep)}
+  nav#nav #aiFab .ai-fab-s{display:none}
+  nav#nav #aiFab .ai-fab-l{display:inline}
+  nav#nav #aiFab[aria-current="page"]{border-color:var(--ds-violet);
+    background:color-mix(in srgb,var(--ds-violet) 32%,var(--card))!important}
+}
+html[data-glass] nav#nav>button.add{justify-self:center;align-self:center;
+  display:grid;place-items:center;width:56px;height:56px;min-width:56px;min-height:56px;
+  margin:-18px auto 0;padding:0;border-radius:19px;
+  background:#0e9db8!important;color:#fff!important;opacity:1;filter:none;
+  border:1.5px solid rgba(255,255,255,.4);
+  box-shadow:0 0 0 3px var(--bg),0 8px 18px rgba(0,0,0,.3);
+  transition:transform .18s ease,background .16s ease}
+html[data-glass] nav#nav>button.add .i{width:30px;height:30px;
+  color:#fff!important;stroke:#fff;stroke-width:2.7}
+html[data-glass] nav#nav>button.add:active{transform:scale(.93)}
+html[data-glass] nav#nav>button.add:focus-visible{outline:3px solid var(--ds-cyan);outline-offset:3px}
+@media(hover:hover){
+  header #aiFab:hover,nav#nav #aiFab:hover{border-color:var(--ds-violet)}
+  html[data-glass] nav#nav>button.add:hover{background:#11aec9!important}
+}
+@media(min-width:900px){
+  html[data-glass] nav#nav>button.add{order:9;width:100%;height:auto;min-height:54px;
+    margin:10px 0 0;padding:12px 16px;border-radius:16px;
+    grid-auto-flow:column;justify-content:center;gap:8px;
+    font-size:1rem;font-weight:800;box-shadow:0 6px 16px rgba(0,0,0,.24)}
+  html[data-glass] nav#nav>button.add .i{width:23px;height:23px}
+  html[data-glass] nav#nav>button.add::after{content:attr(aria-label);color:#fff!important}
+}
+@media(max-width:320px){
+  html[data-glass] nav#nav>button.add{width:50px;height:50px;min-width:50px;min-height:50px}
+}
+@media(prefers-reduced-motion:reduce){
+  #aiFab,html[data-glass] nav#nav>button.add{transition:none}
+  #aiFab:active,html[data-glass] nav#nav>button.add:active{transform:none}
+}
+@media(forced-colors:active){
+  #aiFab,html[data-glass] nav#nav>button.add{background:ButtonFace!important;
+    color:ButtonText!important;border:1px solid ButtonText;box-shadow:none}
+  html[data-glass] nav#nav>button.add .i{color:ButtonText!important;stroke:ButtonText}
 }

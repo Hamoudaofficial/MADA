@@ -165,11 +165,8 @@ body #app .cbar .btn{background:linear-gradient(135deg,var(--gl-a),var(--gl-b));
 /* bottom bar — Liquid Glass */
 @media(max-width:899px){
 nav{inset-inline:14px;max-width:440px;height:68px;padding-inline:6px;border:0;border-radius:34px;grid-template-columns:1fr 1fr 76px 1fr 1fr;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));-webkit-backdrop-filter:blur(22px) saturate(2) brightness(1.1);backdrop-filter:blur(22px) saturate(2) brightness(1.1);box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -1px 1px rgba(255,255,255,.18),inset 0 0 22px rgba(255,255,255,.05),0 18px 40px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.2)}
-nav .add{width:60px;height:60px;margin:0 auto;color:var(--tx);border:1px solid rgba(255,255,255,.35);background:radial-gradient(circle at 30% 18%,rgba(255,255,255,.55),rgba(255,255,255,.14) 45%,rgba(255,255,255,.05));-webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.85),inset 0 -6px 12px rgba(143,233,243,.22),0 12px 28px rgba(0,0,0,.35)}
-nav .add .i{width:26px;height:26px;stroke-width:2.2}
 }
 :root[data-theme="light"] nav{background:linear-gradient(180deg,rgba(255,255,255,.58),rgba(255,255,255,.3));box-shadow:inset 0 1px 1px #fff,inset 0 -1px 1px rgba(255,255,255,.6),0 0 0 1px rgba(12,26,34,.05),0 18px 40px rgba(40,80,100,.22),0 2px 8px rgba(40,80,100,.12)}
-:root[data-theme="light"] nav .add{border-color:rgba(255,255,255,.9);background:radial-gradient(circle at 30% 18%,#fff,rgba(255,255,255,.55) 50%,rgba(255,255,255,.3))}
 nav::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.75),rgba(255,255,255,.06) 30%,rgba(255,255,255,.04) 70%,rgba(255,255,255,.55));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 
 nav button{position:relative;z-index:1;height:100%;align-content:center;gap:2px;font-size:.66rem;letter-spacing:.01em}
@@ -183,6 +180,5 @@ nav{inset-block:14px;inset-inline-start:14px;width:216px;border:0;border-radius:
 
 nav button{height:auto}
 nav button[aria-current=page]{background:color-mix(in srgb,var(--tx) 10%,transparent);box-shadow:inset 0 1px 1px rgba(255,255,255,.4)}
-nav .add{color:var(--tx);border:1px solid var(--gl-bd);background:color-mix(in srgb,var(--tx) 8%,transparent)}
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){nav{background:var(--gl-solid)}}

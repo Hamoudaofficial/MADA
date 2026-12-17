@@ -256,11 +256,6 @@ summary{min-height:var(--ds-touch);display:flex;align-items:center}
 }
 #nav button{min-height:52px;border-radius:var(--ds-r-md);color:var(--mut)}
 #nav button[aria-current="page"]{color:var(--ds-cyan);}
-#nav .add{
-  background:var(--ds-grad);color:var(--ds-ink);
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--ds-cyan) 55%,transparent),
-    0 0 0 7px var(--bg),var(--ds-shadow-accent);
-}
 .dot{background:var(--ds-cyan);}
 
 /* ---------- 11. Sheets, modals, toast, menus ---------- */
