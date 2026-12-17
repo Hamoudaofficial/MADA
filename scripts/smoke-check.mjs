@@ -148,4 +148,29 @@ try {
   }
 } finally { server.close(); }
 
+// Connection states: weak/flapping networks get a small non-blocking banner,
+// never the full offline screen; full screen needs sustained confirmed failure.
+{
+  const core = read("src/js/01-app-core.js");
+  const css = read("src/styles/18-auth-app.css");
+  ok(html.includes('id="madaNetBar"') && html.includes("الاتصال ضعيف") && html.includes("الاتصال متقطع"), "weak/unstable connection banner with distinct Arabic messages");
+  ok(html.includes("fails>=4&&now-firstFail>=20000"), "full offline screen only after sustained confirmed failure");
+  ok(!html.includes('addEventListener("offline",show)') && html.includes('addEventListener("offline",function(){check(false)})'), "offline event debounces through checks instead of instant full screen");
+  ok(html.includes("mada:reconnected") && core.includes("mada:reconnected"), "recovery quietly refreshes the feed");
+  ok(!core.includes('addEventListener("offline",()=>toast'), "no duplicate offline toast on every flap");
+  ok(css.includes("#madaNetBar") && css.includes("pointer-events:none"), "connection banner does not block the app");
+}
+
+// Production verification fixes: AI fab let-globals, long-player gesture
+// gate, desktop sidebar create-button contrast in both glass states.
+{
+  const ai = read("src/js/18-ai-everywhere.js");
+  const core = read("src/js/01-app-core.js");
+  const lg = read("src/styles/28-liquid-glass.css");
+  ok(!ai.includes("window.madaCurrentUser") && ai.includes('typeof madaCurrentUser'), "AI fab reads let-global user, not window");
+  ok(core.includes("if(!gestured)return") && core.includes("gestured=1"), "long video player only plays after explicit user gesture");
+  ok(lg.includes('html[data-glass="off"][data-theme] nav#nav button.add'), "desktop sidebar create button contrast covered with glass off");
+  ok(lg.includes('html[data-glass="on"] nav#nav button.add'), "create button vivid with glass on too");
+}
+
 console.log(`\nSMOKE PASS (${checks} checks)`);

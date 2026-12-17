@@ -15,18 +15,18 @@ async function call(mode,text){
 const busyBtn=(b,on,label)=>{if(window.madaAiChip)window.madaAiChip.set(b,on?"busy":"idle",label);b.disabled=!!on};
 // Floating glass entry with current-page context (prefill only, user presses send).
 function fab(){
- if(document.getElementById("aiFab")||!window.madaCurrentUser)return;
+ if(document.getElementById("aiFab")||(typeof madaCurrentUser==="undefined"||!madaCurrentUser))return;
  const b=document.createElement("button");b.id="aiFab";b.type="button";
  b.setAttribute("aria-label",L("فتح MADA AI","Open MADA AI"));
  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6-5.6-1.9 5.6-1.9z" fill="#fff"/></svg>';
  b.onclick=()=>{
-  const ctx={home:L("أنا في الصفحة الرئيسية. ","I am on the home feed. "),explore:L("أنا في استكشف. ","I am in Explore. "),wallet:L("أنا في المحفظة. ","I am in the wallet. "),subs:L("أنا في الاشتراكات. ","I am in Subscriptions. "),me:L("أنا في ملفي الشخصي. ","I am on my profile. "),create:L("أنا أكتب منشورًا جديدًا. ","I am writing a new post. ")}[window.S&&S.view]||"";
+  const ctx={home:L("أنا في الصفحة الرئيسية. ","I am on the home feed. "),explore:L("أنا في استكشف. ","I am in Explore. "),wallet:L("أنا في المحفظة. ","I am in the wallet. "),subs:L("أنا في الاشتراكات. ","I am in Subscriptions. "),me:L("أنا في ملفي الشخصي. ","I am on my profile. "),create:L("أنا أكتب منشورًا جديدًا. ","I am writing a new post. ")}[(typeof S!=="undefined"&&S.view)||""]||"";
   if(typeof go==="function")go("ai");
   setTimeout(()=>{const i=document.getElementById("aiIn");if(i&&ctx&&!i.value){i.value=ctx;i.dispatchEvent(new Event("input",{bubbles:true}));i.focus()}},350);
  };
  document.body.appendChild(b);
 }
-function syncFab(){const b=document.getElementById("aiFab");if(b)b.hidden=!window.madaCurrentUser||(window.S&&S.view==="ai");else fab()}
+function syncFab(){const b=document.getElementById("aiFab");if(b)b.hidden=(typeof madaCurrentUser==="undefined"||!madaCurrentUser)||(typeof S!=="undefined"&&S.view==="ai");else fab()}
 // Composer assistant (create post textarea #cx)
 function decorateComposer(root){
  const ta=root.querySelector&&root.querySelector("#cx");
@@ -45,7 +45,7 @@ function decoratePosts(root){
  });
 }
 function decorateProfile(root){
- if(!window.S||S.view!=="user")return;
+ if(typeof S==="undefined"||S.view!=="user")return;
  const bio=root.querySelector&&root.querySelector(".pfc p");
  if(!bio||bio.dataset.aip||(bio.textContent||"").trim().length<20)return;bio.dataset.aip="1";
  const b=document.createElement("button");b.type="button";b.className="ai-chip sm";b.dataset.aiprofile="1";

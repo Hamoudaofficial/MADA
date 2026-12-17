@@ -216,3 +216,20 @@ html[data-theme=light] #madaOff .core svg{stroke:#0a6f82;filter:none}
 @media (prefers-reduced-transparency:reduce){#madaOff .gl,#madaOff .st{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(14,40,52,.92)}html[data-theme=light] #madaOff .gl,html[data-theme=light] #madaOff .st{background:#fff}}
 body.offline{overflow:hidden}
 body.offline #app,body.offline nav,body.offline #sheet,body.offline #madaAuthModal{pointer-events:none;filter:blur(8px)}
+
+/* weak/unstable connection: small non-blocking banner (full screen is only
+   for a confirmed, sustained outage). Never traps scroll, focus or typing. */
+#madaNetBar{position:fixed;top:max(10px,env(safe-area-inset-top));inset-inline:12px;z-index:9998;
+display:flex;align-items:center;justify-content:center;gap:12px;max-width:560px;margin-inline:auto;
+padding:10px 16px;border-radius:999px;font-size:.86rem;line-height:1.5;text-align:center;
+color:var(--tx);background:color-mix(in srgb,var(--card2) 88%,transparent);
+border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.35);
+-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
+opacity:0;transform:translateY(-8px);transition:opacity .25s,transform .25s;pointer-events:none}
+#madaNetBar[hidden]{display:none}
+#madaNetBar.on{opacity:1;transform:none}
+#madaNetBar button{pointer-events:auto;flex:none;border:1px solid var(--line);background:var(--card);
+color:var(--tx);border-radius:999px;padding:5px 14px;font:inherit;font-size:.82rem;cursor:pointer}
+#madaNetBar button:disabled{opacity:.55}
+@media (prefers-reduced-motion:reduce){#madaNetBar{transition:none;transform:none}}
+@media (prefers-reduced-transparency:reduce){#madaNetBar{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card2)}}
