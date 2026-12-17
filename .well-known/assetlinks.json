@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.mada.platform",
+      "sha256_cert_fingerprints": [
+        "82:FE:A4:EF:12:93:F8:EE:BB:7C:66:CD:B7:2A:31:C2:09:BB:47:7B:31:15:3A:D6:DC:AD:AA:1C:2C:D7:BD:A8"
+      ]
+    }
+  }
+]

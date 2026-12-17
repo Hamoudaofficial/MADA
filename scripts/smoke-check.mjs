@@ -191,7 +191,7 @@ const stg = read("src/js/02-settings.js");
 ok(["account","appearance","mada-ai","notifications","privacy","wallet","about"].every(id=>stg.includes('id:"'+id+'"')), "settings sections are organized with icons");
 ok(stg.indexOf('id:"appearance"')<stg.indexOf('id:"mada-ai"')&&stg.indexOf('id:"mada-ai"')<stg.indexOf('id:"notifications"'), "settings section order is account, appearance, AI, notifications, privacy, wallet, help");
 ok(stg.includes('key:"aifab"') && stg.includes("madaAiFab") && stg.includes("madaAiFabSync"), "AI button visibility toggle saves on device and applies instantly");
-ok(["theme","glass","fs","lang","snd","vsound","push","pmsg","preact","pfol","aimute","aimem","aifab","pvrp","pvlk","pvcm","pvsv"].every(k=>stg.includes(k+":{")), "every settings switch/segment has a value handler");
+ok(["theme","glass","fs","lang","snd","vsound","push","pmsg","preact","pfol","aimute","aimem","aifab","pvrp","pvlk","pvcm","pvsv","pvhl","pvhf","pvct"].every(k=>stg.includes(k+":{")), "every settings switch/segment has a value handler");
 ok(["acct","sec","cnt","ntf"].every(k=>core.includes('k==="'+k+'"')||k==="cnt") && core.includes('dataset.set==="out"') && core.includes('dataset.set==="aiclr"'), "every settings sheet/action row has a core handler");
 ok(read("src/styles/19-settings.css").includes(":focus:not(:focus-visible)") && read("src/styles/28-liquid-glass.css").includes("-webkit-tap-highlight-color:transparent"), "no rectangular focus frame on touch/mouse, keyboard focus stays visible");
 ok(stg.includes('id="stq"') && stg.includes("data-stp") && stg.includes("data-stb"), "settings search and sub-page navigation are wired");
@@ -199,6 +199,15 @@ const stCss = read("src/styles/19-settings.css");
 ok(stCss.includes(".st-row:active::after{opacity:1}") && stCss.includes("@media (hover:none){.st-row:hover{background:none}}"), "no settings row highlight band persists after touch; press effect is momentary and rounded");
 ok(stCss.includes(".st-ic .i{stroke:var(--ds-cyan)}") && stCss.includes('.st-sec[data-sec="mada-ai"] .st-ic .i') && stg.includes('data-sec="${s.id}"'), "settings icon tiles are neutral with primary icon, violet reserved for AI section");
 ok(stCss.includes(".st-root{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}"), "bottom bar never covers last settings item");
+ok(stg.includes('key:"pvhl"') && core.includes("hide_likes") && core.includes("madaLiked(")
+  && core.includes("madaMyLiked") && !core.includes("MM.mine[p.id]));\n  return list"),
+  "privacy: hide my likes removes Likes tab for others, owner sees real liked posts");
+ok(stg.includes('key:"pvhf"') && core.includes("hide_follows") && core.includes("هذه القائمة خاصة"),
+  "privacy: follower/following lists can be hidden from others");
+ok(stg.includes('key:"pvct"') && core.includes("madaCt(") && core.includes("madaPrefs.hct"),
+  "privacy: hide like/view counts from me applies in cards and reels");
+ok(core.includes("madaPrefs.autoplay===false") && !core.includes("تصفية المحتوى الحساس"),
+  "content prefs: autoplay toggle wired to reels, fake sensitive filter removed");
 ok(core.includes("rl-prog"), "reels have thin progress bar");
 ok(core.includes('data-go="reels" aria-label="${L("الفيديوهات القصيرة"') && core.includes("min-height:44px"), "logo/word beside it opens short videos with accessible 44px target");
 ok(core.includes("madaRLFallback") && core.includes('from("posts")') && core.includes('k!=="file"&&k!=="hls"'), "reels fall back to eligible direct-link video posts when RPC is empty/filtered");
@@ -477,7 +486,7 @@ try {
   ok(lgCss.includes(".acts .pill.on{color:var(--tx)") && lgCss.includes(".acts .pill.on .i{color:var(--red);fill:var(--red)}"),
     "like red only on active heart, count/border neutral");
   ok(!core.includes('aria-label="save"') && !core.includes('aria-label="like"') && !core.includes('aria-label="comments"')
-    && core.includes('aria-label="${L("إعجاب","Like")} ${MM.likes[p.id]||0}"')
+    && core.includes('aria-label="${L("إعجاب","Like")} ${madaCt(MM.likes[p.id]||0)}"')
     && core.includes('aria-label="${L("تعليق","Comment")} ${MM.cm[p.id]||0}"')
     && core.includes('L("مشاركة","Share")'),
     "Arabic accessible names with counts for like/comment/share/save");
