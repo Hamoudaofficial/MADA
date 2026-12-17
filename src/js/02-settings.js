@@ -23,7 +23,7 @@ sections:[{id:"account",ic:"user",t:["الحساب","Account"],rows:[
 {type:"switch",key:"pfol",show:()=>!!(window.madaPush&&madaPush.on),ic:"users",tone:"green",auth:1,t:["إشعارات المتابعات","Follow notifications"]}]},
 {id:"privacy",ic:"shield",t:["الخصوصية والأمان","Privacy and security"],rows:[
 {type:"sheet",set:"sec",ic:"shield",tone:"green",t:()=>t().s[1][1],d:()=>t().s[1][2]},
-{type:"sheet",set:"cnt",ic:"sliders",tone:"orange",t:()=>t().s[3][1],d:()=>t().s[3][2]},{type:"page",page:"interact",ic:"lock",tone:"purple",t:["التفاعل مع منشوراتك","Interactions on your posts"]}]},
+{type:"sheet",set:"cnt",ic:"sliders",tone:"orange",t:()=>t().s[3][1],d:()=>t().s[3][2]},{type:"page",page:"interact",ic:"lock",tone:"purple",t:["الخصوصية والتفاعل","Privacy and interactions"]}]},
 {id:"wallet",ic:"wallet",t:["المحفظة والنقاط","Wallet and points"],rows:[
 {type:"link",go:"wallet",ic:"wallet",tone:"teal",auth:1,t:["المحفظة","Wallet"]},
 {type:"link",go:"subs",ic:"star",tone:"orange",auth:1,t:["الاشتراكات والنقاط","Subscriptions and points"]}]},
@@ -41,11 +41,14 @@ display:{t:["حجم النص واللغة والصوت","Text size, language and
 {type:"seg",key:"lang",ic:"globe",tone:"green",t:()=>t().lang,opts:[["ar","العربية","العربية"],["en","English","English"]]},
 {type:"switch",key:"snd",ic:"vol-on",tone:"red",t:["التأثيرات الصوتية","Sound effects"]},
 {type:"switch",key:"vsound",ic:"film",tone:"orange",t:["تشغيل صوت الفيديو تلقائيًا","Autoplay video with sound"],d:["قد يمنع المتصفح الصوت التلقائي حتى تتفاعل مع الصفحة.","Your browser may block autoplay sound until you interact with the page."]}]}]},
-interact:{t:["التفاعل مع منشوراتك","Interactions on your posts"],sections:[{id:"itr",rows:[
+interact:{t:["الخصوصية والتفاعل","Privacy and interactions"],sections:[{id:"itr",rows:[
 {type:"switch",key:"pvrp",ic:"repost",tone:"green",t:["السماح بإعادة النشر","Allow reposts"],d:["عند الإيقاف لا يستطيع أحد إعادة نشر فيديوهاتك.","When off, nobody can repost your videos."]},
 {type:"switch",key:"pvlk",ic:"heart",tone:"red",t:["السماح بالإعجابات","Allow likes"],d:["عند الإيقاف لا يمكن الإعجاب بمنشوراتك الجديدة.","When off, nobody can like your posts."]},
 {type:"switch",key:"pvcm",ic:"comment",tone:"blue",t:["السماح بالتعليقات","Allow comments"],d:["عند الإيقاف لا يمكن التعليق على منشوراتك.","When off, nobody can comment on your posts."]},
-{type:"switch",key:"pvsv",ic:"save",tone:"orange",t:["السماح بالحفظ","Allow saving"],d:["عند الإيقاف لا يمكن حفظ منشوراتك.","When off, nobody can save your posts."]}]}]},
+{type:"switch",key:"pvsv",ic:"save",tone:"orange",t:["السماح بالحفظ","Allow saving"],d:["عند الإيقاف لا يمكن حفظ منشوراتك.","When off, nobody can save your posts."]},
+{type:"switch",key:"pvhl",ic:"heart",tone:"red",auth:1,t:["إخفاء إعجاباتي عن الآخرين","Hide my likes from others"],d:["يختفي تبويب الإعجاب من ملفك عند الآخرين، وتبقى تراه أنت.","Others won’t see the Likes tab on your profile; you still will."]},
+{type:"switch",key:"pvhf",ic:"users",tone:"green",auth:1,t:["إخفاء قوائم المتابِعين والمتابَعين","Hide follower/following lists"],d:["لا يستطيع الآخرون فتح قائمتي متابِعيك ومن تتابعهم.","Others can’t open your follower and following lists."]},
+{type:"switch",key:"pvct",ic:"eye",tone:"blue",auth:1,t:["إخفاء أعداد الإعجاب والمشاهدات عني","Hide like and view counts from me"],d:["تختفي الأعداد من المنشورات والفيديوهات القصيرة عندك فقط.","Counts disappear from posts and reels for you only."]}]}]},
 about:{t:["عن MADA","About MADA"],sections:[{id:"abt",rows:[
 {type:"info",ic:"star",tone:"orange",t:()=>t().pio,d:()=>t().pioInfo},
 {type:"info",ic:"note",tone:"gray",t:["نسخة تجريبية","Demo"],d:()=>t().demo}]}]}}};
@@ -68,7 +71,10 @@ pfol:{get:()=>madaPrefs.pfol!==false,apply:v=>{madaPrefs={...madaPrefs,pfol:!!v}
 pvrp:{get:()=>!madaPv.block_repost,apply:v=>{madaPv={...madaPv,block_repost:!v}},save:()=>madaPvSave()},
 pvlk:{get:()=>!madaPv.block_likes,apply:v=>{madaPv={...madaPv,block_likes:!v}},save:()=>madaPvSave()},
 pvcm:{get:()=>!madaPv.block_comments,apply:v=>{madaPv={...madaPv,block_comments:!v}},save:()=>madaPvSave()},
-pvsv:{get:()=>!madaPv.block_saves,apply:v=>{madaPv={...madaPv,block_saves:!v}},save:()=>madaPvSave()}};
+pvsv:{get:()=>!madaPv.block_saves,apply:v=>{madaPv={...madaPv,block_saves:!v}},save:()=>madaPvSave()},
+pvhl:{get:()=>!!madaPv.hide_likes,apply:v=>{madaPv={...madaPv,hide_likes:!!v}},save:()=>madaPv._ok?madaPvSave():false},
+pvhf:{get:()=>!!madaPv.hide_follows,apply:v=>{madaPv={...madaPv,hide_follows:!!v}},save:()=>madaPv._ok?madaPvSave():false},
+pvct:{get:()=>!!madaPrefs.hct,apply:v=>{madaPrefs={...madaPrefs,hct:!!v}},save:()=>pSave()}};
 async function pSave(){if(!madaCurrentUser)return true;try{const {error}=await madaSb.auth.updateUser({data:{prefs:madaPrefs}});return !error}catch(e){return false}}
 const ok=()=>{try{localStorage.setItem("mada_local_v1",JSON.stringify(S));return true}catch(e){return false}};
 function sync(){$$("[data-stsw]").forEach(b=>b.setAttribute("aria-checked",String(!!H[b.dataset.stk].get())));
