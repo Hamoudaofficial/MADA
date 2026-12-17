@@ -1,6 +1,4 @@
-/* MADA Liquid Glass: specular highlight follows the pointer/finger, like
-   iOS 26 light play. One rAF-throttled listener; writes CSS vars only on
-   the touched glass surface, so there is no layout or paint storm. */
+/* Liquid Glass specular, rAF-throttled */
 (()=>{try{const low=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=2||!!(navigator.connection&&navigator.connection.saveData);if(low)document.documentElement.dataset.perf="low"}catch(e){}
 let scrollT=0;addEventListener("scroll",()=>{scrollT=Date.now()},{passive:true,capture:true});
 const SEL="nav#nav,.tabs,.sh,.sb-sh,#toast,.sb-hero,.post,.card,.sb-pl,.ib";

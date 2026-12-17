@@ -1,9 +1,4 @@
-/* MADA boot guard — must load immediately before 01-app-core.js.
-   If the pinned Supabase CDN script failed (network, CDN outage, CSP),
-   window.supabase is undefined and app-core would throw on its first
-   createClient() call, leaving a blank page after the loader hides.
-   This guard turns that dead end into a clear, recoverable error state.
-   When the library loaded normally it is a no-op. */
+/* boot guard: recoverable error if Supabase CDN failed */
 (function () {
   if (window.supabase && typeof window.supabase.createClient === "function") return;
   window.__madaBootFailed = true;
