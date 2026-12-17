@@ -1,0 +1,107 @@
+/* MADA Liquid Glass — iOS 26-inspired unified layer (loads last, wins conflicts).
+   Apple HIG: glass = floating control/navigation layer, not content.
+   Real backdrop blur is capped to ~6 floating surfaces; cards/buttons use
+   gradient + rim + specular only, so scrolling lists stay fast. */
+html[data-glass="on"]{
+  --lgx:50%;--lgy:0%;
+  --lg-tint:linear-gradient(160deg,rgba(143,233,243,.16),rgba(143,155,255,.10) 55%,rgba(255,255,255,.04));
+  --lg-spec:radial-gradient(120% 90% at var(--lgx) var(--lgy),rgba(255,255,255,.34),rgba(255,255,255,0) 46%);
+  --lg-rim:inset 0 1px 1px rgba(255,255,255,.65),inset 0 -1px 1px rgba(255,255,255,.14),
+    inset 1px 0 1px rgba(143,233,243,.35),inset -1px 0 1px rgba(143,155,255,.35),
+    inset 0 0 18px rgba(255,255,255,.05);
+  --lg-drop:0 14px 36px rgba(0,0,0,.42),0 3px 10px rgba(0,0,0,.24);
+  --lg-bd:rgba(255,255,255,.22);
+  --lg-blur:blur(16px) saturate(1.9) brightness(1.08);
+  --lg-spring:cubic-bezier(.34,1.8,.64,1);
+}
+html[data-glass="on"][data-theme="light"]{
+  --lg-tint:linear-gradient(160deg,rgba(255,255,255,.72),rgba(210,240,250,.5) 55%,rgba(225,228,255,.42));
+  --lg-spec:radial-gradient(120% 90% at var(--lgx) var(--lgy),rgba(255,255,255,.95),rgba(255,255,255,0) 48%);
+  --lg-rim:inset 0 1px 1px #fff,inset 0 -1px 1px rgba(255,255,255,.7),
+    inset 1px 0 1px rgba(32,168,207,.28),inset -1px 0 1px rgba(106,76,240,.28);
+  --lg-drop:0 14px 34px rgba(40,80,100,.22),0 3px 10px rgba(40,80,100,.12);
+  --lg-bd:rgba(255,255,255,.85);
+}
+/* ---- floating control layer: real glass (blur capped here) ---- */
+html[data-glass="on"] :is(nav#nav,.tabs,#toast,.sh,.sb-sh,.lp-pk){
+  background:var(--lg-spec),var(--lg-tint),color-mix(in srgb,var(--card2) 42%,transparent);
+  border:1px solid var(--lg-bd);
+  box-shadow:var(--lg-rim),var(--lg-drop);
+  -webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);
+}
+html[data-glass="on"] nav#nav{border-radius:999px}
+html[data-glass="on"] .tabs{border-radius:999px}
+html[data-glass="on"] #toast{border-radius:999px}
+/* Chromium-only true refraction (SVG displacement); others keep frosted glass */
+@media not (prefers-reduced-transparency:reduce){
+  html[data-glass="on"][data-refract] :is(nav#nav,.tabs,#toast){
+    -webkit-backdrop-filter:url(#mada-refract) blur(7px) saturate(1.9) brightness(1.08);
+    backdrop-filter:url(#mada-refract) blur(7px) saturate(1.9) brightness(1.08);
+  }
+}
+/* sliding lens bubble: brighter, chromatic rim */
+html[data-glass="on"] .gn-b{
+  background:var(--lg-spec),linear-gradient(180deg,rgba(143,233,243,.34),rgba(143,155,255,.18));
+  box-shadow:var(--lg-rim),0 4px 14px rgba(0,0,0,.28);
+}
+/* ---- content layer: lit material, NO backdrop blur (Apple rule + perf) ---- */
+html[data-glass="on"] :is(.post,.card,.sb-pl,.sb-card,.sb-lv,.st-card,.mc,.msec,.note,.au-card){
+  background:var(--lg-spec),var(--lg-tint),color-mix(in srgb,var(--card) 88%,transparent);
+  border:1px solid var(--lg-bd);
+  box-shadow:var(--lg-rim),0 10px 26px rgba(0,0,0,.26);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+html[data-glass="on"] .sb-hero{
+  background:radial-gradient(130% 120% at var(--lgx) var(--lgy),rgba(143,233,243,.38),transparent 52%),
+    linear-gradient(150deg,rgba(32,168,207,.34),rgba(106,76,240,.34) 70%),color-mix(in srgb,var(--card) 72%,transparent);
+  border:1px solid rgba(255,255,255,.34);
+  box-shadow:var(--lg-rim),0 18px 44px rgba(32,120,180,.32);
+}
+/* icon buttons: remove per-button blur (was dozens of backdrop reads) */
+html[data-glass="on"] .ib{
+  background:var(--lg-spec),var(--lg-tint);
+  border:1px solid var(--lg-bd);box-shadow:var(--lg-rim);
+  -webkit-backdrop-filter:none;backdrop-filter:none;border-radius:999px;
+}
+/* ---- elastic press / stretch (iOS flexing) ---- */
+html[data-glass="on"] :is(.ib,.pill,.btn,.sb-cta,.seg button,.tabs button,nav button,.gb,.fol){
+  transition:transform .45s var(--lg-spring),filter .25s,box-shadow .35s;
+  -webkit-tap-highlight-color:transparent;
+}
+html[data-glass="on"] :is(.ib,.pill,.btn,.sb-cta,.seg button,.gb):active{
+  transform:scale(.92, .94);filter:brightness(1.14);
+}
+html[data-glass="on"] :is(.tabs button,nav button):active{transform:scale(.9)}
+html[data-glass="on"] .gp-fx{
+  background:var(--lg-spec),linear-gradient(180deg,rgba(143,233,243,.30),rgba(143,155,255,.14));
+  box-shadow:var(--lg-rim),0 6px 20px rgba(0,0,0,.3);
+  border:1px solid rgba(255,255,255,.4);
+}
+/* primary actions keep identity gradient + specular top light */
+html[data-glass="on"] :is(.sb-cta,.btn:not(.btn-ghost)){
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.65),inset 0 -6px 14px rgba(255,255,255,.14),0 10px 24px rgba(32,140,200,.34);
+}
+/* ---- accessibility / fallback tiers ---- */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  html[data-glass="on"] :is(nav#nav,.tabs,#toast,.sh,.sb-sh,.lp-pk){
+    background:var(--gl-solid);-webkit-backdrop-filter:none;backdrop-filter:none;
+  }
+}
+@media (prefers-reduced-transparency:reduce){
+  html[data-glass="on"] :is(nav#nav,.tabs,#toast,.sh,.sb-sh,.lp-pk,.post,.card,.sb-pl,.sb-hero){
+    background:var(--gl-solid);-webkit-backdrop-filter:none;backdrop-filter:none;
+  }
+}
+@media (prefers-contrast:more){
+  html[data-glass="on"] :is(nav#nav,.tabs,#toast,.sh,.sb-sh){background:var(--gl-solid);border-color:var(--tx)}
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-glass="on"] :is(.ib,.pill,.btn,.sb-cta,.seg button,.tabs button,nav button){transition:none}
+  html[data-glass="on"] :is(.ib,.pill,.btn,.sb-cta,.tabs button,nav button):active{transform:none}
+}
+@media (forced-colors:active){
+  html[data-glass="on"] :is(nav#nav,.tabs,#toast,.sh,.sb-sh,.post,.card,.sb-pl,.ib){
+    background:Canvas;border:1px solid CanvasText;box-shadow:none;
+    -webkit-backdrop-filter:none;backdrop-filter:none;forced-color-adjust:none;
+  }
+}

@@ -566,7 +566,7 @@ if(window.ResizeObserver)new ResizeObserver(()=>sync(c)).observe(c);sync(c)}
 const scan=()=>document.querySelectorAll(SEL).forEach(init);
 document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest(".gn"),s=c&&S.get(c);if(s&&s.on)carry={k:s.k,l:s.l,r:s.r,t:performance.now()}},true);
 new MutationObserver(()=>{q||(q=requestAnimationFrame(()=>{q=0;scan()}))}).observe(document.documentElement,{childList:true,subtree:true});
-if(window.chrome&&matchMedia("(hover:hover) and (pointer:fine)").matches)document.documentElement.setAttribute("data-refract","");
+if(window.chrome&&!matchMedia("(prefers-reduced-transparency:reduce)").matches)document.documentElement.setAttribute("data-refract","");
 const GP={b:null,a:null};
 function gpFollow(b){if(!b.isConnected)return;const t=b._t;if(!t.isConnected){if(GP.b===b)GP.b=null;let o=1;try{o=+getComputedStyle(b).opacity}catch(e){}b.getAnimations().forEach(a=>a.cancel());b.animate([{opacity:o},{opacity:0}],{duration:100,fill:"forwards"}).finished.then(()=>b.remove(),()=>b.remove());return}const r=t.getBoundingClientRect();b.style.translate=(r.left-b._x)+"px "+(r.top-b._y)+"px";requestAnimationFrame(()=>gpFollow(b))}
 function gpEnd(){const b=GP.b;if(!b)return;GP.b=null;let tf="scale(1)",op=1;try{const c=getComputedStyle(b);if(c.transform!=="none")tf=c.transform;op=+c.opacity||1}catch(e){}GP.a&&GP.a.cancel();const r=rm(),k=r?[{opacity:op},{opacity:0}]:[{transform:tf,opacity:op},{transform:"scale(.985)",opacity:.55,offset:.4},{transform:"scale(1)",opacity:0}];b.animate(k,{duration:r?160:400,easing:"ease-out",fill:"forwards"}).finished.then(()=>b.remove(),()=>b.remove())}

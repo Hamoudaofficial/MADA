@@ -22,15 +22,61 @@ const assets = [...html.matchAll(/(?:src|href)="(\/src\/[^"]+)"/g)].map(m => m[1
 ok(assets.length > 40, `index references ${assets.length} local assets`);
 for (const a of assets) ok(existsSync(join(root, a)), `asset exists: ${a}`);
 const at = name => assets.findIndex(a => a.endsWith(name));
+ok(at("00-boot-guard.js") > -1 && at("00-boot-guard.js") < at("01-app-core.js"), "boot guard loads immediately before app-core");
 ok(at("01-app-core.js") < at("01c-subscriptions.js"), "subscriptions load after app-core");
 ok(at("01c-subscriptions.js") < at("02-settings.js"), "subscriptions load before settings");
 ok(at("26-polish.css") < at("27-design-system.css"), "design system loads after polish");
+ok(at("27-design-system.css") < at("28-liquid-glass.css"), "liquid glass layer loads last");
+ok(at("17-liquid-glass.js") > at("16-mentions.js"), "liquid glass specular script loads");
+{const lg=read("src/styles/28-liquid-glass.css");
+ ok((lg.match(/backdrop-filter:/g)||[]).length<=20,"liquid glass blur declarations are capped");
+ ok(lg.includes("prefers-reduced-transparency")&&lg.includes("forced-colors"),"liquid glass accessibility fallbacks present");
+ ok(read("src/js/17-liquid-glass.js").includes("--lgx"),"specular highlight follows pointer");}
 
 // 2b) CSP must allow the exact pinned Supabase script; a prefix ending in
 // "@2/" does not match "@2" or "@2.x.y/..." and previously blanked Preview.
 ok(html.includes('src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"'), "Supabase CDN script is pinned to a concrete file");
 ok(html.includes("script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/"), "CSP allows the pinned Supabase script path");
 ok(!html.includes('supabase-js@2/"') && !html.includes('supabase-js@2/ https:'), "CSP has no non-matching Supabase @2 prefix");
+
+// 2c) Boot guard: a failed Supabase CDN load must show a recoverable error
+// state instead of a blank page; a loaded library must be a no-op.
+{
+  const guard = read("src/js/00-boot-guard.js");
+  const fakeEl = () => ({
+    children: [], style: {},
+    setAttribute(k, v) { this[k] = v; },
+    appendChild(c) { this.children.push(c); return c; },
+    addEventListener(ev, fn) { this["on" + ev] = fn; },
+    focus() { this.focused = true; },
+  });
+  const run = supabase => {
+    const body = fakeEl();
+    let reloaded = false;
+    const sandbox = {
+      document: { createElement: fakeEl, body },
+      localStorage: { getItem: () => null },
+      navigator: { language: "ar" },
+      location: { reload: () => { reloaded = true; } },
+      supabase,
+    };
+    sandbox.window = sandbox;
+    vm.runInNewContext(guard, sandbox, { filename: "00-boot-guard.js" });
+    return { body, sandbox, wasReloaded: () => reloaded };
+  };
+  const missing = run(undefined);
+  ok(missing.sandbox.__madaBootFailed === true, "boot guard flags missing Supabase library");
+  ok(missing.body.children.length === 1 && missing.body.children[0].id === "mada-boot-error",
+    "boot guard renders an error state when Supabase is missing");
+  const card = missing.body.children[0].children[0];
+  const btn = card.children.find(c => typeof c.onclick === "function");
+  ok(!!btn && btn.focused === true, "boot guard reload button exists and receives focus");
+  btn.onclick();
+  ok(missing.wasReloaded(), "boot guard reload button reloads the page");
+  const present = run({ createClient: () => ({}) });
+  ok(present.body.children.length === 0 && !present.sandbox.__madaBootFailed,
+    "boot guard is a no-op when Supabase loaded");
+}
 
 // 3) Subscription source-state + unified confirmation invariants.
 const subs = read("src/js/01c-subscriptions.js");
