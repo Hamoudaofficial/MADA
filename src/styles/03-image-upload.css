@@ -1,6 +1,6 @@
 
 .mbadge{display:inline-grid;place-items:center;vertical-align:middle}
-.mbadge .mlogo{width:20px;height:20px;overflow:visible}
+.mbadge .mlogo{overflow:visible}
 .mbadge .mlogo.run{animation:none}
 .mbadge .mlogo.run .ms,.mbadge .mlogo.run .mdot{animation-duration:3.2s}
 .big .mlogo{width:72px;height:72px}

@@ -1,6 +1,6 @@
 
 .ai-chip.sm{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid color-mix(in srgb,#6366f1 38%,var(--line));background:color-mix(in srgb,#6366f1 10%,var(--card2));color:var(--tx);font:inherit;font-size:.78rem;font-weight:600;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .2s cubic-bezier(.2,.8,.2,1),background-color .2s,border-color .2s}
-.ai-chip.sm::after{content:"";position:absolute;inset:-6px -3px}
+.ai-chip.sm::after{content:"";position:absolute;}
 .ai-chip.sm[hidden]{display:none}
 .ai-chip.sm .ic{display:inline-grid;width:16px;height:16px;flex:none}
 .ai-chip.sm .ic svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

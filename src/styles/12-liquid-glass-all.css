@@ -1,7 +1,7 @@
 
 /* MADA Liquid Glass mode — scoped to html[data-glass=on]; blur only on a few floating layers, lists use light gradients */
-html[data-glass="on"]{--lq-hl:radial-gradient(120% 150% at 0% 0%,rgba(255,255,255,.24),rgba(255,255,255,0) 46%);--lq-fill:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.035));--lq-bd:rgba(255,255,255,.16);--lq-rim:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -1px 1px rgba(255,255,255,.12),inset 0 0 16px rgba(255,255,255,.04);--lq-drop:0 10px 26px rgba(0,0,0,.34),0 2px 6px rgba(0,0,0,.18);--lq-blur:blur(18px) saturate(1.8) brightness(1.06);--lq-ease:cubic-bezier(.2,.8,.2,1)}
-html[data-glass="on"][data-theme="light"]{--lq-hl:radial-gradient(120% 150% at 0% 0%,rgba(255,255,255,.9),rgba(255,255,255,0) 50%);--lq-fill:linear-gradient(180deg,rgba(255,255,255,.66),rgba(255,255,255,.3));--lq-bd:rgba(255,255,255,.85);--lq-rim:inset 0 1px 1px #fff,inset 0 -1px 1px rgba(255,255,255,.6),0 0 0 1px rgba(12,26,34,.05);--lq-drop:0 12px 30px rgba(40,80,100,.2),0 2px 8px rgba(40,80,100,.1)}
+html[data-glass="on"]{--lq-ease:cubic-bezier(.2,.8,.2,1)}
+
 /* floating layers: real blur */
 html[data-glass="on"] .tabs,html[data-glass="on"] .sr,html[data-glass="on"] .ib,html[data-glass="on"] #toast{background:var(--lq-hl),var(--lq-fill);border:1px solid var(--lq-bd);box-shadow:var(--lq-rim),var(--lq-drop);-webkit-backdrop-filter:var(--lq-blur);backdrop-filter:var(--lq-blur)}
 html[data-glass="on"] .sh{background:var(--lq-hl),var(--lq-fill),color-mix(in srgb,var(--card2) 55%,transparent);border:1px solid var(--lq-bd);border-bottom:0;box-shadow:var(--lq-rim),0 -18px 56px color-mix(in srgb,var(--media-bg) 35%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8)}
