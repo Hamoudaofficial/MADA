@@ -13,20 +13,26 @@ async function call(mode,text){
  return j.text;
 }
 const busyBtn=(b,on,label)=>{if(window.madaAiChip)window.madaAiChip.set(b,on?"busy":"idle",label);b.disabled=!!on};
-// Floating glass entry with current-page context (prefill only, user presses send).
+// MADA AI entry integrated into the navigation structure (not floating over content):
+// mobile = distinct capsule inside the bottom bar; desktop = distinct sidebar item above Create.
+const fabOff=()=>{try{return localStorage.getItem("madaAiFab")==="0"}catch(e){return false}};
 function fab(){
  if(document.getElementById("aiFab")||(typeof madaCurrentUser==="undefined"||!madaCurrentUser))return;
+ const navEl=document.getElementById("nav");if(!navEl)return;
  const b=document.createElement("button");b.id="aiFab";b.type="button";
  b.setAttribute("aria-label",L("فتح MADA AI","Open MADA AI"));
- b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6-5.6-1.9 5.6-1.9z" fill="#fff"/></svg>';
+ b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6-5.6-1.9 5.6-1.9z" fill="currentColor"/></svg><span class="ai-fab-s">AI</span><span class="ai-fab-l">MADA AI</span>';
  b.onclick=()=>{
   const ctx={home:L("أنا في الصفحة الرئيسية. ","I am on the home feed. "),explore:L("أنا في استكشف. ","I am in Explore. "),wallet:L("أنا في المحفظة. ","I am in the wallet. "),subs:L("أنا في الاشتراكات. ","I am in Subscriptions. "),me:L("أنا في ملفي الشخصي. ","I am on my profile. "),create:L("أنا أكتب منشورًا جديدًا. ","I am writing a new post. ")}[(typeof S!=="undefined"&&S.view)||""]||"";
   if(typeof go==="function")go("ai");
   setTimeout(()=>{const i=document.getElementById("aiIn");if(i&&ctx&&!i.value){i.value=ctx;i.dispatchEvent(new Event("input",{bubbles:true}));i.focus()}},350);
  };
- document.body.appendChild(b);
+ navEl.appendChild(b);
 }
-function syncFab(){const b=document.getElementById("aiFab");if(b)b.hidden=(typeof madaCurrentUser==="undefined"||!madaCurrentUser)||(typeof S!=="undefined"&&S.view==="ai");else fab()}
+function syncFab(){const hide=fabOff()||(typeof madaCurrentUser==="undefined"||!madaCurrentUser)||(typeof S!=="undefined"&&(S.view==="ai"||S.view==="reels"))||document.documentElement.classList.contains("kb-on")||!!document.fullscreenElement;
+ const b=document.getElementById("aiFab");if(b){b.hidden=hide;if(b.parentElement&&b.parentElement.id!=="nav"){const n=document.getElementById("nav");if(n)n.appendChild(b)}}else if(!hide)fab()}
+window.madaAiFabSync=syncFab;
+document.addEventListener("fullscreenchange",syncFab);
 // Composer assistant (create post textarea #cx)
 function decorateComposer(root){
  const ta=root.querySelector&&root.querySelector("#cx");

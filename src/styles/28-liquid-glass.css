@@ -341,3 +341,7 @@ html[data-glass="on"] :is(.sb-cta,.btn:not(.btn-ghost)){
 .au-in:focus-within,.cp-card:focus-within{
   box-shadow:0 0 0 3px color-mix(in srgb,var(--ds-cyan) 30%,transparent);
 }
+
+/* تركيز: لا إطار عند اللمس/الفأرة، مؤشر واضح للوحة المفاتيح فقط */
+*{-webkit-tap-highlight-color:transparent}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible),[tabindex]:focus:not(:focus-visible){outline:none}
