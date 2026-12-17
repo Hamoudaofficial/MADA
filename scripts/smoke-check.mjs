@@ -293,6 +293,10 @@ try {
     "mobile AI capsule sits in top header beside search, desktop in sidebar");
   ok(lgCss.includes("nav#nav{grid-template-columns:repeat(5,minmax(0,1fr))}"),
     "mobile bottom bar is five equal columns with no AI item");
+  ok(lgCss.includes("height:38px;min-height:38px;margin:0;padding:0 9px")
+    && lgCss.includes("#aiFab svg{width:16px;height:16px")
+    && lgCss.includes("#aiFab{width:38px;padding:0}"),
+    "mobile AI capsule is compact 38px, neutral surface, icon-only on narrow screens");
   let colsOk = true;
   for (let vw = 320; vw <= 430; vw += 5) {
     const col = (vw - 24 - 2) / 5; // bar inset 12px each side + 1px borders
