@@ -45,3 +45,10 @@
 [dir="ltr"] .rl-prog{transform-origin:0 50%}
 .vp-bar i{width:100%;transform:scaleX(0);transform-origin:100% 50%}
 [dir="ltr"] .vp-bar i{transform-origin:0 50%}
+/* Designed pre-play cover: never a black box. Fades once a real frame/poster shows. */
+.vp-cover{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;padding:16px;pointer-events:none;background:linear-gradient(160deg,color-mix(in srgb,var(--gold) 26%,var(--media-bg)),color-mix(in srgb,var(--media-bg) 88%,transparent) 55%,color-mix(in srgb,#000 55%,transparent));opacity:1;transition:opacity .35s}
+.vpl.has-frame .vp-cover,.vpl.is-play .vp-cover,.vpl.is-load .vp-cover{opacity:0}
+.vp-cover-t{font-weight:700;font-size:1rem;line-height:1.5;max-width:34ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 8px rgb(0 0 0/.55)}
+.vp-cover-s{font:600 .78rem system-ui,sans-serif;opacity:.85;text-shadow:0 1px 6px rgb(0 0 0/.55)}
+.vpl .vp-big{z-index:2}.vpl .vp-c{z-index:3}.vpl .vp-st{z-index:2}
+@media (prefers-reduced-motion:reduce){.vp-cover{transition:none}}
