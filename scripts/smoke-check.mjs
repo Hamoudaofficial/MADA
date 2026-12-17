@@ -533,15 +533,16 @@ try {
     "search/hashtag cards load like/comment/save/follow/poll counts");
   ok(core.includes('L("هاشتاجات ترند","Trending hashtags")')
     && core.includes("const e5=V.explore") && core.includes('S.view==="search"||S.view==="explore"')
-    && core.includes("لا توجد هاشتاجات رائجة بعد"),
-    "trending hashtags section in explore and pre-typing search with polite empty state");
-  ok(core.includes('rpc("trending_hashtags"') && core.includes("madaTrendFallback")
-    && core.includes('from("posts").select("body").is("deleted_at",null).eq("visibility","public").order("created_at",{ascending:false}).limit(500)'),
-    "trending counts from real posts, fallback counts latest 500 public posts");
+    && core.includes('return loading?'),
+    "trending hashtags section in explore and pre-typing search, hidden when no real activity");
+  ok(!core.includes('rpc("trending_hashtags"') && core.includes("x.cnt>=2")
+    && core.includes('Math.pow(.5,ageH/24)') && core.includes("7*864e5")
+    && core.includes('select("body,created_at,author_id,view_count")'),
+    "trending only from real recent posts: 7d window, decay score, >=2 posts, no seeded RPC");
   ok(core.includes("madaTrendFetch") && core.includes("Promise.all") && core.includes("madaTrendPaint")
     && core.includes("if(madaTrend.p)") && core.includes("madaTrend.t=0")
     && core.includes("جارٍ تحميل الهاشتاجات الرائجة"),
-    "search/explore share one merged trending source; empty never cached, loading before empty");
+    "search/explore share one trending source; empty never cached, loading before hidden");
 }
 
 {

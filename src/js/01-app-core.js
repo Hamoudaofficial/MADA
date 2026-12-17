@@ -959,15 +959,19 @@ madaBadgeRefresh();
 /*MADA: hashtags — links, tag results page, trending*/
 let madaTrend={t:0,d:[],p:null,try:0};
 let madaTrendAll=false;
-const madaTrendHtml=(a,loading)=>{if(!a.length)return `<h3 class="sub">${L("هاشتاجات ترند","Trending hashtags")}</h3><div class="empty"><p>${loading?L("جارٍ تحميل الهاشتاجات الرائجة…","Loading trending hashtags…"):L("لا توجد هاشتاجات رائجة بعد. انشر منشورًا بهاشتاج ليظهر هنا.","No trending hashtags yet. Post with a hashtag to see it here.")}</p></div>`;const nf=new Intl.NumberFormat(ar()?"ar-EG":"en",{notation:"compact"}),n=madaTrendAll?10:5,pl=x=>nf.format(Number(x.cnt)||0)+" "+L("منشور","posts");return `<h3 class="sub">${L("هاشتاجات ترند","Trending hashtags")}</h3><div class="trl">${a.slice(0,n).map((x,i)=>`<a class="trr" href="#" data-tag="${esc(x.name)}"><span class="trk">${i+1} · ${L("رائج على MADA","Trending on MADA")}</span><b>#${esc(x.name)}</b><span class="trc">${pl(x)}</span></a>`).join("")}${a.length>5?`<button type="button" class="trm" data-trmore>${madaTrendAll?L("عرض أقل","Show less"):L("عرض المزيد","Show more")}</button>`:""}</div>`};
-async function madaTrendFallback(){const {data,error}=await madaSb.from("posts").select("body").is("deleted_at",null).eq("visibility","public").order("created_at",{ascending:false}).limit(500);if(error)return null;const c=new Map();(data||[]).forEach(p=>{const seen=new Set(),re=new RegExp("(^|[^"+MTAG_C+"&#])#(["+MTAG_C+"]{2,50})","g");let m;while((m=re.exec(String(p.body||"")))){const n=madaTagNorm(m[2]);if(madaTagOk(n)&&!seen.has(n)){seen.add(n);c.set(n,(c.get(n)||0)+1)}}});return [...c].map(([name,cnt])=>({name,cnt})).sort((x,y)=>y.cnt-x.cnt||x.name.localeCompare(y.name)).slice(0,10)}
-/* shared trending source: merged, empty never cached */
-function madaTrendPaint(loading){const q=$("#q");document.querySelectorAll("#trend").forEach(b=>{b.hidden=!!(q&&q.value.trim()&&b.closest("#app")&&S.view==="search");b.innerHTML=madaTrendHtml(madaTrend.d,loading&&!madaTrend.d.length)})}
-async function madaTrendFetch(){const grab=async fn=>{try{return await fn()}catch(e){return null}};
-const [rpc,fb]=await Promise.all([grab(async()=>{const r=await madaSb.rpc("trending_hashtags",{p_limit:10});return!r.error&&Array.isArray(r.data)?r.data:null}),grab(madaTrendFallback)]);
-if(rpc===null&&fb===null)return null;const c=new Map();
-[...(rpc||[]),...(fb||[])].forEach(x=>{const n=madaTagNorm(String((x&&(x.name||x.tag||x.hashtag))||"").replace(/^#/,""));if(!madaTagOk(n))return;const cnt=Number(x.cnt??x.count??x.posts_count)||0;c.set(n,Math.max(c.get(n)||0,cnt))});
-return [...c].map(([name,cnt])=>({name,cnt})).sort((x,y)=>y.cnt-x.cnt||x.name.localeCompare(y.name)).slice(0,10)}
+const madaTrendHtml=(a,loading)=>{if(!a.length)return loading?`<h3 class="sub">${L("هاشتاجات ترند","Trending hashtags")}</h3><div class="empty"><p>${L("جارٍ تحميل الهاشتاجات الرائجة…","Loading trending hashtags…")}</p></div>`:"";const nf=new Intl.NumberFormat(ar()?"ar-EG":"en",{notation:"compact"}),n=madaTrendAll?10:5,pl=x=>nf.format(Number(x.cnt)||0)+" "+L("منشور","posts");return `<h3 class="sub">${L("هاشتاجات ترند","Trending hashtags")}</h3><div class="trl">${a.slice(0,n).map((x,i)=>`<a class="trr" href="#" data-tag="${esc(x.name)}"><span class="trk">${i+1} · ${L("رائج على MADA","Trending on MADA")}</span><b>#${esc(x.name)}</b><span class="trc">${pl(x)}</span></a>`).join("")}${a.length>5?`<button type="button" class="trm" data-trmore>${madaTrendAll?L("عرض أقل","Show less"):L("عرض المزيد","Show more")}</button>`:""}</div>`};
+/* trending = real recent activity only: public posts in last 7 days, score
+   = sum over posts of 0.5^(ageHours/24) * (1+0.1*log1p(views)), same-author
+   repeats diminished 1/sqrt(n); a tag needs >=2 posts to trend at all.
+   No RPC/seeded list, so added or inactive tags can never appear. */
+async function madaTrendFetch(){const since=new Date(Date.now()-7*864e5).toISOString();
+const {data,error}=await madaSb.from("posts").select("body,created_at,author_id,view_count").is("deleted_at",null).eq("visibility","public").gte("created_at",since).order("created_at",{ascending:false}).limit(500);
+if(error)return null;const now=Date.now(),c=new Map();
+(data||[]).forEach(p=>{const ageH=Math.max(0,(now-Date.parse(p.created_at||now))/36e5),w=Math.pow(.5,ageH/24)*(1+.1*Math.log1p(Math.max(0,Number(p.view_count)||0))),seen=new Set(),re=new RegExp("(^|[^"+MTAG_C+"&#])#(["+MTAG_C+"]{2,50})","g");let m;
+while((m=re.exec(String(p.body||"")))){const n=madaTagNorm(m[2]);if(!madaTagOk(n)||seen.has(n))continue;seen.add(n);
+let x=c.get(n);if(!x){x={name:n,cnt:0,score:0,by:new Map()};c.set(n,x)}
+const k=(x.by.get(p.author_id)||0)+1;x.by.set(p.author_id,k);x.cnt++;x.score+=w/Math.sqrt(k)}});
+return [...c.values()].filter(x=>x.cnt>=2).sort((a,b)=>b.score-a.score||b.cnt-a.cnt||a.name.localeCompare(b.name)).slice(0,10).map(({name,cnt})=>({name,cnt}))}
 async function madaLoadTrending(){if(!$("#trend")||!madaCurrentUser)return;
 if(madaTrend.d.length&&Date.now()-madaTrend.t<30000){madaTrendPaint(false);return}
 if(madaTrend.p){madaTrendPaint(true);return madaTrend.p}
