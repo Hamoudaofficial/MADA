@@ -4,28 +4,31 @@ const str=v=>typeof v==="function"?v():L(v[0],v[1]),mq=matchMedia("(prefers-colo
 let pg=null,ini="";
 /* ===== settingsConfig: add a section/row here only; no design changes needed ===== */
 const settingsConfig={
-sections:[
-{id:"account",t:["الحساب","Account"],rows:[
+sections:[{id:"account",ic:"user",t:["الحساب","Account"],rows:[
 {type:"sheet",set:"acct",ic:"user",tone:"blue",t:()=>t().s[0][1],d:()=>t().s[0][2]},
 {type:"action",set:"out",ic:"lock",tone:"red",t:["تسجيل الخروج","Sign out"],auth:1}]},
-{id:"privacy",t:["الخصوصية","Privacy"],rows:[
-{type:"sheet",set:"sec",ic:"shield",tone:"green",t:()=>t().s[1][1],d:()=>t().s[1][2]},
-{type:"sheet",set:"cnt",ic:"sliders",tone:"orange",t:()=>t().s[3][1],d:()=>t().s[3][2]},{type:"page",page:"interact",ic:"lock",tone:"purple",t:["التفاعل مع منشوراتك","Interactions on your posts"]}]},
-{id:"notifications",t:["الإشعارات","Notifications"],rows:[
+{id:"appearance",ic:"palette",t:["المظهر","Appearance"],rows:[
+{type:"seg",key:"theme",ic:"palette",tone:"purple",t:()=>t().theme,opts:[["light","فاتح","Light"],["dark","داكن","Dark"],["auto","تلقائي","Auto"]]},
+{type:"switch",key:"glass",ic:"eye",tone:"teal",t:["الزجاج السائل","Liquid Glass"]},
+{type:"page",page:"display",ic:"sliders",tone:"indigo",t:["حجم النص واللغة والصوت","Text size, language and sound"]}]},
+{id:"mada-ai",ic:"spark",t:["الذكاء الاصطناعي","Artificial intelligence"],rows:[
+{type:"link",go:"ai",ic:"star",tone:"purple",auth:1,t:["مساعد MADA AI","MADA AI assistant"]},
+{type:"switch",key:"aifab",ic:"spark",tone:"purple",t:["إظهار زر MADA AI","Show MADA AI button"],d:["زر MADA AI في شريط التنقل. يُحفظ على هذا الجهاز ويُطبق فورًا.","The MADA AI button in the navigation bar. Saved on this device and applied instantly."]},
+{type:"switch",key:"aimute",ic:"vol-off",tone:"orange",auth:1,t:["كتم أصوات MADA AI","Mute MADA AI sounds"],d:["يكتم أصوات الإرسال والاستلام والخطأ في الدردشة.","Mutes send, receive and error sounds in the chat."]},
+{type:"page",page:"aiset",ic:"shield",tone:"green",auth:1,t:["الذاكرة والحصة","Memory and quota"]}]},
+{id:"notifications",ic:"bell",t:["الإشعارات","Notifications"],rows:[
 {type:"sheet",set:"ntf",ic:"bell",tone:"red",t:()=>t().s[2][1],d:()=>t().s[2][2]},
 {type:"switch",key:"push",ic:"bell",tone:"red",auth:1,t:["إشعارات الجوال","Mobile notifications"],d:()=>window.madaPushHint?madaPushHint():"",dis:()=>window.madaPushDis?madaPushDis():false},
 {type:"switch",key:"pmsg",show:()=>!!(window.madaPush&&madaPush.on),ic:"msg",tone:"blue",auth:1,t:["إشعارات الرسائل","Message notifications"]},
 {type:"switch",key:"preact",show:()=>!!(window.madaPush&&madaPush.on),ic:"heart",tone:"red",auth:1,t:["إشعارات التفاعلات","Reaction notifications"]},
 {type:"switch",key:"pfol",show:()=>!!(window.madaPush&&madaPush.on),ic:"users",tone:"green",auth:1,t:["إشعارات المتابعات","Follow notifications"]}]},
-{id:"appearance",t:["المظهر","Appearance"],rows:[
-{type:"seg",key:"theme",ic:"palette",tone:"purple",t:()=>t().theme,opts:[["light","فاتح","Light"],["dark","داكن","Dark"],["auto","تلقائي","Auto"]]},
-{type:"switch",key:"glass",ic:"eye",tone:"teal",t:["الزجاج السائل","Liquid Glass"]},
-{type:"page",page:"display",ic:"sliders",tone:"indigo",t:["حجم النص واللغة والصوت","Text size, language and sound"]}]},
-{id:"mada-ai",t:["MADA AI","MADA AI"],rows:[
-{type:"link",go:"ai",ic:"star",tone:"purple",auth:1,t:["مساعد MADA AI","MADA AI assistant"]},
-{type:"switch",key:"aimute",ic:"vol-off",tone:"orange",auth:1,t:["كتم أصوات MADA AI","Mute MADA AI sounds"],d:["يكتم أصوات الإرسال والاستلام والخطأ في الدردشة.","Mutes send, receive and error sounds in the chat."]},
-{type:"page",page:"aiset",ic:"shield",tone:"green",auth:1,t:["الذاكرة والحصة","Memory and quota"]}]},
-{id:"about",t:["عن المنصة","About"],rows:[
+{id:"privacy",ic:"shield",t:["الخصوصية والأمان","Privacy and security"],rows:[
+{type:"sheet",set:"sec",ic:"shield",tone:"green",t:()=>t().s[1][1],d:()=>t().s[1][2]},
+{type:"sheet",set:"cnt",ic:"sliders",tone:"orange",t:()=>t().s[3][1],d:()=>t().s[3][2]},{type:"page",page:"interact",ic:"lock",tone:"purple",t:["التفاعل مع منشوراتك","Interactions on your posts"]}]},
+{id:"wallet",ic:"wallet",t:["المحفظة والنقاط","Wallet and points"],rows:[
+{type:"link",go:"wallet",ic:"wallet",tone:"teal",auth:1,t:["المحفظة","Wallet"]},
+{type:"link",go:"subs",ic:"star",tone:"orange",auth:1,t:["الاشتراكات والنقاط","Subscriptions and points"]}]},
+{id:"about",ic:"help",t:["المساعدة وحول المنصة","Help and about"],rows:[
 {type:"link",go:"help",ic:"help",tone:"blue",t:["مركز المساعدة","Help center"]},
 {type:"link",go:"verify",ic:"star",tone:"orange",t:["التوثيق والشارات","Verification and badges"]},
 {type:"page",page:"about",ic:"note",tone:"gray",t:["عن MADA","About MADA"]}]}],
@@ -51,6 +54,7 @@ about:{t:["عن MADA","About MADA"],sections:[{id:"abt",rows:[
 const aiTok=async()=>{try{const r=await madaSb.auth.getSession();return(r.data&&r.data.session&&r.data.session.access_token)||""}catch(e){return""}};
 const H={
 aimem:{get:()=>{if(window.__aiMem===undefined&&madaCurrentUser){window.__aiMem=true;aiTok().then(t=>t&&fetch("/api/ai/settings",{headers:{Authorization:"Bearer "+t}}).then(r=>r.json()).then(j=>{if(typeof j.memory_enabled==="boolean"){window.__aiMem=j.memory_enabled;sync()}}).catch(()=>{}))}return window.__aiMem!==false},apply:v=>{window.__aiMem=!!v},save:async v=>{const t=await aiTok();if(!t)return false;try{const r=await fetch("/api/ai/settings",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify({memory_enabled:!!v})});return r.ok}catch(e){return false}}},
+aifab:{get:()=>{try{return localStorage.getItem("madaAiFab")!=="0"}catch(e){return true}},apply:v=>{try{v?localStorage.removeItem("madaAiFab"):localStorage.setItem("madaAiFab","0")}catch(e){}if(window.madaAiFabSync)madaAiFabSync()},save:()=>true},
 aimute:{get:()=>!!madaPrefs.aimute,apply:v=>{madaPrefs={...madaPrefs,aimute:!!v}},save:()=>pSave()},
 theme:{get:()=>S.tmode==="auto"?"auto":S.theme,apply:v=>{S.tmode=v==="auto"?"auto":"manual";S.theme=v==="auto"?(mq.matches?"dark":"light"):v;R.dataset.theme=S.theme}},
 fs:{get:()=>String(S.fs),apply:v=>{S.fs=+v;R.style.setProperty("--fs",S.fs+"px")}},
@@ -73,7 +77,7 @@ function sync(){document.querySelectorAll("[data-stsw]").forEach(b=>b.setAttribu
 document.querySelectorAll(".st-seg").forEach(g=>{const v=String(H[g.dataset.sk].get());let i=0;g.querySelectorAll("button").forEach((b,j)=>{const on=b.dataset.stv===v;b.setAttribute("aria-checked",on);if(on)i=j});g.style.setProperty("--i",i)})}
 async function change(k,val){const h=H[k],old=h.get();if(String(val)===String(old))return;h.apply(val);sync();if(h.re)render();
 let good=ok();if(good&&h.save)good=await h.save(val);
-if(!good){h.apply(old);ok();sync();if(h.re)render();toast(L("تعذر الحفظ، تم التراجع عن التغيير","Couldn’t save. Change reverted."))}else toast(L("تم الحفظ","Saved"))}
+if(!good){h.apply(old);ok();sync();if(h.re)render();toast(L("تعذر الحفظ، تم التراجع عن التغيير","Couldn’t save. Change reverted."))}else{sync();toast(L("تم الحفظ","Saved"))}}
 /* ===== renderers ===== */
 const row=r=>{if(r.auth&&!madaCurrentUser||r.show&&!r.show())return"";const T=esc(str(r.t)),d=r.d?str(r.d):"",ico=`<span class="st-ic" data-tone="${r.tone}" aria-hidden="true">${ic(r.ic)}</span>`,tx=`<span class="st-t"><b>${T}</b>${d?`<small>${esc(d)}</small>`:""}</span>`,ch=`<span class="st-ch" aria-hidden="true">${ic("chevron")}</span>`;
 if(r.type==="switch")return `<button class="st-row" role="switch" aria-checked="${!!H[r.key].get()}" aria-label="${T}"${r.dis&&r.dis()?" disabled aria-disabled=\"true\"":""} data-stsw data-stk="${r.key}">${ico}${tx}<span class="st-sw" aria-hidden="true"><i></i></span></button>`;
@@ -81,7 +85,7 @@ if(r.type==="seg"){const cur=String(H[r.key].get()),ix=Math.max(0,r.opts.findInd
 if(r.type==="info")return `<div class="st-row">${ico}${tx}</div>`;
 const at=r.type==="page"?`data-stp="${r.page}"`:r.type==="link"?`data-go="${r.go}"`:`data-set="${r.set}"`;
 return `<button class="st-row${r.type==="action"?" st-danger":""}" ${at}>${ico}${tx}${r.type==="action"?"":ch}</button>`};
-const sec=s=>{const h=s.rows.map(row).join("");return h?`<section class="st-sec"${s.t?` aria-labelledby="sth-${s.id}"`:""}>${s.t?`<h2 class="st-sh" id="sth-${s.id}">${str(s.t)}</h2>`:""}<div class="st-card">${h}</div></section>`:""};
+const sec=s=>{const h=s.rows.map(row).join("");return h?`<section class="st-sec"${s.t?` aria-labelledby="sth-${s.id}"`:""}>${s.t?`<h2 class="st-sh" id="sth-${s.id}">${s.ic?`<span class="st-shi" aria-hidden="true">${ic(s.ic)}</span>`:""}${str(s.t)}</h2>`:""}<div class="st-card">${h}</div></section>`:""};
 const prof=()=>{const u=madaCurrentUser,x=U[0],un=madaProfile&&madaProfile.username;return `<div class="st-prof">${u?`<button class="st-prof-b" data-set="acct" aria-label="${L("تعديل الملف الشخصي","Edit profile")}"></button>`:""}${av(x)}<span class="st-t"><b class="st-nm">${esc(nm(x))} ${bd(x)}</b><small style="direction:ltr;text-align:start">${esc(un?"@"+un:(u&&u.email)||"")}</small></span>${u?`<span class="st-ch" aria-hidden="true">${ic("chevron")}</span>`:""}</div>`};
 const main=()=>{ini=prof()+settingsConfig.sections.map(sec).join("");return `<div class="st-search">${ic("search")}<input id="stq" type="search" enterkeyhint="search" autocomplete="off" aria-label="${L("بحث في الإعدادات","Search settings")}" placeholder="${L("ابحث في الإعدادات","Search settings")}"></div><div id="stList">${ini}</div>`};
 const sub=p=>`<div class="st-hd"><button class="st-back" data-stb aria-label="${L("رجوع إلى الإعدادات","Back to settings")}">${ic("back")}<span>${t().settings}</span></button></div><h1 class="st-title" tabindex="-1">${str(settingsConfig.pages[p].t)}</h1>`+settingsConfig.pages[p].sections.map(sec).join("");

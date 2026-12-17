@@ -97,7 +97,8 @@ ok(aiApi.includes('taskOf') && aiApi.includes('mode === "deep"'), "AI routes by 
 ok(aiApi.includes("فرّق صراحة بين المؤكد والاستنتاج والتخمين"), "AI system prompt separates fact from guess");
 ok(aiApi.includes("budget = 12000"), "AI history uses a bounded context budget");
 const aiEvery = read("src/js/18-ai-everywhere.js");
-ok(aiEvery.includes("aiFab") && aiEvery.includes("data-aiw"), "AI floating entry and composer assistant exist");
+ok(aiEvery.includes("aiFab") && aiEvery.includes("data-aiw"), "AI nav entry and composer assistant exist");
+ok(aiEvery.includes('getElementById("nav")') && aiEvery.includes("fullscreenchange") && aiEvery.includes('S.view==="reels"'), "AI entry lives in nav and hides in AI/reels/keyboard/fullscreen");
 ok(!aiEvery.includes("setInterval(()=>call"), "AI everywhere never auto-spends quota");
 ok(aiApi.includes("platformContext") && aiApi.includes("معرفة المنصة الموثقة"), "AI retrieves documented platform knowledge by keywords");
 ok(aiApi.includes("لا تطلب أبدًا كلمة مرور") && aiApi.includes("لا تختلق ميزات أو أسعارًا"), "platform assistant never asks passwords or invents features/prices");
@@ -110,6 +111,11 @@ const aiCss = read("src/styles/20-ai.css");
 ok(ai.includes("vv.offsetTop") && ai.includes("kb-on"), "keyboard state tracks visualViewport offset");
 ok(aiCss.includes("top:var(--ai-top") && aiCss.includes("html.kb-on"), "AI composer stays fully above the keyboard without dark gap");
 ok(read("index.html").includes("interactive-widget=resizes-content"), "viewport resizes content with keyboard");
+ok(ai.includes("ai-ht") && ai.includes("quotaShort") && ai.includes("madaAiVoice.row()"), "AI header is one compact bar with quota, balance meter and voice icon");
+ok(ai.includes("ai-info") && ai.includes("data-ai-infox") && ai.includes("madaAiInfoX"), "AI privacy note is small, dismissible and empty-state only");
+ok(ai.includes('class="ai-comp">${modes}') && ai.includes("ai-crow"), "AI fast/deep modes are segmented inside the composer");
+ok(aiCss.includes("nav#nav:has(>#aiFab") && !aiCss.includes("#aiFab{position:fixed"), "AI entry is integrated into navigation, not floating over content");
+ok(aiCss.includes(".ai-h{display:flex") && aiCss.includes("height:52px") && aiCss.includes(".ai-mode[aria-pressed"), "AI layout keeps messages as the hero with compact fixed bars");
 
 // 5) Feed video: a failed HLS library load must not poison later retries.
 const core = read("src/js/01-app-core.js");
@@ -121,6 +127,16 @@ ok(core.includes('preload="none"'), "feed video does not preload before press");
 ok(!core.includes("rootMargin:\"300px\""), "feed video no longer auto-loads near viewport");
 ok(core.includes("فتح الرابط الأصلي"), "video failure offers open-original link");
 ok(core.includes("mada_vpos_"), "long video resumes from last position");
+ok(core.includes("gestured=1;reload()") && core.includes("if(!gestured){loaded=0"), "video retry opens gesture gate and pre-play errors never destroy player");
+ok(read("src/styles/19-settings.css").includes(".st-row[aria-checked=false] .st-sw"), "settings switch off state is explicitly not green");
+const stg = read("src/js/02-settings.js");
+ok(["account","appearance","mada-ai","notifications","privacy","wallet","about"].every(id=>stg.includes('id:"'+id+'"')), "settings sections are organized with icons");
+ok(stg.indexOf('id:"appearance"')<stg.indexOf('id:"mada-ai"')&&stg.indexOf('id:"mada-ai"')<stg.indexOf('id:"notifications"'), "settings section order is account, appearance, AI, notifications, privacy, wallet, help");
+ok(stg.includes('key:"aifab"') && stg.includes("madaAiFab") && stg.includes("madaAiFabSync"), "AI button visibility toggle saves on device and applies instantly");
+ok(["theme","glass","fs","lang","snd","vsound","push","pmsg","preact","pfol","aimute","aimem","aifab","pvrp","pvlk","pvcm","pvsv"].every(k=>stg.includes(k+":{")), "every settings switch/segment has a value handler");
+ok(["acct","sec","cnt","ntf"].every(k=>core.includes('k==="'+k+'"')||k==="cnt") && core.includes('dataset.set==="out"') && core.includes('dataset.set==="aiclr"'), "every settings sheet/action row has a core handler");
+ok(read("src/styles/19-settings.css").includes(":focus:not(:focus-visible)") && read("src/styles/28-liquid-glass.css").includes("-webkit-tap-highlight-color:transparent"), "no rectangular focus frame on touch/mouse, keyboard focus stays visible");
+ok(stg.includes('id="stq"') && stg.includes("data-stp") && stg.includes("data-stb"), "settings search and sub-page navigation are wired");
 ok(core.includes("rl-prog"), "reels have thin progress bar");
 const idxHtml = read("index.html");
 ok(idxHtml.includes("frame-src https://www.youtube-nocookie.com https://player.vimeo.com"), "CSP allows only YouTube/Vimeo embed frames");

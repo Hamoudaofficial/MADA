@@ -169,6 +169,6 @@ addEventListener("pagehide",quiet);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)quiet()});
 window.madaAiVoice={
  mic:()=>'<button type="button" id="aiMic" class="ai-btn ai-mic" data-ai-mic data-s="'+Z.st+'" aria-pressed="'+(Z.st==="listening")+'" aria-label="'+esc(micLabel())+'">'+MIC+'</button>',
- row:()=>{const sp=Z.st==="speaking",C=madaAiChip;return '<div class="ai-vs" id="aiVs">'+C.html("voice",T("محادثة صوتية","Voice chat"),"data-ai-voice"+(sp?" hidden":""))+C.html("stop",T("إيقاف الصوت","Stop voice"),"data-ai-vstop"+(sp?"":" hidden"))+'</div>'},
+ row:()=>{const sp=Z.st==="speaking",C=madaAiChip;return '<div class="ai-vs" id="aiVs">'+C.html("voice",T("محادثة صوتية","Voice chat"),'data-ai-voice aria-label="'+esc(T("محادثة صوتية","Voice chat"))+'"'+(sp?" hidden":""))+C.html("stop",T("إيقاف الصوت","Stop voice"),'data-ai-vstop aria-label="'+esc(T("إيقاف الصوت","Stop voice"))+'"'+(sp?"":" hidden"))+'</div>'},
  delta:onDelta,done:onDone,end};
 })();
