@@ -1,6 +1,6 @@
 (()=>{
 // MADA AI everywhere: explicit-click only, never auto-spends quota.
-const ER={unauthorized:["سجّل الدخول لاستخدام الذكاء الاصطناعي.","Sign in to use AI."],quota_exceeded:["انتهت حصتك اليومية. جرّب غدًا.","Daily quota reached. Try again tomorrow."],rate_limited:["طلبات كثيرة بسرعة. انتظر قليلًا.","Too many requests. Wait a moment."],providers_busy:["الخدمة مشغولة حاليًا. حاول بعد قليل.","The service is busy. Try again shortly."],bad_request:["تعذر معالجة النص.","Couldn’t process the text."]};
+const ER={unauthorized:["سجّل الدخول لاستخدام الذكاء الاصطناعي.","Sign in to use AI."],quota_exceeded:["انتهت حصتك اليومية. جرّب غدًا.","Daily quota reached. Try again tomorrow."],rate_limited:["طلبات كثيرة بسرعة. انتظر قليلًا.","Too many requests. Wait a moment."],providers_busy:["كل النماذج مشغولة أو بلغت حد اليوم. حاول لاحقًا أو غدًا.","All models are busy or at today’s limit. Try later or tomorrow."],bad_request:["تعذر معالجة النص.","Couldn’t process the text."]};
 const fail=x=>{const m=ER[(x&&x.code)||"providers_busy"]||ER.providers_busy;toast(L(m[0],m[1]))};
 let ctrl=null;
 async function call(mode,text){

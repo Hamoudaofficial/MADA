@@ -1,19 +1,31 @@
 const { neon } = require("@neondatabase/serverless");
+/* One configuration list for the whole failover chain: each provider carries
+   several free models ([id, known free requests/day]) and the single engine
+   below rotates through them, skipping exhausted/cooled-down models until
+   the daily reset. `shared` = the daily cap is account-wide, so extra models
+   only cover model-level outages, they do not multiply the allowance.
+   OpenRouter: Free Models Router and :free ids only — a paid model id can
+   never be configured here (see docs/AI-PROVIDERS.md). */
 const CFG = {
-  gemini: { model: "gemini-flash-latest", rpd: 250 },
-  groq: { model: "llama-3.3-70b-versatile", rpd: 1000, url: "https://api.groq.com/openai/v1/chat/completions", key: "GROQ_API_KEY" },
-  // Free Models Router only ever routes to :free models; a paid model id can
-  // never be configured here (see docs/AI-PROVIDERS.md).
-  openrouter: { model: "openrouter/free", rpd: 50, url: "https://openrouter.ai/api/v1/chat/completions", key: "OPENROUTER_API_KEY" },
-  sambanova: { model: "gpt-oss-120b", rpd: 20, url: "https://api.sambanova.ai/v1/chat/completions", key: "SAMBANOVA_API_KEY" },
-  cloudflare: { model: "@cf/meta/llama-3.1-8b-instruct", rpd: 400 },
+  groq: { url: "https://api.groq.com/openai/v1/chat/completions", key: "GROQ_API_KEY",
+    models: [["openai/gpt-oss-120b", 1000], ["openai/gpt-oss-20b", 1000], ["qwen/qwen3.8-27b", 1000]] },
+  openrouter: { url: "https://openrouter.ai/api/v1/chat/completions", key: "OPENROUTER_API_KEY", shared: 50,
+    models: [["openrouter/free", 50], ["nvidia/nemotron-3-ultra-550b-a55b:free", 50],
+             ["google/gemma-4-31b-it:free", 50], ["nvidia/nemotron-3.5-lightning:free", 50]] },
+  sambanova: { url: "https://api.sambanova.ai/v1/chat/completions", key: "SAMBANOVA_API_KEY",
+    models: [["gpt-oss-120b", 20], ["gemma-4-31B-it", 20]] },
+  gemini: { models: [["gemini-flash-latest", 250]] },
+  cloudflare: { shared: 400, models: [["@cf/meta/llama-3.1-8b-instruct", 400]] },
   embeddings: { model: "@cf/baai/bge-m3", dim: 1024 }
 };
-const modelOf = p => {
+/* Optional *_MODEL override is tried first, then the configured fallbacks. */
+const modelsOf = p => {
+  const list = CFG[p].models.map(([id, rpd]) => ({ id, rpd }));
   const m = String(process.env[p.toUpperCase() + "_MODEL"] || "").trim();
-  if (p === "openrouter") return (m === "openrouter/free" || m.endsWith(":free")) ? m : CFG.openrouter.model;
-  return m || CFG[p].model;
+  if (!m || (p === "openrouter" && m !== "openrouter/free" && !m.endsWith(":free"))) return list;
+  return [{ id: m, rpd: list[0].rpd }, ...list.filter(x => x.id !== m)];
 };
+const modelOf = p => modelsOf(p)[0].id;
 const E = process.env;
 let _sql;
 const q = (t, p) => { if (!_sql) _sql = neon(E.NEON_DATABASE_URL); return _sql.query(t, p || []); };
@@ -118,7 +130,8 @@ function pickOrder(text, opts) {
 const genCfg = (text, mode) => {
   const task = taskOf(text), deep = mode === "deep" || task === "code" || task === "analysis" || text.length > 1500;
   return { temperature: task === "code" ? 0.2 : task === "write" ? 0.75 : deep ? 0.45 : 0.5,
-           maxTokens: mode === "fast" && !deep ? 700 : deep ? 2200 : 1200, firstTokenMs: mode === "fast" ? 7000 : 12000 };
+           maxTokens: mode === "fast" && !deep ? 700 : deep ? 2200 : 1200, firstTokenMs: mode === "fast" ? 7000 : 12000,
+           chainMs: mode === "fast" ? 30000 : 45000 };
 };
 
 async function* sse(res) {
@@ -135,21 +148,24 @@ async function* sse(res) {
 }
 
 const open = {
-  async gemini(msgs, sys, sig, cfg) {
+  async gemini(model, msgs, sys, sig, cfg) {
     const body = { systemInstruction: { parts: [{ text: sys }] }, contents: msgs.map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })), generationConfig: { temperature: cfg.temperature, maxOutputTokens: cfg.maxTokens } };
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${CFG.gemini.model}:streamGenerateContent?alt=sse`, { method: "POST", signal: sig, headers: { "Content-Type": "application/json", "x-goog-api-key": E.GEMINI_API_KEY }, body: JSON.stringify(body) });
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, { method: "POST", signal: sig, headers: { "Content-Type": "application/json", "x-goog-api-key": E.GEMINI_API_KEY }, body: JSON.stringify(body) });
     return { r, pick: j => ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map(x => x.text || "").join("") };
   },
-  async oai(p, msgs, sys, sig, cfg) {
-    const r = await fetch(CFG[p].url, { method: "POST", signal: sig, headers: { "Content-Type": "application/json", Authorization: "Bearer " + E[CFG[p].key] }, body: JSON.stringify({ model: modelOf(p), stream: true, temperature: cfg.temperature, max_tokens: cfg.maxTokens, messages: [{ role: "system", content: sys }, ...msgs] }) });
+  async oai(p, model, msgs, sys, sig, cfg) {
+    const r = await fetch(CFG[p].url, { method: "POST", signal: sig, headers: { "Content-Type": "application/json", Authorization: "Bearer " + E[CFG[p].key] }, body: JSON.stringify({ model, stream: true, temperature: cfg.temperature, max_tokens: cfg.maxTokens, messages: [{ role: "system", content: sys }, ...msgs] }) });
     return { r, pick: j => (j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content) || "" };
   },
-  async cloudflare(msgs, sys, sig, cfg) {
-    const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${E.CF_ACCOUNT_ID}/ai/run/${CFG.cloudflare.model}`, { method: "POST", signal: sig, headers: { "Content-Type": "application/json", Authorization: "Bearer " + E.CF_API_TOKEN }, body: JSON.stringify({ stream: true, temperature: cfg.temperature, max_tokens: cfg.maxTokens, messages: [{ role: "system", content: sys }, ...msgs] }) });
+  async cloudflare(model, msgs, sys, sig, cfg) {
+    const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${E.CF_ACCOUNT_ID}/ai/run/${model}`, { method: "POST", signal: sig, headers: { "Content-Type": "application/json", Authorization: "Bearer " + E.CF_API_TOKEN }, body: JSON.stringify({ stream: true, temperature: cfg.temperature, max_tokens: cfg.maxTokens, messages: [{ role: "system", content: sys }, ...msgs] }) });
     return { r, pick: j => j.response || "" };
   }
 };
 
+/* Per-model daily state in ai_provider_state: key "provider:model", plus a
+   "provider:*" sentinel for account-wide caps/auth failures. Rows are
+   day-scoped, so every block and counter resets at the daily renewal. */
 async function blockedSet() {
   const r = await q("select provider from ai_provider_state where day=current_date and blocked_until>now()");
   return new Set(r.map(x => x.provider));
@@ -158,34 +174,62 @@ async function usageMap() {
   const r = await q("select provider,requests from ai_provider_state where day=current_date");
   return Object.fromEntries(r.map(x => [x.provider, x.requests]));
 }
-const block = (p, daily) => q(`insert into ai_provider_state(provider,day,blocked_until) values($1,current_date,${daily ? "date_trunc('day',now())+interval '1 day'" : "now()+interval '60 seconds'"}) on conflict (provider,day) do update set blocked_until=excluded.blocked_until`, [p]).catch(() => {});
-const countReq = p => q("insert into ai_provider_state(provider,day,requests) values($1,current_date,1) on conflict (provider,day) do update set requests=ai_provider_state.requests+1", [p]).catch(() => {});
+const block = (k, daily) => q(`insert into ai_provider_state(provider,day,blocked_until) values($1,current_date,${daily ? "date_trunc('day',now())+interval '1 day'" : "now()+interval '60 seconds'"}) on conflict (provider,day) do update set blocked_until=excluded.blocked_until`, [k]).catch(() => {});
+const countReq = k => q("insert into ai_provider_state(provider,day,requests) values($1,current_date,1) on conflict (provider,day) do update set requests=ai_provider_state.requests+1", [k]).catch(() => {});
 
-/* streams from the first healthy provider; fails over only before the first token */
+/* Build the candidate chain: providers in priority order, their models
+   rotated least-used-first, interleaved tier by tier so the best alternative
+   is always next. Blocked or daily-exhausted models are skipped entirely;
+   models past 80% of their known cap go last. */
+function buildChain(order, blocked, used) {
+  const tiers = order.map(p => modelsOf(p)
+    .map((m, i) => ({ p, model: m.id, i, ratio: Math.max((used[p + ":" + m.id] || 0) / m.rpd,
+        CFG[p].shared ? ((used[p + ":*"] || used[p] || 0) / CFG[p].shared) : 0) }))
+    .filter(c => c.ratio < 1 && !blocked.has(c.p) && !blocked.has(c.p + ":*") && !blocked.has(c.p + ":" + c.model))
+    .sort((a, b) => a.ratio - b.ratio || a.i - b.i));
+  const chain = [];
+  for (let t = 0; tiers.some(x => x[t]); t++) for (const x of tiers) if (x[t]) chain.push(x[t]);
+  return [...chain.filter(c => c.ratio < 0.8), ...chain.filter(c => c.ratio >= 0.8)];
+}
+/* Classify a failure: auth kills the provider for today, a gone model or a
+   daily-quota 429 kills that model (and the provider when its cap is
+   account-wide) until renewal; anything else cools down for 60s. */
+async function coolDown(c, status, body) {
+  const daily = status === 429 && /day|daily|quota|per-day/i.test(body || "");
+  if (status === 401 || status === 403) return block(c.p + ":*", true);
+  if (status === 404) return block(c.p + ":" + c.model, true);
+  if (daily) { await block(c.p + ":" + c.model, true); if (CFG[c.p].shared) await block(c.p + ":*", true); return; }
+  return block(status === 429 && CFG[c.p].shared ? c.p + ":*" : c.p + ":" + c.model, false);
+}
+
+/* Streams from the first healthy model; fails over only before the first
+   token, walking the whole chain until one answers or all are exhausted. */
 async function* run(order, msgs, sys, abort, cfg) {
   cfg = cfg || genCfg(msgs[msgs.length-1]?.content || "", "auto");
   const [blocked, used] = await Promise.all([blockedSet().catch(()=>new Set()), usageMap().catch(()=>({}))]);
-  const hot = p => used[p] >= 0.8 * (CFG[p].rpd || 1e9);
-  const chain = [...order.filter(p => !blocked.has(p) && !hot(p)), ...order.filter(p => !blocked.has(p) && hot(p))];
-  for (const p of chain) {
+  const deadline = Date.now() + (cfg.chainMs || 45000);
+  for (const c of buildChain(order, blocked, used)) {
+    if (abort.aborted) return;
+    const left = deadline - Date.now(); if (left <= 0) break;
     const ctl = new AbortController(), onAbort = () => ctl.abort(); abort.addEventListener("abort", onAbort);
-    const timer = setTimeout(() => ctl.abort(), cfg.firstTokenMs);
+    const timer = setTimeout(() => ctl.abort(), Math.min(cfg.firstTokenMs, left));
     try {
-      const { r, pick } = CFG[p].url ? await open.oai(p, msgs, sys, ctl.signal, cfg) : await open[p](msgs, sys, ctl.signal, cfg);
-      if (!r.ok) { await block(p, r.status === 429 && /day|quota/i.test(await r.text().catch(() => "")));  continue; }
+      const { r, pick } = CFG[c.p].url ? await open.oai(c.p, c.model, msgs, sys, ctl.signal, cfg) : await open[c.p](c.model, msgs, sys, ctl.signal, cfg);
+      if (!r.ok) { await coolDown(c, r.status, await r.text().catch(() => "")); continue; }
       let first = true;
       for await (const j of sse(r)) {
         const t = pick(j); if (!t) continue;
-        if (first) { first = false; clearTimeout(timer); countReq(p); yield { engine: p }; }
+        if (first) { first = false; clearTimeout(timer); countReq(c.p + ":" + c.model);
+          if (CFG[c.p].shared) countReq(c.p + ":*"); yield { engine: c.p }; }
         yield { text: t };
       }
       clearTimeout(timer);
       if (!first) return;
-      await block(p, false);
+      await block(c.p + ":" + c.model, false);
     } catch (e) {
       clearTimeout(timer);
       if (abort.aborted) return;
-      await block(p, false);
+      await block(c.p + ":" + c.model, false);
     } finally { abort.removeEventListener("abort", onAbort); }
   }
   yield { fail: true };
@@ -298,15 +342,15 @@ function platformContext(text) {
    cached 5 minutes, never returns keys or provider error bodies. */
 let _healthCache = { at: 0, data: null };
 async function probe(p) {
-  if (!have[p]()) return { provider: p, configured: false, ok: false, model: modelOf(p) };
+  if (!have[p]()) return { provider: p, configured: false, ok: false, model: modelOf(p), alternatives: modelsOf(p).length };
   try {
     let r;
     if (CFG[p].url) r = await fetch(CFG[p].url, { method: "POST", signal: AbortSignal.timeout(10000), headers: { "Content-Type": "application/json", Authorization: "Bearer " + E[CFG[p].key] }, body: JSON.stringify({ model: modelOf(p), max_tokens: 1, messages: [{ role: "user", content: "ping" }] }) });
-    else if (p === "gemini") r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${CFG.gemini.model}:generateContent`, { method: "POST", signal: AbortSignal.timeout(10000), headers: { "Content-Type": "application/json", "x-goog-api-key": E.GEMINI_API_KEY }, body: JSON.stringify({ contents: [{ parts: [{ text: "ping" }] }], generationConfig: { maxOutputTokens: 1 } }) });
-    else r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${E.CF_ACCOUNT_ID}/ai/run/${CFG.cloudflare.model}`, { method: "POST", signal: AbortSignal.timeout(10000), headers: { "Content-Type": "application/json", Authorization: "Bearer " + E.CF_API_TOKEN }, body: JSON.stringify({ max_tokens: 1, messages: [{ role: "user", content: "ping" }] }) });
+    else if (p === "gemini") r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelOf(p)}:generateContent`, { method: "POST", signal: AbortSignal.timeout(10000), headers: { "Content-Type": "application/json", "x-goog-api-key": E.GEMINI_API_KEY }, body: JSON.stringify({ contents: [{ parts: [{ text: "ping" }] }], generationConfig: { maxOutputTokens: 1 } }) });
+    else r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${E.CF_ACCOUNT_ID}/ai/run/${modelOf(p)}`, { method: "POST", signal: AbortSignal.timeout(10000), headers: { "Content-Type": "application/json", Authorization: "Bearer " + E.CF_API_TOKEN }, body: JSON.stringify({ max_tokens: 1, messages: [{ role: "user", content: "ping" }] }) });
     await r.text().catch(() => {});
-    return { provider: p, configured: true, ok: r.ok, status: r.status, model: modelOf(p) };
-  } catch (e) { return { provider: p, configured: true, ok: false, status: 0, model: modelOf(p) }; }
+    return { provider: p, configured: true, ok: r.ok, status: r.status, model: modelOf(p), alternatives: modelsOf(p).length };
+  } catch (e) { return { provider: p, configured: true, ok: false, status: 0, model: modelOf(p), alternatives: modelsOf(p).length }; }
 }
 async function providerHealth(req, res) {
   if (req.method !== "POST") return fail(res, 405, "bad_request");
