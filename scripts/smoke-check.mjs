@@ -298,6 +298,20 @@ try {
   ok(subs.includes("cr<=0") && subs.includes("empty"), "empty-credit state is distinct");
   ok(aiCss.includes(".sb-meter.bump") && aiCss.includes("prefers-reduced-motion"), "balance update animates, reduced-motion respected");
   ok(aiCss.includes(".ai-h{display:flex;align-items:center;gap:6px;height:52px"), "AI top bar stays 52px");
+  const lgCss = read("src/styles/28-liquid-glass.css"), api = read("api/ai/[action].js");
+  ok(subs.includes('L("وحدة ذكاء","AI units")') && subs.includes('class="sb-cost"'),
+    "capsule unit is AI units with a cost/status line");
+  ok(subs.includes("الرسالة القادمة:") && subs.includes("خصم الوحدات غير مفعّل بعد")
+    && subs.includes("تكلفة الرسالة القادمة"),
+    "next-message cost shown, deduction status honest when off");
+  ok(api.includes("msg_cost: await msgUnits()"), "quota announces next-message cost, deduction logic unchanged");
+  ok(subs.includes('role="progressbar"') && subs.includes("رصيد منخفض") && subs.includes("نفد الرصيد"),
+    "thin ring is a progressbar with calm low/empty states");
+  ok(lgCss.includes(".sb-num{font-size:1.18rem") && lgCss.includes("tabular-nums")
+    && lgCss.includes(".sb-meter.lo{--c1:#c97b7b") && lgCss.includes("animation:none"),
+    "clear tabular number, calm low colour, no pulse");
+  ok(lgCss.includes(".ai-h .sb-cost") && lgCss.includes(".sb-bar{height:6px"),
+    "chat header keeps cost line, plan bar is thin");
 }
 {
   const stCss = read("src/styles/19-settings.css"), dsCss = read("src/styles/27-design-system.css"),

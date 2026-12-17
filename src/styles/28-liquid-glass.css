@@ -968,3 +968,59 @@ html[data-glass="off"] .ai-comp{background:var(--card);box-shadow:0 10px 30px -2
   #aiFab,.ai-sug,.ai-comp,.ai-user{border:1px solid ButtonText;box-shadow:none}
   .ai-assistant{border:0}
 }
+/* عداد نقاط الذكاء: كبسولة هادئة، رقم واضح، حلقة رفيعة، بلا قفز تخطيط */
+.sb-meter{--c1:var(--ds-violet);--c2:var(--ds-violet);min-height:54px;gap:10px;
+  padding:6px 14px;border-radius:999px;background:var(--card);
+  border:1px solid var(--line);box-shadow:none;color:var(--tx);
+  transition:border-color var(--ds-dur) ease,background var(--ds-dur) ease}
+.sb-meter.mid{--c1:#c9a45c;--c2:#c9a45c;border-color:color-mix(in srgb,#c9a45c 45%,var(--line))}
+.sb-meter.lo{--c1:#c97b7b;--c2:#c97b7b;border-color:color-mix(in srgb,#c97b7b 45%,var(--line));animation:none}
+.sb-meter:focus-visible{outline:2px solid var(--ds-violet);outline-offset:2px}
+@media(hover:hover){.sb-meter:hover{border-color:var(--ds-border-strong)}}
+.sb-ring{display:grid;place-items:center;flex:none}
+.sb-meter .sb-ring svg{width:34px;height:34px}
+.sb-meter circle{fill:none;stroke-width:3}
+.sb-meter .t{stroke:color-mix(in srgb,var(--tx) 12%,transparent)}
+.sb-meter .v{stroke:var(--c1);stroke-linecap:round;transform:rotate(-90deg);
+  transform-origin:20px 20px;transition:stroke-dashoffset .5s ease}
+.sb-meter .sp{fill:var(--c1)}
+.sb-tx{display:grid;gap:0;text-align:start;line-height:1.2;min-width:0}
+.sb-tx small{font-size:.68rem;font-weight:600;color:var(--mut);white-space:nowrap}
+.sb-tx b{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap}
+.sb-num{font-size:1.18rem;font-weight:750;line-height:1.1;min-width:2ch;
+  text-align:end;font-variant-numeric:tabular-nums}
+.sb-unit{font-size:.72rem;font-weight:600;color:var(--mut)}
+.sb-cost{font-size:.68rem;color:var(--mut);white-space:nowrap}
+.sb-meter.mid .sb-cost,.sb-meter.lo .sb-cost{color:var(--mut)}
+.sb-meter.empty .sb-num{color:#c97b7b}
+.sb-plus{display:inline-flex;align-items:center;gap:3px;font-size:.74rem;font-weight:650;
+  padding:5px 10px;border-radius:999px;color:var(--ds-violet);
+  background:color-mix(in srgb,var(--ds-violet) 13%,transparent)}
+:root[data-theme="light"] .sb-plus{color:var(--ds-violet-deep)}
+.sb-meter.bump{animation:sb-bump-calm .4s ease}
+@keyframes sb-bump-calm{35%{transform:scale(1.03)}}
+html[data-glass="on"] .sb-meter{background:color-mix(in srgb,var(--card) 82%,transparent)}
+/* داخل ترويسة الدردشة: سطران ثابتان (رقم + تكلفة) ضمن 52px */
+.ai-h .sb-meter{min-height:46px;padding:4px 12px;gap:8px;background:var(--card)}
+.ai-h .sb-meter .sb-ring svg{width:28px;height:28px}
+.ai-h .sb-tx small{display:none}
+.ai-h .sb-num{font-size:1.05rem}
+.ai-h .sb-plus{display:none}
+@media(max-width:400px){
+  .ai-h .sb-meter{padding:4px 10px;gap:6px}
+  .ai-h .sb-unit{display:inline;font-size:.66rem}
+  .ai-h .sb-cost{font-size:.62rem}
+  .ai-h .sb-num{font-size:.98rem;min-width:1.5ch}
+}
+@media(max-width:320px){.ai-h .sb-cost{display:none}}
+/* شريط تقدم رصيد الخطة في الاشتراكات: رفيع وهادئ */
+.sb-bar{height:6px;border-radius:99px;background:color-mix(in srgb,var(--tx) 10%,transparent)}
+.sb-bar i{background:var(--ds-violet);transition:width .5s ease}
+.sb-bdg{background:color-mix(in srgb,var(--ds-violet) 13%,transparent);
+  border:1px solid color-mix(in srgb,var(--ds-violet) 30%,var(--line));color:var(--tx);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){
+  .sb-meter,.sb-meter .v,.sb-bar i{transition:none}
+  .sb-meter.bump{animation:none}
+}
+@media(forced-colors:active){.sb-meter,.sb-plus,.sb-bdg{border:1px solid ButtonText}}
