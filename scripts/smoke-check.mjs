@@ -817,4 +817,14 @@ try {
   ok(core.includes('out=tab===0?madaApplyPinned(tab,out):out'),
     "latest/following pure chronological, pinned order only for-you");
 }
+{ // Python code blocks: one shared renderer for posts + AI replies
+  const ch=read("src/js/15-code-highlight.js"),ai=read("src/js/06-ai.js"),
+        css=read("src/styles/25-verified-badge.css");
+  ok(ch.includes("window.madaCodeBlock")&&ai.includes("madaCodeBlock(c,lg)"),
+    "AI replies use shared code block (highlight + copy), not plain pre");
+  ok(ch.includes("isPy")&&ch.includes('dir="ltr"')&&ch.includes("data-copycode"),
+    "untagged Python detected, LTR block with copy button");
+  ok(css.includes(".pcode pre")&&css.includes("overflow-x:auto")&&css.includes("white-space:pre"),
+    "code keeps indentation, horizontal scroll without breaking layout");
+}
 console.log(`\nSMOKE PASS (${checks} checks)`);
