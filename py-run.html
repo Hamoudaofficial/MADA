@@ -5,7 +5,7 @@
      iframe with sandbox="allow-scripts" (opaque origin, no access to
      platform DOM/storage/cookies). Its own CSP allows only Pyodide's CDN
      directory; code receives no platform data and can reach nothing else. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/pyodide/v0.26.4/full/; connect-src https://cdn.jsdelivr.net/pyodide/v0.26.4/full/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/pyodide/v0.26.4/full/; connect-src https://cdn.jsdelivr.net/pyodide/v0.26.4/full/; worker-src blob:">
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
 <script>
 let py, ready;
