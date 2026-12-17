@@ -118,18 +118,6 @@ html[data-glass="on"] .ai-dots i{box-shadow:0 0 8px color-mix(in srgb,#22d3ee 55
 .ai-assistant blockquote{margin:.4em 0;padding:.2em .8em;border-inline-start:3px solid #6366f1;color:var(--mut)}
 .ai-assistant hr{border:0;border-top:1px solid var(--line);margin:.6em 0}
 @media (prefers-reduced-motion:reduce){.ai-qbar i{transition:none}}
-#aiFab{display:grid;justify-items:center;align-content:center;gap:1px;min-height:52px;margin:4px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ds-violet,#7c6cf0) 55%,transparent);background:color-mix(in srgb,var(--ds-violet,#7c6cf0) 22%,var(--card));color:var(--tx);font-size:.68rem;font-weight:650;cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
-#aiFab svg{width:20px;height:20px;color:var(--ds-violet,#7c6cf0)}
-
-#aiFab[hidden]{display:none}
-#aiFab .ai-fab-l{display:none}
-#aiFab:focus-visible{outline:2px solid var(--gold);}
-nav#nav:has(>#aiFab:not([hidden])){grid-template-columns:1fr 1fr 64px 1fr 1fr 58px}
-@media (min-width:900px){nav#nav:has(>#aiFab:not([hidden])){grid-template-columns:1fr}#aiFab{order:8;grid-auto-flow:column;justify-content:start;justify-items:start;gap:12px;min-height:50px;margin:0;padding:10px 14px;font-size:1rem}#aiFab .ai-fab-s{display:none}#aiFab .ai-fab-l{display:inline}}
-@media (prefers-reduced-motion:reduce){}
-.ai-comp-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
-.ai-comp-bar small{color:var(--mut);font-size:.7rem}
-@media (prefers-reduced-motion:reduce){#aiFab{transition:none}}
 
 /* لوحة المفاتيح: الحقل كامل فوق الكيبورد مباشرة دون فراغ أو قص */
 .ai-page>*{flex:none}.ai-page>.ai-log{flex:1 1 auto;min-height:0}
