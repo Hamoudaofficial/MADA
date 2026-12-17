@@ -121,3 +121,30 @@ html[data-perf="low"][data-glass="on"] :is(.post,.card,.sb-pl,.sb-card,.sb-lv,.s
 html[data-perf="low"][data-glass="on"] :is(.ib,.pill,.btn,.sb-cta,.seg button,.tabs button,nav button,.gb,.fol){
   transition:transform .28s var(--lg-spring),filter .2s;
 }
+
+/* ---- glass OFF: restore full contrast (loads last, beats earlier layers) ----
+   Bug: 15-glass-off repainted backgrounds solid but never restored foreground
+   colors, and 27-design-system made #nav buttons muted — so the center create
+   button was muted-gray on near-black, and create/publish .btn was --bg text
+   on --card2 (black on black in dark theme). */
+html[data-glass="off"] #nav .add{
+  background:var(--tx)!important;color:var(--bg)!important;
+  border:1px solid var(--line);
+  box-shadow:0 0 0 3px var(--gold),0 0 0 6px var(--bg);
+}
+html[data-glass="off"] #nav .add .i{color:var(--bg);stroke:currentColor}
+html[data-glass="off"] #nav button{color:color-mix(in srgb,var(--tx) 80%,var(--mut))}
+html[data-glass="off"] #nav button[aria-current="page"]{color:color-mix(in srgb,var(--gold) 65%,var(--tx))}
+html[data-glass="off"] :is(.cp .btn,.cp-acts .btn,.btn:not(.btn-ghost)){
+  background:var(--tx)!important;color:var(--bg)!important;border:1px solid var(--line);box-shadow:none;
+}
+html[data-glass="off"] :is(.cp [data-dr],.btn-ghost){
+  background:var(--card2)!important;color:var(--tx)!important;border:1px solid var(--line);
+}
+html[data-glass="off"] :is(.ib,.gb,.tabs button,.seg button,.pill,.mlb button){color:var(--tx)}
+html[data-glass="off"] .gsw[aria-checked="true"] i{background:var(--ink)}
+@media (forced-colors:active){
+  html[data-glass="off"] :is(#nav .add,.cp .btn,.cp-acts .btn){
+    background:ButtonFace!important;color:ButtonText!important;border:1px solid ButtonText;box-shadow:none;
+  }
+}

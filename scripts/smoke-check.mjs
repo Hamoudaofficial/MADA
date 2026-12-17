@@ -98,6 +98,10 @@ ok(aiApi.includes("budget = 12000"), "AI history uses a bounded context budget")
 const aiEvery = read("src/js/18-ai-everywhere.js");
 ok(aiEvery.includes("aiFab") && aiEvery.includes("data-aiw"), "AI floating entry and composer assistant exist");
 ok(!aiEvery.includes("setInterval(()=>call"), "AI everywhere never auto-spends quota");
+ok(aiApi.includes("platformContext") && aiApi.includes("معرفة المنصة الموثقة"), "AI retrieves documented platform knowledge by keywords");
+ok(aiApi.includes("لا تطلب أبدًا كلمة مرور") && aiApi.includes("لا تختلق ميزات أو أسعارًا"), "platform assistant never asks passwords or invents features/prices");
+ok(aiApi.includes("شراء النقاط بأموال حقيقية غير متاح حاليًا") && aiApi.includes("رفع الفيديو المباشر متوقف حاليًا"), "knowledge states points purchase and direct video upload status");
+ok(ai.includes("عندي مشكلة في المنصة"), "AI starter suggestions include platform problem help");
 
 // 5) Feed video: a failed HLS library load must not poison later retries.
 const core = read("src/js/01-app-core.js");
@@ -117,6 +121,8 @@ ok(glass28.includes("content-visibility:auto"), "offscreen posts skip rendering 
 ok(glass28.includes('data-perf="low"'), "low-end device tier reduces blur/refraction");
 ok(glass17.includes("scrollT"), "specular highlight pauses during scroll");
 ok(!vidCss.includes(".vp-c{margin:0 8px 8px;border-radius:18px;padding:18px 12px 6px;background:linear-gradient(transparent,color-mix(in srgb,var(--media-bg) 55%,transparent));border:1px solid color-mix(in srgb,var(--on-media) 16%,transparent);-webkit-backdrop-filter"), "no backdrop blur repainting over playing video");
+ok(glass28.includes('html[data-glass="off"] #nav .add') && glass28.includes("color:var(--bg)!important"), "glass-off center create button keeps full contrast");
+ok(glass28.includes(".cp-acts .btn"), "glass-off publish button keeps full contrast");
 
 // 6) Real-money point purchase is unavailable; contact is manual via Help Center.
 ok(core.includes("شراء النقاط بأموال حقيقية غير متاح حاليًا"), "wallet states real-money point purchase is unavailable");
