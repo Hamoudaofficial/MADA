@@ -26,6 +26,12 @@ ok(at("01-app-core.js") < at("01c-subscriptions.js"), "subscriptions load after 
 ok(at("01c-subscriptions.js") < at("02-settings.js"), "subscriptions load before settings");
 ok(at("26-polish.css") < at("27-design-system.css"), "design system loads after polish");
 
+// 2b) CSP must allow the exact pinned Supabase script; a prefix ending in
+// "@2/" does not match "@2" or "@2.x.y/..." and previously blanked Preview.
+ok(html.includes('src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"'), "Supabase CDN script is pinned to a concrete file");
+ok(html.includes("script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/"), "CSP allows the pinned Supabase script path");
+ok(!html.includes('supabase-js@2/"') && !html.includes('supabase-js@2/ https:'), "CSP has no non-matching Supabase @2 prefix");
+
 // 3) Subscription source-state + unified confirmation invariants.
 const subs = read("src/js/01c-subscriptions.js");
 for (const token of ["Promise.allSettled", "srcBox(\"plans\"", "srcBox(\"gifts\"", "srcBox(\"mine\"", "srcBox(\"ai\"",
