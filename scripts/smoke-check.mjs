@@ -116,6 +116,10 @@ ok(aiApi.includes("وحدة واحدة لكل رسالة") && aiApi.includes("ل
 ok(aiApi.includes("stemAr") && aiApi.includes("slice(0, 4)"), "knowledge retrieval stems Arabic and caps topics");
 ok(aiApi.includes("consumeCredits") && aiApi.includes('"ai_consume"') && aiApi.includes("refundCredits"), "AI plan credits deduct via ai_consume with refund on provider failure");
 ok(aiApi.includes("credits_deduction"), "quota endpoint honestly reports whether credit deduction is enabled");
+ok(aiApi.includes("OPENROUTER_API_KEY") && aiApi.includes("SAMBANOVA_API_KEY") && aiApi.includes("openrouter/free"), "Groq+OpenRouter+SambaNova merged, keys from env only");
+ok(aiApi.includes('m.endsWith(":free")'), "OpenRouter paid models can never be configured");
+ok(aiApi.includes("provider-health") && aiApi.includes("probe(p)"), "provider key health check exists");
+ok(read("docs/AI-PROVIDERS.md").includes("No free AI API is unlimited"), "provider limits documented honestly");
 ok(ai.includes("خصم الوحدات غير مفعّل بعد؛ تُستهلك حصة اليوم فقط"), "AI UI does not claim a deduction that does not happen");
 const aiCss = read("src/styles/20-ai.css");
 ok(ai.includes("vv.offsetTop") && ai.includes("kb-on"), "keyboard state tracks visualViewport offset");

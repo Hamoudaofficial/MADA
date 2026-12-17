@@ -1,9 +1,18 @@
 const { neon } = require("@neondatabase/serverless");
 const CFG = {
   gemini: { model: "gemini-flash-latest", rpd: 250 },
-  groq: { model: "llama-3.3-70b-versatile", rpd: 1000 },
+  groq: { model: "llama-3.3-70b-versatile", rpd: 1000, url: "https://api.groq.com/openai/v1/chat/completions", key: "GROQ_API_KEY" },
+  // Free Models Router only ever routes to :free models; a paid model id can
+  // never be configured here (see docs/AI-PROVIDERS.md).
+  openrouter: { model: "openrouter/free", rpd: 50, url: "https://openrouter.ai/api/v1/chat/completions", key: "OPENROUTER_API_KEY" },
+  sambanova: { model: "gpt-oss-120b", rpd: 20, url: "https://api.sambanova.ai/v1/chat/completions", key: "SAMBANOVA_API_KEY" },
   cloudflare: { model: "@cf/meta/llama-3.1-8b-instruct", rpd: 400 },
   embeddings: { model: "@cf/baai/bge-m3", dim: 1024 }
+};
+const modelOf = p => {
+  const m = String(process.env[p.toUpperCase() + "_MODEL"] || "").trim();
+  if (p === "openrouter") return (m === "openrouter/free" || m.endsWith(":free")) ? m : CFG.openrouter.model;
+  return m || CFG[p].model;
 };
 const E = process.env;
 let _sql;
@@ -88,7 +97,7 @@ const refundCredits = (uid, units) => (E.SUPABASE_SERVICE_ROLE_KEY && units > 0)
   ? rpcAdmin("ai_refund", { p_user: uid, p_units: units }).catch(() => {}) : Promise.resolve();
 
 /* ---------- providers ---------- */
-const have = { gemini: () => !!E.GEMINI_API_KEY, groq: () => !!E.GROQ_API_KEY, cloudflare: () => !!(E.CF_ACCOUNT_ID && E.CF_API_TOKEN) };
+const have = { gemini: () => !!E.GEMINI_API_KEY, groq: () => !!E.GROQ_API_KEY, openrouter: () => !!E.OPENROUTER_API_KEY, sambanova: () => !!E.SAMBANOVA_API_KEY, cloudflare: () => !!(E.CF_ACCOUNT_ID && E.CF_API_TOKEN) };
 
 const taskOf = text => /```|برمج|كود|function|debug|sql|regex|javascript|python|خطأ في الكود/i.test(text) ? "code"
   : /حلل|تحليل|قارن|مقارنة|خطة|استراتيج|لماذا|اشرح بالتفصيل|analy[sz]e|compare|plan/i.test(text) ? "analysis"
@@ -98,7 +107,10 @@ function pickOrder(text, opts) {
   const task = taskOf(text);
   const heavy = opts.mode === "deep" || text.length > 1500 || task === "code" || task === "analysis" || opts.attachments;
   // Deep/code/analysis: strongest reasoning first. Fast/simple: lowest-latency strong model first.
-  let order = heavy ? ["gemini", "groq", "cloudflare"] : ["groq", "cloudflare", "gemini"];
+  // Three free providers first (Groq + OpenRouter :free + SambaNova);
+  // Gemini/Cloudflare stay as backup. Missing keys disable a provider quietly.
+  let order = heavy ? ["sambanova", "openrouter", "groq", "gemini", "cloudflare"]
+                    : ["groq", "openrouter", "sambanova", "cloudflare", "gemini"];
   order = order.filter(p => have[p]());
   if (opts.private || opts.region) order = order.filter(p => p !== "gemini");
   return order;
@@ -128,8 +140,8 @@ const open = {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${CFG.gemini.model}:streamGenerateContent?alt=sse`, { method: "POST", signal: sig, headers: { "Content-Type": "application/json", "x-goog-api-key": E.GEMINI_API_KEY }, body: JSON.stringify(body) });
     return { r, pick: j => ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map(x => x.text || "").join("") };
   },
-  async groq(msgs, sys, sig, cfg) {
-    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", signal: sig, headers: { "Content-Type": "application/json", Authorization: "Bearer " + E.GROQ_API_KEY }, body: JSON.stringify({ model: CFG.groq.model, stream: true, temperature: cfg.temperature, max_tokens: cfg.maxTokens, messages: [{ role: "system", content: sys }, ...msgs] }) });
+  async oai(p, msgs, sys, sig, cfg) {
+    const r = await fetch(CFG[p].url, { method: "POST", signal: sig, headers: { "Content-Type": "application/json", Authorization: "Bearer " + E[CFG[p].key] }, body: JSON.stringify({ model: modelOf(p), stream: true, temperature: cfg.temperature, max_tokens: cfg.maxTokens, messages: [{ role: "system", content: sys }, ...msgs] }) });
     return { r, pick: j => (j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content) || "" };
   },
   async cloudflare(msgs, sys, sig, cfg) {
@@ -159,7 +171,7 @@ async function* run(order, msgs, sys, abort, cfg) {
     const ctl = new AbortController(), onAbort = () => ctl.abort(); abort.addEventListener("abort", onAbort);
     const timer = setTimeout(() => ctl.abort(), cfg.firstTokenMs);
     try {
-      const { r, pick } = await open[p](msgs, sys, ctl.signal, cfg);
+      const { r, pick } = CFG[p].url ? await open.oai(p, msgs, sys, ctl.signal, cfg) : await open[p](msgs, sys, ctl.signal, cfg);
       if (!r.ok) { await block(p, r.status === 429 && /day|quota/i.test(await r.text().catch(() => "")));  continue; }
       let first = true;
       for await (const j of sse(r)) {
@@ -282,6 +294,33 @@ function platformContext(text) {
   return out;
 }
 
+/* Provider key health: one tiny request per configured provider, result
+   cached 5 minutes, never returns keys or provider error bodies. */
+let _healthCache = { at: 0, data: null };
+async function probe(p) {
+  if (!have[p]()) return { provider: p, configured: false, ok: false, model: modelOf(p) };
+  try {
+    let r;
+    if (CFG[p].url) r = await fetch(CFG[p].url, { method: "POST", signal: AbortSignal.timeout(10000), headers: { "Content-Type": "application/json", Authorization: "Bearer " + E[CFG[p].key] }, body: JSON.stringify({ model: modelOf(p), max_tokens: 1, messages: [{ role: "user", content: "ping" }] }) });
+    else if (p === "gemini") r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${CFG.gemini.model}:generateContent`, { method: "POST", signal: AbortSignal.timeout(10000), headers: { "Content-Type": "application/json", "x-goog-api-key": E.GEMINI_API_KEY }, body: JSON.stringify({ contents: [{ parts: [{ text: "ping" }] }], generationConfig: { maxOutputTokens: 1 } }) });
+    else r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${E.CF_ACCOUNT_ID}/ai/run/${CFG.cloudflare.model}`, { method: "POST", signal: AbortSignal.timeout(10000), headers: { "Content-Type": "application/json", Authorization: "Bearer " + E.CF_API_TOKEN }, body: JSON.stringify({ max_tokens: 1, messages: [{ role: "user", content: "ping" }] }) });
+    await r.text().catch(() => {});
+    return { provider: p, configured: true, ok: r.ok, status: r.status, model: modelOf(p) };
+  } catch (e) { return { provider: p, configured: true, ok: false, status: 0, model: modelOf(p) }; }
+}
+async function providerHealth(req, res) {
+  if (req.method !== "POST") return fail(res, 405, "bad_request");
+  const u = await authUser(req); if (!u) return fail(res, 401, "unauthorized");
+  const admins = (E.AI_ADMIN_USER_IDS || "").split(",").map(s => s.trim()).filter(Boolean);
+  if (admins.length && !admins.includes(u.id)) return fail(res, 403, "bad_request");
+  if (Date.now() - _healthCache.at > 300000 || !_healthCache.data) {
+    const providers = [];
+    for (const p of ["groq", "openrouter", "sambanova", "gemini", "cloudflare"]) providers.push(await probe(p));
+    _healthCache = { at: Date.now(), data: { providers, checked_at: new Date().toISOString() } };
+  }
+  res.setHeader("Cache-Control", "no-store");
+  res.json(_healthCache.data);
+}
 const fail = (res, s, code) => res.status(s).json({ error: code });
 const parse = b => { if (typeof b === "string") { try { return JSON.parse(b); } catch (e) { return {}; } } return b || {}; };
 
@@ -452,6 +491,7 @@ module.exports = async (req, res) => {
   const action = String((req.query && req.query.action) || "").toLowerCase();
   try {
     if (action === "health") return await health(res);
+    if (action === "provider-health") return await providerHealth(req, res);
     if (action === "chat") return await chat(req, res);
     if (action === "assist") return await assist(req, res);
     if (action === "psum") return await psum(req, res);
