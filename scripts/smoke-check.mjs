@@ -29,6 +29,12 @@ ok(at("01c-subscriptions.js") < at("02-settings.js"), "subscriptions load before
 ok(at("26-polish.css") < at("27-design-system.css"), "design system loads after polish");
 ok(at("27-design-system.css") < at("28-liquid-glass.css"), "liquid glass layer loads last");
 ok(at("17-liquid-glass.js") > at("16-mentions.js"), "liquid glass specular script loads");
+// Anti-accumulation budgets (2026-12-17 cleanup): new code must replace or
+// remove old code instead of stacking layers; raise only with a measured plan.
+{const cssBytes=readdirSync(join(root,"src/styles")).filter(f=>f.endsWith(".css")).reduce((s,f)=>s+Buffer.byteLength(read("src/styles/"+f)),0);
+ const jsBytes=readdirSync(join(root,"src/js")).filter(f=>f.endsWith(".js")).reduce((s,f)=>s+Buffer.byteLength(read("src/js/"+f)),0);
+ ok(cssBytes<=275000,`CSS budget holds (${cssBytes} <= 275000 bytes)`);
+ ok(jsBytes<=475000,`JS budget holds (${jsBytes} <= 475000 bytes)`);}
 {const lg=read("src/styles/28-liquid-glass.css");
  ok((lg.match(/backdrop-filter:/g)||[]).length<=20,"liquid glass blur declarations are capped");
  ok(lg.includes("prefers-reduced-transparency")&&lg.includes("forced-colors"),"liquid glass accessibility fallbacks present");
@@ -132,7 +138,7 @@ ok(ai.includes('class="ai-comp">${modes}') && ai.includes("ai-crow"), "AI fast/d
 ok(aiCss.includes("nav#nav:has(>#aiFab") && !aiCss.includes("#aiFab{position:fixed"), "AI entry is integrated into navigation, not floating over content");
 const lgAi = read("src/styles/28-liquid-glass.css");
 ok(ai.includes("كيف أقدر أساعدك؟") && ai.includes("ai-sug") && ai.includes("ai-sug-ic"), "AI empty state has centered greeting and suggestion cards with icons");
-ok(lgAi.includes(".ai-rm{width:100%;max-width:760px") && lgAi.includes(".ai-assistant{padding:2px 0;background:transparent;border:0"), "AI conversation is a centered reading column, assistant reply without heavy bubble");
+ok(lgAi.includes(".ai-rm{width:100%;max-width:760px") && lgAi.includes(".ai-assistant{background:transparent;border:0;box-shadow:none"), "AI conversation is a centered reading column, assistant reply without heavy bubble");
 ok(lgAi.includes(".ai-user{max-width:min(78%,560px)") && lgAi.includes("background:var(--card2);color:var(--tx)"), "AI user message is a calm neutral bubble");
 ok(lgAi.includes(".ai-comp{width:100%;max-width:760px") && lgAi.includes("border-radius:28px") && ai.includes("اسأل MADA AI"), "AI composer is a floating capsule with ask placeholder");
 ok(lgAi.includes('html[data-glass="off"] .ai-comp') && lgAi.includes(".ai-chips{display:grid;grid-template-columns:1fr 1fr"), "AI page respects glass off and suggestion grid");
@@ -268,8 +274,8 @@ try {
 // reserved for logo/primary action/subscriptions hero (docs/COLOR-SYSTEM.md).
 {
   const lg = read("src/styles/28-liquid-glass.css");
-  ok(lg.includes("--ds-cyan:#35c4d8") && lg.includes("--bg:#0a0c10"), "dark palette: primary cyan on neutral near-black");
-  ok(lg.includes(':root[data-theme="light"]') && lg.includes("--ds-cyan:#0a7286"), "light palette keeps AA primary");
+  ok(lg.includes("--ds-cyan:#4fb6c9") && lg.includes("--bg:#080a0e"), "dark palette: primary cyan on neutral near-black");
+  ok(lg.includes(':root[data-theme="light"]') && lg.includes("--ds-cyan:#0e7c92"), "light palette keeps AA primary");
   ok(lg.includes("--ok:#4cc38a") && lg.includes("--warn:#f0b429") && lg.includes("--bad:#f26d6d"), "fixed semantic colors");
   const tail = lg.slice(lg.indexOf("MADA color system"));
   ok(!tail.includes("#d946ef") && !tail.includes("#c026d3") && !tail.includes("#6366f1"), "no indigo/fuchsia gradient in color-system layer");
@@ -333,7 +339,7 @@ try {
   ok(!dsCss.includes(".st-row:hover{") && stCss.includes(".st-row:hover::after{opacity:.6}"), "settings hover is a soft rounded inset, no sharp band");
   ok(lgCss.includes("nav#nav{inset-block-start:16px;inset-block-end:auto;height:auto"), "desktop sidebar fits its items");
   ok((core.match(/bdi class="un" dir="ltr">@/g) || []).length >= 10 && !/<small>@\$\{esc/.test(core), "handles render @ before username via bdi ltr");
-  ok(lgCss.includes("--mut:#b6bec8") && lgCss.includes(".ph small{font-size:.82rem}"), "secondary text contrast and size raised");
+  ok(lgCss.includes("--mut:#a9b2bf") && lgCss.includes(".ph small{font-size:.82rem}"), "secondary text contrast and size raised");
 }
 
 {

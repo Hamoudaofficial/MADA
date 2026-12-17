@@ -1,11 +1,10 @@
 
-.fol.fol-plus{position:relative;width:34px;height:34px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;flex:none;margin-inline-start:auto;color:var(--ink);background:linear-gradient(135deg,var(--gold),var(--info2));box-shadow:inset 0 1px 1px color-mix(in srgb,var(--on-media) 70%,transparent),0 4px 14px color-mix(in srgb,var(--gold) 35%,transparent);transition:transform .45s cubic-bezier(.2,1.2,.3,1),opacity .35s,background .3s,box-shadow .3s,width .4s,margin .4s}
-.fol-plus .fi{position:absolute;inset:0;display:grid;place-items:center;transition:transform .45s cubic-bezier(.2,1.3,.3,1),opacity .25s}
-.fol-plus .fi .i{width:20px;height:20px;stroke-width:2.4}
-.fol-plus .fi.c{opacity:0;transform:scale(.3) rotate(-90deg)}
-.fol-plus.ok{background:linear-gradient(135deg,var(--ok),var(--green,var(--ok)));box-shadow:inset 0 1px 1px color-mix(in srgb,var(--on-media) 70%,transparent),0 4px 16px color-mix(in srgb,var(--ok) 55%,transparent);transform:scale(1.14)}
-.fol-plus.ok .fi.p{opacity:0;transform:scale(.3) rotate(90deg)}
+.fol.fol-plus{position:relative;padding:0;border:0;display:grid;place-items:center;flex:none;margin-inline-start:auto;color:var(--ink);background:linear-gradient(135deg,var(--gold),var(--info2));box-shadow:inset 0 1px 1px color-mix(in srgb,var(--on-media) 70%,transparent),0 4px 14px color-mix(in srgb,var(--gold) 35%,transparent);}
+.fol-plus .fi{position:absolute;inset:0;display:grid;place-items:center;}
+
+.fol-plus.ok{background:linear-gradient(135deg,var(--ok),var(--green,var(--ok)));box-shadow:inset 0 1px 1px color-mix(in srgb,var(--on-media) 70%,transparent),0 4px 16px color-mix(in srgb,var(--ok) 55%,transparent);}
+
 .fol-plus.ok .fi.c{opacity:1;transform:none}
-.fol-plus.gone{transform:scale(0);opacity:0;width:0;margin:0;pointer-events:none}
+.fol-plus.gone{opacity:0;width:0;margin:0;pointer-events:none}
 .fol-ring{position:fixed;z-index:139;pointer-events:none;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid var(--ok);animation:folr .65s ease-out both}
 @keyframes folr{from{transform:scale(.6);opacity:.9}to{transform:scale(3.2);opacity:0}}
