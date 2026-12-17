@@ -126,3 +126,4 @@ html[data-glass="on"] .ai-dots i{box-shadow:0 0 8px color-mix(in srgb,#22d3ee 55
 .ai-comp-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .ai-comp-bar small{color:var(--mut);font-size:.7rem}
 @media (prefers-reduced-motion:reduce){#aiFab{transition:none}}
+@media (min-width:900px){#aiFab{bottom:24px;inset-inline-end:24px;z-index:900}}

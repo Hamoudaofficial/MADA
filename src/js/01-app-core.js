@@ -74,7 +74,7 @@ function wsheet(k){const f="class=\"ta\" style=\"min-height:0;margin:0 0 10px\""
 
 function sheet(k,b){const a=ar(),v=k==="ver";$("#sheet").innerHTML=`<div class="sh" role="dialog" aria-modal="true"><div class="grab"></div><div class="big ${v?"":"pio"}">${v?b.innerHTML:ic("star")}</div><h3>${v?(a?"حساب موثّق":"Verified account"):t().pio}</h3><p>${v?(a?"اجتاز هذا الحساب التحقق من الهوية وفق معايير MADA. تُمنح الشارة من فريق المراجعة فقط.":"This account passed identity checks under MADA’s criteria. The badge is granted by the review team only."):t().pioInfo}</p><button class="btn" data-close>${a?"حسنًا":"Done"}</button></div>`;$("#sheet").classList.add("on")}
 $("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")e.target.classList.remove("on")});addEventListener("keydown",e=>{if(e.key==="Escape")$("#sheet").classList.remove("on")});
-addEventListener("offline",()=>toast(t().off));
+addEventListener("mada:reconnected",e=>{if(e.detail&&e.detail.wasDown&&S.view==="home"&&!document.querySelector("textarea:focus,input:focus"))loadMadaServerPosts(true)});
 
 let madaOlderBusy=false,madaOlderDone=false,madaIO=null,madaFootS="",madaShown=5,madaHold=new Map(),madaTopIds=new Set(),madaAppend=false,madaCur=null,madaRevealBusy=false,madaCvIO=null;
 async function loadMadaServerPosts(force){
@@ -1097,7 +1097,7 @@ host.innerHTML=`<div class="vpl" tabindex="0" role="group" aria-label="${L("مش
 const box=host.querySelector(".vpl"),v=box.querySelector("video"),q=s=>box.querySelector(s),bar=q(".vp-bar"),pl=q(".vp-pl"),bf=q(".vp-buf"),tn=document.createTextNode(""),vr=q(".vp-v"),qm=q(".vp-qm");
 q(".vp-t").appendChild(tn);if(!(document.pictureInPictureEnabled&&v.requestPictureInPicture))q(".vp-pip").hidden=true;
 if(poster){const pu=safeImg(poster);if(pu)v.poster=pu}
-let loaded=0,pend=0,userPaused=0,inView=0,dead=0,hideT,drag=0,ioP,tm,rt=0,rb=null,lastSave=0;
+let loaded=0,pend=0,userPaused=0,inView=0,dead=0,hideT,drag=0,ioP,tm,rt=0,rb=null,lastSave=0,gestured=0;v.autoplay=false;v.removeAttribute("autoplay");
 const posKey=(()=>{let h=0;for(let i=0;i<src.length;i++)h=(h*31+src.charCodeAt(i))>>>0;return"mada_vpos_"+h.toString(36)})(),
 savePos=()=>{try{if(v.currentTime>5&&isFinite(v.duration)&&v.currentTime<v.duration-10)localStorage.setItem(posKey,String(Math.floor(v.currentTime)));else if(isFinite(v.duration)&&v.currentTime>=v.duration-10)localStorage.removeItem(posKey)}catch(e){}};
 const rec={host,pause(){v.pause()},destroy(){if(dead)return;dead=1;clearTimeout(hideT);clearTimeout(tm);savePos();madaMediaDetach(v);ioP&&ioP.disconnect();document.removeEventListener("visibilitychange",vis);document.removeEventListener("fullscreenchange",fsc);v.pause();v.removeAttribute("src");try{v.load()}catch(e){}if(madaVP.cur===rec)madaVP.cur=null}};
@@ -1112,8 +1112,8 @@ sync=()=>{const pa=v.paused,lb=pa?L("تشغيل","Play"):L("إيقاف مؤقت"
 load=()=>{if(loaded||dead)return;loaded=1;
 madaMediaAttach(v,src,kind,()=>{if(!dead)fail()},()=>{if(pend){pend=0;go()}},"auto")},
 go=()=>{const p=v.play();p&&p.catch(()=>{if(!v.muted&&madaPrefs.vsound){v.muted=true;sync();v.play().catch(()=>{})}})},
-play=()=>{if(!loaded)v.muted=!madaPrefs.vsound;load();arm();sync();if(v.readyState>0)go();else if(kind==="hls"&&!v.canPlayType("application/vnd.apple.mpegurl"))pend=1;else go()},
-toggle=()=>{if(v.paused&&!pend){userPaused=0;play()}else{userPaused=1;pend=0;v.pause()}},
+play=()=>{if(!gestured)return;if(!loaded)v.muted=!madaPrefs.vsound;load();arm();sync();if(v.readyState>0)go();else if(kind==="hls"&&!v.canPlayType("application/vnd.apple.mpegurl"))pend=1;else go()},
+toggle=()=>{gestured=1;if(v.paused&&!pend){userPaused=0;play()}else{userPaused=1;pend=0;v.pause()}},
 vis=()=>{if(document.visibilityState!=="visible"){pend=0;savePos();v.pause()}},
 show=()=>{box.classList.add("show");clearTimeout(hideT);if(!v.paused)hideT=setTimeout(()=>box.classList.remove("show"),2600)},
 seekFx=t=>{const e=q(".vp-seekfx");if(!e)return;e.textContent=t;e.classList.remove("on");void e.offsetWidth;e.classList.add("on")},

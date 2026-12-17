@@ -148,3 +148,24 @@ html[data-glass="off"] .gsw[aria-checked="true"] i{background:var(--ink)}
     background:ButtonFace!important;color:ButtonText!important;border:1px solid ButtonText;box-shadow:none;
   }
 }
+
+/* create/publish buttons: vivid in BOTH glass states, mobile bar AND
+   desktop sidebar (sidebar .add carries ::after label text). */
+html[data-glass="on"] nav#nav button.add{
+  background:linear-gradient(135deg,#22d3ee,#6366f1 55%,#d946ef)!important;
+  color:#fff!important;opacity:1;filter:none;
+}
+html[data-glass="off"] nav#nav button.add,
+html[data-glass="off"][data-theme] nav#nav button.add{
+  background:linear-gradient(135deg,#0ea5c6,#4f46e5 55%,#c026d3)!important;
+  color:#fff!important;opacity:1;filter:none;
+  border:1px solid rgba(255,255,255,.35);
+  box-shadow:0 8px 24px rgba(79,70,229,.4);
+}
+nav#nav button.add .i,nav#nav button.add::after{color:#fff!important;stroke:#fff}
+@media (min-width:900px){
+  html[data-glass="off"] nav#nav button.add{width:auto;min-height:52px}
+  html[data-glass="off"] :is(.cp .btn,.cp-acts .btn){
+    background:linear-gradient(135deg,#0ea5c6,#4f46e5 55%,#c026d3)!important;color:#fff!important;
+  }
+}
