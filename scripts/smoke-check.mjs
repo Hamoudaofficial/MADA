@@ -268,5 +268,16 @@ try {
   ok(aiCss.includes(".sb-meter.bump") && aiCss.includes("prefers-reduced-motion"), "balance update animates, reduced-motion respected");
   ok(aiCss.includes(".ai-h{display:flex;align-items:center;gap:6px;height:52px"), "AI top bar stays 52px");
 }
+{
+  const stCss = read("src/styles/19-settings.css"), dsCss = read("src/styles/27-design-system.css"),
+    lgCss = read("src/styles/28-liquid-glass.css"), stJs = read("src/js/02-settings.js"),
+    core = read("src/js/01-app-core.js");
+  ok(stJs.includes('el.setAttribute("aria-checked",String(!!val))'), "switch state updates instantly on tap");
+  ok(stCss.includes("--st-on:var(--ok)") && lgCss.includes('.gsw[aria-checked=true]{background:var(--ok)'), "all switches share one success green");
+  ok(!dsCss.includes(".st-row:hover{") && stCss.includes(".st-row:hover::after{opacity:.6}"), "settings hover is a soft rounded inset, no sharp band");
+  ok(lgCss.includes("nav#nav{inset-block-start:16px;inset-block-end:auto;height:auto"), "desktop sidebar fits its items");
+  ok((core.match(/bdi class="un" dir="ltr">@/g) || []).length >= 10 && !/<small>@\$\{esc/.test(core), "handles render @ before username via bdi ltr");
+  ok(lgCss.includes("--mut:#b6bec8") && lgCss.includes(".ph small{font-size:.82rem}"), "secondary text contrast and size raised");
+}
 
 console.log(`\nSMOKE PASS (${checks} checks)`);

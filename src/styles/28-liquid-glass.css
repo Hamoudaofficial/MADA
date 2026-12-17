@@ -345,3 +345,32 @@ html[data-glass="on"] :is(.sb-cta,.btn:not(.btn-ghost)){
 /* تركيز: لا إطار عند اللمس/الفأرة، مؤشر واضح للوحة المفاتيح فقط */
 *{-webkit-tap-highlight-color:transparent}
 button:focus:not(:focus-visible),a:focus:not(:focus-visible),[tabindex]:focus:not(:focus-visible){outline:none}
+
+/* ===== فحص إنتاجي 2026-12-17: مفاتيح/تظليل/شريط جانبي/@/نص ثانوي ===== */
+/* 1) كل المفاتيح بنفس أخضر النجاح في الزجاج وبدونه (كان .gsw ذهبيًا/سماويًا) */
+html[data-glass] .st-row[aria-checked=true] .st-sw,
+html[data-glass] .gsw[aria-checked=true]{background:var(--ok);border-color:var(--ok)}
+html[data-glass] .gsw[aria-checked=true] i{background:#fff}
+html[data-glass] .st-row[aria-checked=false] .st-sw,
+html[data-glass] .gsw[aria-checked=false]{background:color-mix(in srgb,var(--tx) 22%,transparent)}
+/* 2) لا مستطيل تظليل حاد على صفوف الإعدادات في أي وضع */
+.st-row:hover,.st-row:focus{background:none}
+/* 3) الشريط الجانبي على سطح المكتب يلائم عناصره بدل عمود فارغ بكامل الارتفاع */
+@media (min-width:900px){
+  nav#nav{inset-block-start:16px;inset-block-end:auto;height:auto;
+    max-height:calc(100dvh - 32px);overflow-y:auto;scrollbar-width:none;
+    width:236px;margin-inline-start:12px;padding:20px 14px;
+    border-radius:32px;align-content:start}
+  html[data-glass="on"] nav#nav{border-radius:32px}
+  nav#nav::-webkit-scrollbar{display:none}
+}
+/* 4) اسم المستخدم: @ قبل الاسم بصريًا دائمًا */
+.un{unicode-bidi:isolate;direction:ltr}
+/* 5) نص ثانوي أوضح قليلًا: تباين أعلى وحجم أكبر دون ازدحام */
+:root{--mut:#b6bec8}
+:root[data-theme="light"]{--mut:#424e59}
+.ph small{font-size:.82rem}
+.row small,.sec small{font-size:.88rem}
+.st-t small{font-size:.84rem}
+.st-sh{font-size:.82rem}
+.sub{font-size:.88rem}
