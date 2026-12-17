@@ -1,7 +1,7 @@
 
 body.auth-required #app,body.auth-required #nav{visibility:hidden}#toast{z-index:120}input[type=checkbox]{accent-color:var(--gold);}
 /* MADA auth — 2026 */
-#madaAuthModal{--au-r:20px;--au-h:56px;--au-ok:#5ee08a;--au-err:#ff6b7a;--au-g1:#2a6f8f;--au-g2:#8f9bff;position:fixed;inset:0;z-index:99;display:none;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;isolation:isolate;min-height:100dvh;background:var(--bg);color:var(--tx);font-family:"IBM Plex Sans Arabic",Inter,system-ui,sans-serif;padding-block:calc(24px + env(safe-area-inset-top,0px)) calc(24px + env(safe-area-inset-bottom,0px));padding-inline:max(16px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+#madaAuthModal{--au-r:20px;--au-h:56px;--au-ok:#5ee08a;--au-err:#ff6b7a;--au-g1:#2a6f8f;--au-g2:#8f9bff;position:fixed;inset:0;z-index:99;display:none;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;isolation:isolate;min-height:100dvh;background:var(--bg);color:var(--tx);font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding-block:calc(24px + env(safe-area-inset-top,0px)) calc(24px + env(safe-area-inset-bottom,0px));padding-inline:max(16px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
 html[data-theme=light] #madaAuthModal{--au-ok:#12803a;--au-err:#d92d43;--au-g1:#9ad8e4;--au-g2:#b9bfff}
 #madaAuthModal.open{display:flex;align-items:center;justify-content:center}
 #madaAuthModal::before,#madaAuthModal::after{content:"";position:fixed;width:80vmax;height:80vmax;border-radius:50%;pointer-events:none;z-index:-1;will-change:transform}
@@ -130,7 +130,7 @@ button.wsel{width:100%;text-align:start}
 #madaOff{--o-tx:#f5fafc;--o-mut:rgba(245,250,252,.66);--o-a:#8fe9f3;--o-hi:rgba(255,255,255,.62);--o-lo:rgba(255,255,255,.1);--o-sh:rgba(0,0,0,.5);
 position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));
 background:radial-gradient(120% 90% at 50% -10%,#0d3a4e 0,#04141c 46%,var(--media-bg) 100%);overflow:hidden;color:var(--o-tx);
-font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Arabic",Inter,"IBM Plex Sans Arabic",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;-webkit-font-smoothing:antialiased}
 html[data-theme=light] #madaOff{--o-tx:#0c1a22;--o-mut:rgba(12,26,34,.62);--o-hi:rgba(255,255,255,.98);--o-lo:rgba(255,255,255,.5);--o-sh:rgba(40,80,100,.28);
 background:radial-gradient(120% 90% at 50% -10%,#c4e9f3 0,#e4f3f8 46%,#f4f9fb 100%)}
 #madaOff.on{display:flex;animation:offin .6s cubic-bezier(.2,.8,.2,1)}

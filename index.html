@@ -25,7 +25,7 @@ html:not(.mada-ready) :is(#app,#nav,#sheet,#toast,#madaAuthModal,#madaOff,#madaM
 </style>
 <noscript><style>#mada-loader{display:none!important}</style></noscript>
 <link rel="preconnect" href="https://zofzvmlnqovhqeymeabo.supabase.co" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"></noscript>
 <link rel="stylesheet" href="/src/styles/01-base.css?v=32f6370081">
 <script defer fetchpriority="high" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script><link rel="stylesheet" href="/src/styles/02-loader.css?v=5cf8ffe7b0" id="mada-loader-css">
 <link rel="stylesheet" href="/src/styles/03-image-upload.css?v=4141b47e95" id="mada-imgup-css" media="print" data-lazy="1" onload="this.media='all'">
@@ -40,12 +40,12 @@ function cssReady(cb){var ls=[].slice.call(document.querySelectorAll('link[rel="
 if(!pending.length)return cb();var left=pending.length,fin=0;
 function one(){if(fin)return;if(--left<=0){fin=1;cb()}}
 pending.forEach(function(l){l.addEventListener("load",one);l.addEventListener("error",one)});
-setTimeout(function(){if(!fin){fin=1;cb()}},2500)}
+setTimeout(function(){if(!fin){fin=1;cb()}},1200)}
 window.madaBoot=function(){if(done)return;done=1;try{window.__madaRestore&&window.__madaRestore()}catch(e){}window.__navReady=1;
 cssReady(function(){document.documentElement.classList.add("mada-ready");
 var l=document.getElementById("mada-loader");if(!l)return;
-setTimeout(function(){l.classList.add("hidden");setTimeout(function(){l.remove()},550)},Math.max(0,250-(Date.now()-t0)))})};
-setTimeout(function(){window.madaBoot()},6000);
+setTimeout(function(){l.classList.add("hidden");setTimeout(function(){l.remove()},250)},0)})};
+setTimeout(function(){window.madaBoot()},3500);
 })();
 </script>
 <link rel="stylesheet" href="/src/styles/05-profile-tabs.css?v=7e1a1cfef9" id="mada-ptabs-css" media="print" data-lazy="1" onload="this.media='all'"><link rel="stylesheet" href="/src/styles/06-reels.css?v=ee81b3696d" id="mada-reel-css" media="print" data-lazy="1" onload="this.media='all'"><link rel="stylesheet" href="/src/styles/07-badges.css?v=623bf4f6c8" id="mada-badge-css"><link rel="stylesheet" href="/src/styles/08-tags.css?v=b05b007bec" id="mada-tags-css"><link rel="stylesheet" href="/src/styles/09-emoji.css?v=5c673aa8a6" id="mada-emoji-css" media="print" data-lazy="1" onload="this.media='all'"><link rel="stylesheet" href="/src/styles/10-theme-2026.css?v=e2baeb953f" id="mada-2026"><link rel="stylesheet" href="/src/styles/11-glass-2026.css?v=78e18c8d41" id="mada-glass-2026">
@@ -105,7 +105,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden&&(st
 check(false);
 })();
 </script>
-<link rel="stylesheet" href="/src/styles/18-auth-app.css?v=63cffd5735">
+<link rel="stylesheet" href="/src/styles/18-auth-app.css?v=8bbf4c5189">
 <div id="madaAuthModal" role="dialog" aria-modal="true" aria-labelledby="auT"><div class="au"><div class="au-brand"><span id="auLogo"></span><h1 id="auT"></h1><p id="auS"></p></div><div class="au-card">
 
 <div class="tabs" id="auTabs" role="tablist" hidden><button role="tab" id="auTi" data-m="in"></button><button role="tab" id="auTu" data-m="up"></button></div>
@@ -150,12 +150,12 @@ check(false);
 <symbol id="infinity" viewBox="0 0 24 24"><path d="M18.5 6.8c2.7 0 4.3 2.3 4.3 5.2s-1.6 5.2-4.3 5.2c-4.8 0-8.2-10.4-13-10.4C2.8 6.8 1.2 9.1 1.2 12s1.6 5.2 4.3 5.2c4.8 0 8.2-10.4 13-10.4z" vector-effect="non-scaling-stroke"/></symbol>
 <symbol id="gift" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="4" rx="1" vector-effect="non-scaling-stroke"/><path d="M12 8v13M5.5 12v8.5h13V12" vector-effect="non-scaling-stroke"/><path d="M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3z" vector-effect="non-scaling-stroke"/></symbol>
 </defs></svg>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="mada-refract" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".006 .009" numOctaves="2" seed="7" result="n"/><feGaussianBlur in="n" stdDeviation="1.2" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+
 <div id="app"></div>
 <nav id="nav" aria-label="التنقل الرئيسي"></nav>
 <div id="sheet"></div><div id="toast" role="status" aria-live="polite"></div>
 <script defer src="/src/js/00-boot-guard.js?v=538814eec3"></script>
-<script defer src="/src/js/00b-cache.js?v=cd04e4819d"></script><script defer src="/src/js/01-app-core.js?v=e83aa1038a"></script>
+<script defer src="/src/js/00b-cache.js?v=cd04e4819d"></script><script defer src="/src/js/01-app-core.js?v=12950f6a3b"></script>
 <script data-lazy-js data-src="/src/js/01c-subscriptions.js?v=0fc8e2a6de"></script>
 <script defer src="/src/js/01b-longpress.js?v=23552aea74"></script>
 <link rel="stylesheet" href="/src/styles/19-settings.css?v=a83de2f301" id="mada-settings-css" media="print" data-lazy="1" onload="this.media='all'">
@@ -163,7 +163,7 @@ check(false);
 <script defer id="mada-backstack-js" src="/src/js/03-backstack.js?v=ff2db78865"></script>
 <script defer id="mada-maint-js" src="/src/js/04-maintenance.js?v=62919a8586"></script>
 <script data-lazy-js id="mada-push-js" data-src="/src/js/05-push.js?v=10381c7a45"></script>
-<link rel="stylesheet" href="/src/styles/20-ai.css?v=902e7de18f" id="mada-ai-css" media="print" data-lazy="1" onload="this.media='all'">
+<link rel="stylesheet" href="/src/styles/20-ai.css?v=2282234b00" id="mada-ai-css" media="print" data-lazy="1" onload="this.media='all'">
 <script data-lazy-js id="mada-ai-js" data-src="/src/js/06-ai.js?v=0fff846843"></script>
 <link rel="stylesheet" href="/src/styles/21-ai-chip.css?v=408b0ad8d1" id="mada-ai-chip-css" media="print" data-lazy="1" onload="this.media='all'">
 <script data-lazy-js id="mada-ai-chip-js" data-src="/src/js/07-ai-chip.js?v=7cf0a39f30"></script>
@@ -182,8 +182,8 @@ check(false);
 <script defer id="mada-mentions-js" src="/src/js/16-mentions.js?v=86cb667663"></script>
 <link rel="stylesheet" href="/src/styles/26-polish.css?v=b00ec3c27b" id="mada-polish-css">
 <link rel="stylesheet" href="/src/styles/27-design-system.css?v=f9723c7901" id="mada-design-system-css">
-<link rel="stylesheet" href="/src/styles/28-liquid-glass.css?v=a83d521dfb" id="mada-liquid-glass-css">
-<script defer id="mada-liquid-glass-js" src="/src/js/17-liquid-glass.js?v=c9093c1919"></script>
+<link rel="stylesheet" href="/src/styles/28-liquid-glass.css?v=4c40a8d562" id="mada-liquid-glass-css">
+<script defer id="mada-liquid-glass-js" src="/src/js/17-liquid-glass.js?v=5914899821"></script>
 <script data-lazy-js id="mada-ai-everywhere-js" data-src="/src/js/18-ai-everywhere.js?v=011168739f"></script>
 <script data-lazy-js data-src="/src/js/19-gifts.js?v=b662a5faf1"></script>
 <script>/*Lazy feature modules (~121KB): download+parse after first paint (idle), on first interaction, or on demand; order preserved, never before core.*/(()=>{let done=0;window.madaLazyLoad=()=>{if(done)return;if(document.readyState!=="complete"){addEventListener("load",()=>window.madaLazyLoad(),{once:1});return}done=1;const ts=[...document.querySelectorAll("script[data-lazy-js]")];let left=ts.length;ts.forEach(t=>{const s=document.createElement("script");s.src=t.dataset.src;s.async=false;s.onload=s.onerror=()=>{if(--left===0&&document.querySelector("[data-lazy-wait]")){const b=document.querySelector('[data-go="subs"]');if(b)b.click()}};document.body.appendChild(s)})};const go=()=>window.madaLazyLoad();addEventListener("pointerdown",go,{once:1,passive:1});addEventListener("keydown",go,{once:1});addEventListener("load",()=>{if("requestIdleCallback"in window)requestIdleCallback(go,{timeout:2500});else setTimeout(go,2500)},{once:1})})();</script>

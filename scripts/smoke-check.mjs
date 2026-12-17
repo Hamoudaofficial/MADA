@@ -43,7 +43,8 @@ ok(at("17-liquid-glass.js") > at("16-mentions.js"), "liquid glass specular scrip
 {const lg=read("src/styles/28-liquid-glass.css");
  ok((lg.match(/backdrop-filter:/g)||[]).length<=20,"liquid glass blur declarations are capped");
  ok(lg.includes("prefers-reduced-transparency")&&lg.includes("forced-colors"),"liquid glass accessibility fallbacks present");
- ok(read("src/js/17-liquid-glass.js").includes("--lgx"),"specular highlight follows pointer");}
+ ok(!lg.includes("--lg-spec")&&!lg.includes("refract")&&!read("src/js/17-liquid-glass.js").includes("--lgx"),"glass is real transparency, no fake specular/reflection");
+ ok(lg.includes('html[data-glass="off"] :is(.post,.card')&&lg.includes('html[data-glass="off"] .ai-aurora{display:none}'),"glass off is fully solid incl AI surfaces");}
 
 // 2b) CSP must allow the exact pinned Supabase script; a prefix ending in
 // "@2/" does not match "@2" or "@2.x.y/..." and previously blanked Preview.
@@ -146,9 +147,9 @@ ok(read("index.html").includes("interactive-widget=resizes-content"), "viewport 
  ok(idx.indexOf('id="mada-critical"')>-1&&idx.indexOf('id="mada-critical"')<idx.indexOf("/src/styles/01-base.css"),"FOUC critical gate is inline in head before external CSS");
  ok(idx.includes("html:not(.mada-ready) :is(#app,#nav,#sheet,#toast,#madaAuthModal,#madaOff,#madaMaint,#madaNetBar){visibility:hidden!important}"),"FOUC gate hides app, mobile nav, auth and overlays until ready");
  ok(idx.includes("function cssReady")&&idx.includes('classList.add("mada-ready")'),"reveal waits for late stylesheets (AI/design layers) before showing UI");
- ok(idx.includes("},2500)}")&&idx.includes("setTimeout(function(){window.madaBoot()},6000)"),"FOUC gate has CSS and boot failsafe timeouts, never hides forever");
+ ok(idx.includes("},1200)}")&&idx.includes("setTimeout(function(){window.madaBoot()},3500)"),"FOUC gate has CSS and boot failsafe timeouts, never hides forever");
  ok(idx.includes("<noscript><style>#mada-loader{display:none!important}</style></noscript>"),"noscript hides loader instead of trapping the page");
- ok(idx.includes("Math.max(0,250-(Date.now()-t0))")&&!idx.includes("Math.max(0,800-")&&idx.indexOf('classList.add("mada-ready")')<idx.indexOf("Math.max(0,250-"),"loader minimum is 250ms and reveal still waits for cssReady before it fades");}
+ ok(!idx.includes("Math.max(0,250-")&&read("src/js/01-app-core.js").includes("render();window.madaBoot&&window.madaBoot();"),"loader has no artificial minimum; UI reveals before profile/data loads");}
 {const lg=read("src/styles/28-liquid-glass.css");
  ok(lg.includes("تناسق الهاتف الكامل")&&lg.includes("--m-pad:16px")&&lg.includes("--m-r:20px"),"mobile consistency tokens unify spacing and radius");
  ok(lg.includes("header,.ai-h{min-height:52px")&&lg.includes(".post,.card,.sb-card,.ai-sug,.msec,.empty{border-radius:var(--m-r)"),"mobile AI header and cards match other sections");
@@ -224,8 +225,8 @@ const idxHtml = read("index.html");
 ok(idxHtml.includes("frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com"), "CSP frames: self (sandboxed python runner) + YouTube/Vimeo embeds only");
 const glass28 = read("src/styles/28-liquid-glass.css"), glass17 = read("src/js/17-liquid-glass.js"), vidCss = read("src/styles/04-video.css");
 ok(glass28.includes("content-visibility:auto"), "offscreen posts skip rendering (lag fix)");
-ok(glass28.includes('data-perf="low"'), "low-end device tier reduces blur/refraction");
-ok(glass17.includes("scrollT"), "specular highlight pauses during scroll");
+ok(glass28.includes('data-perf="low"'), "low-end device tier reduces blur");
+ok(!glass17.includes("pointermove"), "no specular pointer tracking");
 ok(!vidCss.includes(".vp-c{margin:0 8px 8px;border-radius:18px;padding:18px 12px 6px;background:linear-gradient(transparent,color-mix(in srgb,var(--media-bg) 55%,transparent));border:1px solid color-mix(in srgb,var(--on-media) 16%,transparent);-webkit-backdrop-filter"), "no backdrop blur repainting over playing video");
 ok(glass28.includes("html[data-glass] nav#nav>button.add{") && glass28.includes("background:#0e9db8!important"), "center create button keeps full contrast in both glass states");
 ok(glass28.includes(".cp-acts .btn"), "glass-off publish button keeps full contrast");
