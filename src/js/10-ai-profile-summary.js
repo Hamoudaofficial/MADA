@@ -16,9 +16,8 @@ function deco(root){
  root.querySelectorAll("article.post[data-pid]:not([data-psx])").forEach(a=>{
   a.dataset.psx="1";
   const p=a.querySelector(".pb");if(!p||(p.textContent||"").trim().length<=MIN)return;
-  const w=document.createElement("div");w.className="ai-ps";
-  w.innerHTML=madaAiChip.html("sum",L("تلخيص","Summarize"),"data-psai","ai-psb");
-  const n=p.nextElementSibling;(n&&n.hasAttribute("data-more")?n:p).insertAdjacentElement("afterend",w);
+  madaAiChip.row(a,p).insertAdjacentHTML("beforeend",
+   madaAiChip.html("spark",L("تلخيص","Summarize"),"data-psai","ai-psb"));
  });
 }
 const done=(box,sb,txt,err)=>{
@@ -26,18 +25,22 @@ const done=(box,sb,txt,err)=>{
  const p=document.createElement("p");p.className="ai-pst";p.dir="auto";p.textContent=txt;
  const h=document.createElement("button");h.type="button";h.className="ai-psh";h.setAttribute("data-psh","");h.textContent=L("إخفاء","Hide");
  box.replaceChildren(p,h);
- if(err)setTimeout(()=>{if(box.isConnected&&box.classList.contains("err")){box.remove();sb.hidden=false}},6000);
+ sb.disabled=false;madaAiChip.set(sb,"idle",L("تلخيص","Summarize"));
+ if(err)setTimeout(()=>{if(box.isConnected&&box.classList.contains("err"))box.remove()},6000);
 };
 document.addEventListener("click",async e=>{
  const b=e.target.closest&&e.target.closest("[data-psai],[data-psh]");if(!b)return;
  e.preventDefault();e.stopPropagation();
- const w=b.closest(".ai-ps"),a=w&&w.closest("article.post"),pid=a&&a.dataset.pid,sb=w&&w.querySelector(".ai-psb");
+ const a=b.closest("article.post"),pid=a&&a.dataset.pid,sb=a&&a.querySelector(".ai-psb");
  if(!pid||!sb)return;
- if(b.hasAttribute("data-psh")){const x=w.querySelector(".ai-psbox");if(x)x.remove();sb.hidden=false;sb.focus();return}
+ if(b.hasAttribute("data-psh")){const x=a.querySelector(".ai-psbox");if(x)x.remove();sb.focus();return}
+ const w=b.closest(".ai-post-row");if(!w)return;
  if(busy.has(pid))return;
+ const old=a.querySelector(".ai-psbox");if(old){old.remove();return}
  const box=document.createElement("div");box.className="ai-psbox";box.setAttribute("role","status");box.setAttribute("aria-label",L("جارٍ التلخيص…","Summarizing…"));
  box.innerHTML='<span class="ai-psl" aria-hidden="true"><i></i><i></i><i></i></span>';
- sb.hidden=true;sb.insertAdjacentElement("afterend",box);
+ sb.disabled=true;madaAiChip.set(sb,"busy",L("جارٍ التلخيص…","Summarizing…"));
+ w.insertAdjacentElement("afterend",box);
  busy.add(pid);
  try{const t=cache.get(pid)||await ask(pid);cache.set(pid,t);done(box,sb,t,false)}
  catch(x){done(box,sb,msg(x&&x.code),true)}

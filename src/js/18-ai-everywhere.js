@@ -66,9 +66,8 @@ function decorateComposer(root){
 function decoratePosts(root){
  root.querySelectorAll&&root.querySelectorAll("article.post[data-pid]:not([data-aix])").forEach(a=>{
   a.dataset.aix="1";const p=a.querySelector(".pb");if(!p||(p.textContent||"").trim().length<200)return;
-  const w=document.createElement("div");w.className="ai-ps";
-  w.innerHTML=`<button type="button" class="ai-chip sm" data-aiexplain>${ic("bulb")}${L("اشرح بالذكاء الاصطناعي","Explain with AI")}</button>`;
-  p.insertAdjacentElement("afterend",w);
+  madaAiChip.row(a,p).insertAdjacentHTML("beforeend",
+   madaAiChip.html("spark",L("شرح","Explain"),"data-aiexplain","ai-exb"));
  });
 }
 function decorateProfile(root){
@@ -101,7 +100,7 @@ document.addEventListener("click",async e=>{
    busyBtn(b,true,L("جارٍ الشرح…","Explaining…"));
    const out=await call("explain",(p.textContent||"").trim());
    box=document.createElement("div");box.className="ai-sum";box.setAttribute("role","note");box.dir="auto";box.textContent=out;
-   b.insertAdjacentElement("afterend",box);
+   (b.closest(".ai-post-row")||b).insertAdjacentElement("afterend",box);
   }else if(b.hasAttribute("data-aiprofile")){
    const bio=b.previousElementSibling;
    busyBtn(b,true,L("جارٍ التلخيص…","Summarizing…"));
