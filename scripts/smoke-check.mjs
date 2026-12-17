@@ -116,6 +116,8 @@ ok(aiApi.includes("وحدة واحدة لكل رسالة") && aiApi.includes("ل
 ok(aiApi.includes("stemAr") && aiApi.includes("slice(0, 4)"), "knowledge retrieval stems Arabic and caps topics");
 ok(aiApi.includes("consumeCredits") && aiApi.includes('"ai_consume"') && aiApi.includes("refundCredits"), "AI plan credits deduct via ai_consume with refund on provider failure");
 ok(aiApi.includes("credits_deduction"), "quota endpoint honestly reports whether credit deduction is enabled");
+ok(aiApi.includes("/functions/v1/mada-ai-credit") && aiApi.includes("user.token"), "credit deduction via Edge Function with user token, no service key in Vercel");
+{ const ef = read("supabase/functions/mada-ai-credit/index.ts"); ok(ef.includes("SUPABASE_SERVICE_ROLE_KEY") && ef.includes("/auth/v1/user") && ef.includes("ai_consume") && ef.includes("ai_refund") && ef.includes("MAX_UNITS"), "mada-ai-credit verifies token identity and caps units"); }
 ok(aiApi.includes("OPENROUTER_API_KEY") && aiApi.includes("SAMBANOVA_API_KEY") && aiApi.includes("openrouter/free"), "Groq+OpenRouter+SambaNova merged, keys from env only");
 ok(aiApi.includes('m.endsWith(":free")'), "OpenRouter paid models can never be configured");
 ok(aiApi.includes("provider-health") && aiApi.includes("probe(p)"), "provider key health check exists");

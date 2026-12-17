@@ -19,11 +19,17 @@
 
 ## ما نُفّذ في الكود (دون قاعدة بيانات أو مفاتيح جديدة)
 
-- `consumeCredits()` في `api/ai/[action].js`: عند وجود
-  `SUPABASE_SERVICE_ROLE_KEY` يستدعي RPC `ai_consume(p_user, p_units)` عبر
-  PostgREST مباشرة (لا حزمة جديدة)، بعد التحقق من هوية المستخدم من التوكن
-  (`user.id` من التوكن الموثّق فقط) وبعد حجز حصة اليوم. عدد الوحدات من
-  `app_settings.subs_config.msg_cost` (كاش 60 ثانية) أو `AI_MSG_COST` أو 1.
+- `consumeCredits()` في `api/ai/[action].js`: المسار الأساسي Edge Function
+  باسم `mada-ai-credit` (`supabase/functions/mada-ai-credit/index.ts`)، حيث
+  يحقن Supabase متغيرات `SUPABASE_URL` و`SUPABASE_ANON_KEY` و
+  `SUPABASE_SERVICE_ROLE_KEY` تلقائيًا داخل الدالة — المفتاح لا يُنسخ إلى
+  Vercel أبدًا. خادم المحادثة يمرّر توكن المستخدم نفسه ومفتاح anon الموجود
+  أصلًا، والدالة تتحقق من التوكن وتستخرج الهوية منه وتستدعي
+  `ai_consume`/`ai_refund` لهذه الهوية فقط (الجسم لا يسمّي مستخدمًا)، بعدد
+  وحدات محدود (1–100). إن وُجد `SUPABASE_SERVICE_ROLE_KEY` في Vercel رغم ذلك
+  يُستخدم مسار RPC المباشر القديم. عدد الوحدات من
+  `app_settings.subs_config.msg_cost` (كاش 60 ثانية، مسار المفتاح المباشر)
+  أو `AI_MSG_COST` أو 1.
 - نفاد الرصيد/الاستخدام العادل: رد 402 `insufficient_ai_credits` /
   `fair_use_exceeded` قبل أي نداء لمزوّد، مع ردّ حصة اليوم المحجوزة.
   الواجهة تفتح نافذة الشحن عند `insufficient_ai_credits` (موجود أصلًا).
@@ -31,9 +37,8 @@
   p_units)` best-effort، وردّ حصة اليوم كما كان.
 - حدث `done` يحمل `credits:{charged,balance,unlimited}`، والواجهة تحدّث
   عدّاد الرصيد بعد كل رد (`madaSubs.refresh()` موجود أصلًا).
-- بلا مفتاح خدمة: الخصم لا يعمل، و`/api/ai/quota` يعلن
-  `credits_deduction:false`، وواجهة AI تقول صراحة إن خصم الوحدات غير
-  مفعّل بعد وإن المستهلك هو حصة الرسائل اليومية فقط — بدل ادعاء خصم لا يحدث.
+- قبل نشر الـEdge Function: الاستدعاء يرد 404 فيُتخطى الخصم بهدوء ولا
+  تتعطل المحادثة. بعد نشرها يعمل الخصم فورًا دون أي مفتاح في Vercel.
 - يشمل المسارين: المحادثة و`assist`/`psum` (تلخيص/كتابة/شرح...).
 
 ## ما ينتظر اعتماد المستخدم (قاعدة بيانات + مفتاح)
@@ -53,9 +58,11 @@
    حتى ذلك الحين الحماية الحالية: طلب واحد متزامن لكل مستخدم في المحادثة
    (`inFlight`)، لكن إعادة المحاولة بعد نجاح الخصم وفشل الشبكة قد تخصم
    مرتين — يجب حسمه قبل الاعتماد التجاري.
-4. **المفتاح**: إضافة `SUPABASE_SERVICE_ROLE_KEY` في Vercel كـ Secret
-   (Production فقط)، وعدم وضعه في أي كود واجهة. تفعيله يشغّل الخصم فورًا
-   دون نشر كود جديد.
+4. **النشر**: نشر Edge Function باسم `mada-ai-credit` من لوحة Supabase
+   (Edge Functions ← Deploy a new function ← لصق
+   `supabase/functions/mada-ai-credit/index.ts`) أو بـSupabase CLI:
+   `supabase functions deploy mada-ai-credit`. لا مفتاح يُنقل إلى Vercel؛
+   المتغيرات محقونة تلقائيًا داخل الدالة.
 5. **قرار منتج**: قيمة `msg_cost` (وحدات لكل رسالة) وهل تختلف للوضع
    العميق/المساعد، وهل تبقى حصة اليوم المجانية بجانب الخصم أم تُستبدل.
 
