@@ -137,6 +137,10 @@ ok(["theme","glass","fs","lang","snd","vsound","push","pmsg","preact","pfol","ai
 ok(["acct","sec","cnt","ntf"].every(k=>core.includes('k==="'+k+'"')||k==="cnt") && core.includes('dataset.set==="out"') && core.includes('dataset.set==="aiclr"'), "every settings sheet/action row has a core handler");
 ok(read("src/styles/19-settings.css").includes(":focus:not(:focus-visible)") && read("src/styles/28-liquid-glass.css").includes("-webkit-tap-highlight-color:transparent"), "no rectangular focus frame on touch/mouse, keyboard focus stays visible");
 ok(stg.includes('id="stq"') && stg.includes("data-stp") && stg.includes("data-stb"), "settings search and sub-page navigation are wired");
+const stCss = read("src/styles/19-settings.css");
+ok(stCss.includes(".st-row:active::after{opacity:1}") && stCss.includes("@media (hover:none){.st-row:hover{background:none}}"), "no settings row highlight band persists after touch; press effect is momentary and rounded");
+ok(stCss.includes(".st-ic .i{stroke:var(--ds-cyan)}") && stCss.includes('.st-sec[data-sec="mada-ai"] .st-ic .i') && stg.includes('data-sec="${s.id}"'), "settings icon tiles are neutral with primary icon, violet reserved for AI section");
+ok(stCss.includes(".st-root{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}"), "bottom bar never covers last settings item");
 ok(core.includes("rl-prog"), "reels have thin progress bar");
 const idxHtml = read("index.html");
 ok(idxHtml.includes("frame-src https://www.youtube-nocookie.com https://player.vimeo.com"), "CSP allows only YouTube/Vimeo embed frames");
