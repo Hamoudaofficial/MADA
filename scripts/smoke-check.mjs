@@ -18,7 +18,7 @@ ok(jsFiles.length >= 18, `syntax compiles (${jsFiles.length} files)`);
 
 // 2) Index assets exist and load in the intended order.
 const html = read("index.html");
-const assetRefs = [...html.matchAll(/(?:src|href)="(\/src\/[^"]+)"/g)].map(m => m[1]);
+const assetRefs = [...html.matchAll(/(?:src|href|data-src)="(\/src\/[^"]+)"/g)].map(m => m[1]);
 const assets = assetRefs.map(r => r.slice(1).split("?")[0]);
 ok(assets.length > 40, `index references ${assets.length} local assets`);
 for (const a of assets) ok(existsSync(join(root, a)), `asset exists: ${a}`);
@@ -717,8 +717,8 @@ try {
   ok(!idx.includes("data:image/png;base64") && !core.includes('LOGO_SRC="data:')
     && idx.includes('rel="icon" type="image/png" href="/icon-192.png"'),
     "logo served once from cached icon, no base64 copies in HTML/JS");
-  const ext = [...idx.matchAll(/<script[^>]*src="[^"]+"[^>]*>/g)].map(m=>m[0]);
-  ok(ext.length>=20 && ext.every(t=>t.includes(" defer")), "all external scripts deferred, order preserved");
+  const ext = [...idx.matchAll(/<script[^>]* src="[^"]+"[^>]*>/g)].map(m=>m[0]);
+  ok(ext.length>=10 && ext.every(t=>t.includes(" defer")), "all external scripts deferred, order preserved");
   ok((idx.match(/data-lazy="1"/g)||[]).length>=10 && idx.includes(":not([data-lazy])"),
     "feature CSS lazy-applied and excluded from reveal gate");
   ok(core.includes("await Promise.all([loadMadaServerPosts(),loadMadaWallet()"),
@@ -785,4 +785,35 @@ try {
     "AI assist busy button cancels, title_tags always yields hashtags");
 }
 
+
+{ // speed round 2 + surge readiness: lazy feature JS, API flood cap, calm polling
+  const idx = read("index.html"), api = read("api/ai/[action].js");
+  const lazy = [...idx.matchAll(/data-lazy-js[^>]*data-src="\/src\/js\/([^"?]+)/g)].map(m=>m[1]);
+  ok(lazy.length>=10 && lazy.includes("01c-subscriptions.js") && lazy.includes("06-ai.js")
+    && idx.includes("requestIdleCallback") && idx.includes("madaLazyLoad"),
+    `feature JS lazy after first paint/idle/interaction (${lazy.length} modules)`);
+  const core = read("src/js/01-app-core.js");
+  ok(core.includes("data-lazy-wait") && core.includes("window.madaSubs?madaSubs.view()"),
+    "opening subscriptions before lazy load shows calm loading, never crashes");
+  ok(api.includes("activeAi >= 40") && api.includes('"Retry-After"'),
+    "AI API sheds overload calmly with concurrency cap + Retry-After");
+  ok(read("src/js/18-ai-everywhere.js").includes("syncFab()},15000)"),
+    "background polling calmed, realtime primary");
+}
+{ // live-check faults: @handle search, mentions, publish state, title, latest order
+  const core=read("src/js/01-app-core.js"),men=read("src/js/16-mentions.js"),
+        ev=read("src/js/18-ai-everywhere.js"),ai=read("src/js/06-ai.js");
+  ok(!core.includes('replace(/[%,_*()]/g')&&core.includes('v.replace(/_/g,"\\\\_")'),
+    "search keeps underscore handles (@hamouda_ca23) with escaped ilike");
+  ok(men.includes('lim:12')&&men.includes('ilike("username"')&&men.includes('},120)}'),
+    "mention suggestions fast, prefix fallback includes exact handle");
+  ok(ev.includes('cx&&!cx.value.trim()'),"assist error suppressed after composer cleared");
+  ok(core.includes('data-off=1')&&core.includes('b.disabled=!ok'),
+    "publish disabled while composer empty, enables on content");
+  ok(ai.includes('جارٍ تحميل حالة خصم الوحدات'),"AI deduction text honest while loading");
+  ok(core.includes('explore:L("الاستكشاف"')&&core.includes('||t().home)+" · مَدى | MADA"'),
+    "tab title always names the section");
+  ok(core.includes('out=tab===0?madaApplyPinned(tab,out):out'),
+    "latest/following pure chronological, pinned order only for-you");
+}
 console.log(`\nSMOKE PASS (${checks} checks)`);

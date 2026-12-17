@@ -2,7 +2,6 @@
 (()=>{
 const str=v=>typeof v==="function"?v():L(v[0],v[1]),mq=matchMedia("(prefers-color-scheme: dark)"),R=document.documentElement;
 let pg=null,ini="";
-/*settingsConfig: add a section/row here only; no design changes needed*/
 const settingsConfig={
 sections:[{id:"account",ic:"user",t:["الحساب","Account"],rows:[
 {type:"sheet",set:"acct",ic:"user",tone:"blue",t:()=>t().s[0][1],d:()=>t().s[0][2]},

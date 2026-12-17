@@ -1,4 +1,3 @@
-/* MADA subscriptions: extracted from app-core; load immediately after it. */
 window.madaSubs=(()=>{
 const st={tab:"creators",plans:[],packs:[],gifts:[],creators:[],mine:[],ai:null,defs:[],myLv:new Set(),pick:null,busy:0,fn:null,tried:0,loading:0,err:0,loaded:0,notice:null,src:{},has:{}};
 const SRC=["plans","packs","gifts","defs","tiers","creators","mine","ai"];SRC.forEach(k=>st.src[k]={s:"idle"});
@@ -151,8 +150,6 @@ function view(){
 document.addEventListener("click",e=>{const b=e.target.closest("[data-sb]");if(!b)return;const [k,v,w]=b.dataset.sb.split(":");
  if(k==="close")close();else if(k==="checkop"){close();load();typeof loadMadaWallet==="function"&&loadMadaWallet()}else if(k==="dismissnotice"){st.notice=null;render()}else if(k==="retry"){load()}else if(k==="retrytopup"){st.tried=0;load().then(()=>topup())}else if(k==="balinfo")balinfo();else if(k==="topup")topup();else if(k==="plans")goSubs("ai");else if(k==="tab"){st.tab=v;render()}else if(k==="pick"){st.pick=v;topup(1)}else if(k==="buy")buy();else if(k==="plan")askPlan(v);else if(k==="pf")pick(v);else if(k==="sc")askCreator(v,Number(w));else if(k==="lv")toggleLv(Number(v));else if(k==="gift")askGift(v);else if(k==="sendgift")sendGift(v);else if(k==="yes"){const f=st.fn;st.fn=null;f&&f()}else if(k==="auto"){const m=st.mine.find(x=>x.id===v);confirmOp({title:L("إلغاء التجديد","Cancel renewal"),rows:[[L("ينتهي في","Ends on"),m?fd(m.renews_at):L("غير متاح","Unavailable")],[L("التجديد","Renewal"),L("سيتوقف بعد الفترة الحالية","Stops after the current period")],[L("الاسترداد","Refund"),L("المبلغ المدفوع لا يُسترد","The amount paid is non-refundable")]],cta:L("إلغاء التجديد","Cancel renewal"),fn:()=>rpc("subs_set_auto",{p_sub:v,p_on:false}),ok:L("تم إلغاء التجديد","Renewal cancelled")})}});
 
-/* Telegram-style gifting: profile or post, supporter shelf, sell-back.
-   Network-only RPCs; server response is the only confirmation. */
 const gmiss=e=>/PGRST202|42883|does not exist|schema cache/i.test(String((e&&(e.code+" "+e.message))||e));
 async function giftTo(to,post){
  if(!madaCurrentUser)return toast(L("سجّل الدخول أولًا","Sign in"));

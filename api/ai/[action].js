@@ -374,7 +374,7 @@ async function providerHealth(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.json(_healthCache.data);
 }
-const fail = (res, s, code) => res.status(s).json({ error: code });
+const fail = (res, s, code) => { if (s === 429 || s === 503) res.setHeader("Retry-After", "5"); return res.status(s).json({ error: code }); };
 const parse = b => { if (typeof b === "string") { try { return JSON.parse(b); } catch (e) { return {}; } } return b || {}; };
 
 async function health(res) { res.setHeader("Cache-Control","no-store"); res.json({ ok: true }); }
@@ -545,8 +545,12 @@ async function chat(req, res) {
   } finally { inFlight.delete(user.id); }
 }
 
+let activeAi = 0; /* per-instance flood cap: shed load calmly instead of queueing to death */
 module.exports = async (req, res) => {
   const action = String((req.query && req.query.action) || "").toLowerCase();
+  const heavy = ["chat", "assist", "psum"].includes(action);
+  if (heavy && activeAi >= 40) return fail(res, 503, "providers_busy");
+  if (heavy) activeAi++;
   try {
     if (action === "health") return await health(res);
     if (action === "provider-health") return await providerHealth(req, res);
@@ -558,7 +562,7 @@ module.exports = async (req, res) => {
     if (["quota", "memory", "settings"].includes(action)) return await simple(action, req, res);
     return fail(res, 404, "bad_request");
   } catch (e) {
-    if (!res.headersSent) console.error("ai action failed", e && e.message); return res.status(503).json({ error: "providers_busy" });
+    if (!res.headersSent) console.error("ai action failed", e && e.message); return fail(res, 503, "providers_busy");
     res.end();
-  }
+  } finally { if (heavy) activeAi--; }
 };

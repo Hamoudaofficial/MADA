@@ -105,11 +105,11 @@ document.addEventListener("click",async e=>{
    const box=document.createElement("div");box.className="ai-sum";box.dir="auto";box.textContent=out;
    b.insertAdjacentElement("afterend",box);b.remove();return;
   }
- }catch(x){if(!(x&&x.name==="AbortError"))fail(x)}
+ }catch(x){const cx=document.getElementById("cx");if(!(x&&x.name==="AbortError")&&!(cx&&!cx.value.trim()))fail(x)}
  busyBtn(b,false,label);
 },true);
 const app=document.getElementById("app");
 if(app){let q=0;const go2=()=>{q=0;try{syncFab();decorateComposer(app);decoratePosts(app);decorateProfile(app)}catch(e){}};
  new MutationObserver(()=>{if(!q)q=requestAnimationFrame(go2)}).observe(app,{childList:true,subtree:true});go2()}
-setInterval(()=>{if(!document.hidden)syncFab()},8000);
+setInterval(()=>{if(!document.hidden)syncFab()},15000);
 })();
