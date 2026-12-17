@@ -797,7 +797,7 @@ function madaMnS(s,pl){const F=pl?esc:madaEmS;s=String(s||"");const re=/(^|[^A-Z
 function madaTagify0(raw){const b=String(raw||""),re=new RegExp("(^|[^"+MTAG_C+"&#])#(["+MTAG_C+"]{2,50})","g");let o="",i=0,m;while((m=re.exec(b))){const st=m.index+m[1].length,n=madaTagNorm(m[2]);o+=madaMnS(b.slice(i,st));o+=madaTagOk(n)?`<a class="htag" href="#" data-tag="${esc(n)}">${esc("#"+m[2])}</a>`:esc("#"+m[2]);i=st+1+m[2].length}return o+madaMnS(b.slice(i))}
 function madaBody(t,cls){const b=String(t||""),long=b.length>260||(b.match(/\n/g)||[]).length>5;return `<p class="pb ${cls||""}${long?" clamp":""}" dir="auto">${madaTagify(b)}</p>${long?`<button class="more-b" data-more aria-expanded="false">${L("اقرأ المزيد","Read more")}</button>`:""}`}
 const madaStatBtns=(h,uid)=>{for(const [lab,kind] of [[t().flw,"followers"],[t().fng,"following"]])h=h.replace(new RegExp("<div><b>(\\d+)</b><small>"+reEsc(lab)+"</small></div>"),`<button class="statb" data-flist="${kind}" data-fuid="${esc(uid)}"><b>$1</b><small>${lab}</small></button>`);return h};
-const madaPhotoGrid=list=>{const a=list.flatMap(p=>p.media_urls||[]).map(safeImg).filter(Boolean).slice(0,30);return a.length?`<div class="pgrid">${a.map(u=>`<img src="${madaThumb(u,400)}" width="200" height="200" loading="lazy" decoding="async" alt="" referrerpolicy="no-referrer" data-zoom="${u}" onerror="${madaImgFb}">`).join("")}</div>`:`<div class="empty">${ic("camera")}<p>${L("لا توجد صور بعد.","No photos yet.")}</p></div>`};
+const madaPhotoGrid=list=>{const a=list.flatMap(p=>p.media_urls||[]).map(safeImg).filter(Boolean).slice(0,30);return a.length?`<div class="pgrid">${a.map(u=>`<img src="${madaThumb(u,400)}" width="200" height="200" loading="lazy" decoding="async" alt="" referrerpolicy="no-referrer" data-zoom="${u}" onerror="${madaImgFb}">`).join("")}</div>`:`<div class="empty">${ic("camera")}<p>${L("لا توجد وسائط بعد.","No media yet.")}</p></div>`};
 {const m2=V.me;V.me=()=>{let h=m2();if(!madaCurrentUser)return h;const k=`<h3>${L("الصور","Photos")}</h3>`;h=h.replace(new RegExp(reEsc(k)+'<div class="empty">[\\s\\S]*?</div>'),()=>k+madaPhotoGrid(madaMine));return madaStatBtns(h,madaCurrentUser.id)}}
 {const u1=V.user;V.user=()=>{const h=u1(),v=madaUserV;return v&&!v.loading&&v.p?madaStatBtns(h,v.p.id):h}}
 async function madaFollowList(kind,uid){const fw=kind==="followers",col=fw?"follower_id":"followed_id",key=fw?"followed_id":"follower_id",title=fw?L("المتابعون","Followers"):L("المتابَعون","Following");shx(`<h3 style="text-align:center">${title}</h3><div id="flb"><div class="sk"></div></div><button class="btn" data-close style="width:100%;margin-top:10px">${L("إغلاق","Close")}</button>`);
@@ -876,7 +876,7 @@ async function refreshNow(){try{if(!madaCurrentUser)return;const v=S.view,k=[];
 
 /* ===== MADA: profile tabs (posts / photos) + photo lightbox ===== */
 let madaPT="posts";
-const madaPTabs=(po,ph)=>{const on=k=>madaPT===k;return `<div class="tabs ptabs" role="tablist"><button role="tab" aria-selected="${on("posts")}" data-ptab="posts">${L("المنشورات","Posts")}</button><button role="tab" aria-selected="${on("photos")}" data-ptab="photos">${L("الصور","Photos")}</button></div><div class="ptp" data-pane="posts"${on("posts")?"":" hidden"}>${po}</div><div class="ptp" data-pane="photos"${on("photos")?"":" hidden"}>${ph}</div>`};
+const madaPTabs=(po,ph)=>{const on=k=>madaPT===k,tab=(k,a,e)=>`<button role="tab" aria-selected="${on(k)}" data-ptab="${k}">${L(a,e)}</button>`,pane=(k,x)=>`<div class="ptp" data-pane="${k}"${on(k)?"":" hidden"}>${x}</div>`;return `<div class="tabs ptabs" role="tablist">${tab("posts","المنشورات","Posts")}${tab("photos","الوسائط","Media")}${tab("likes","الإعجاب","Likes")}</div>`+pane("posts",po)+pane("photos",ph)+pane("likes",typeof madaLikedPane==="function"?madaLikedPane():"")};
 {const m3=V.me;V.me=()=>{const h=m3();if(!madaCurrentUser)return h;const pk=`<h3>${L("منشوراتي","My posts")}</h3>`,fk=`<h3>${L("الصور","Photos")}</h3>`,i=h.indexOf(pk),j=i<0?-1:h.indexOf(fk,i);if(i<0||j<0)return h;return h.slice(0,i)+madaPTabs(h.slice(i+pk.length,j),h.slice(j+fk.length))}}
 {const u3=V.user;V.user=()=>{const h=u3(),v=madaUserV;if(!v||v.loading||!v.p)return h;const pk=h3("المنشورات","Posts"),i=h.indexOf(pk);if(i<0)return h;return h.slice(0,i)+madaPTabs(h.slice(i+pk.length),madaPhotoGrid(v.posts||[]))}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ptab]");if(!b)return;madaPT=b.dataset.ptab;const root=b.parentElement.parentElement;b.parentElement.querySelectorAll("[data-ptab]").forEach(x=>x.setAttribute("aria-selected",String(x===b)));root.querySelectorAll(":scope > .ptp").forEach(p=>{const a=p.dataset.pane===madaPT;p.hidden=!a;if(a){p.style.animation="none";void p.offsetWidth;p.style.animation=""}})});
@@ -1283,3 +1283,159 @@ const r=b.getBoundingClientRect(),g=document.createElement("i");g.className="fol
 b._ft=[setTimeout(()=>{document.querySelectorAll('.fol-plus[data-xf="'+b.dataset.xf+'"]').forEach(x=>{x.classList.add("gone");setTimeout(()=>x.remove(),480)})},850)]}
 function madaFolUndo(b){(b._ft||[]).forEach(clearTimeout);b.disabled=false;b.classList.remove("ok","gone");toast(L("تعذرت المتابعة","Couldn't follow"))}
 
+
+/* ===== MADA: profile polish + follow lists + optimistic follow =====
+   تجميل هادئ متناسق للملف الشخصي وقائمتَي المتابَعين/المتابِعين،
+   ومتابعة/إلغاء بتحديث فوري متفائل وتراجع عند الفشل وقفل ضد
+   النقر المزدوج، دون تغيير منطق البيانات أو الاستعلامات القائمة. */
+const madaBioHtml=bio=>{
+  const e=esc(String(bio||""));
+  return e.replace(/(https?:\/\/[^\s<]+)/g,u=>{
+    const clean=u.replace(/[.,;:!?)]+$/,""),tail=u.slice(clean.length);
+    return `<a class="pf-link" href="${clean}" target="_blank" rel="noopener noreferrer" dir="ltr">${clean.replace(/^https?:\/\//,"")}</a>${tail}`;
+  });
+};
+const madaPfBio=(h,bio)=>{
+  if(!bio)return h;
+  const e=esc(String(bio));
+  return h.includes(e)?h.replace(e,madaBioHtml(bio)):h;
+};
+{const pm=V.me;V.me=()=>{
+  let h=pm();if(!madaCurrentUser)return h;
+  h=madaPfBio(h,madaProfile&&madaProfile.bio);
+  /* بطاقة Pioneer الطويلة تصبح سطرًا هادئًا واحدًا */
+  h=h.replace(/<div class="note">[\s\S]*?<\/div>/,
+    `<div class="pf-pio">${ic("star")}<span><b>MADA Pioneer</b> · ${L("شارة الحسابات الأولى في المنصة","Badge for the platform’s earliest accounts")}</span></div>`);
+  return h;
+}}
+{const pu=V.user;V.user=()=>{
+  let h=pu();const v=madaUserV;
+  if(v&&v.p)h=madaPfBio(h,v.p.bio);
+  return h;
+}}
+/* تبويب الإعجاب في الملف: من المنشورات المحمّلة فقط */
+const madaLikedPane=()=>{
+  const list=(S.view==="me"?madaMine:((madaUserV&&madaUserV.posts)||[]))
+    .filter(p=>MM.mine&&MM.mine[p.id]);
+  return list.length
+    ? `<div class="mp-list">`+list.map(p=>madaPCard(p,S.view==="me","")).join("")+`</div>`
+    : em("heart",L("لا توجد منشورات معجبة ظاهرة بعد.","No liked posts to show yet."),
+             "No liked posts to show yet.");
+};
+/* قائمتا المتابَعين والمتابِعين: بحث، أزرار متابعة فورية، إغلاق صغير */
+madaFollowList=async function(kind,uid){
+  const fw=kind==="followers",col=fw?"follower_id":"followed_id",
+        key=fw?"followed_id":"follower_id",
+        title=fw?L("المتابِعون","Followers"):L("المتابَعون","Following");
+  shx(`<div class="fl-head"><h3>${title}</h3><button class="ib fl-x" data-close aria-label="${L("إغلاق","Close")}">${ic("x")}</button></div>`
+    +`<label class="sr fl-search">${ic("search")}<input id="flq" type="search" placeholder="${L("ابحث في القائمة","Search this list")}" autocomplete="off"></label>`
+    +`<div id="flb"><div class="sk"></div><div class="sk"></div></div>`);
+  const {data,error}=await madaSb.from("follows").select(col).eq(key,uid)
+    .eq("status","active").order("created_at",{ascending:false}).limit(100);
+  const box=$("#flb");if(!box)return;
+  if(error){box.innerHTML=em("user",L("تعذّر تحميل القائمة","Couldn’t load the list"),
+    "Couldn’t load the list");return}
+  const ids=(data||[]).map(x=>x[col]);
+  if(!ids.length){
+    box.innerHTML=em("users",fw?L("لا يوجد متابِعون بعد.","No followers yet.")
+      :L("لا يتابع أحدًا بعد.","Not following anyone yet."),
+      fw?"No followers yet.":"Not following anyone yet.");
+    return;
+  }
+  const [{data:pr},mine]=await Promise.all([
+    madaSb.from("profiles")
+      .select("id,username,display_name,avatar_url,official_badge,verified_badge,pioneer_badge,verification_type,is_official,bio")
+      .in("id",ids),
+    madaCurrentUser?madaSb.from("follows").select("followed_id")
+      .eq("follower_id",madaCurrentUser.id).in("followed_id",ids):Promise.resolve({data:[]})
+  ]);
+  if(!$("#flb"))return;
+  const m=new Map((pr||[]).map(x=>[x.id,x]));
+  const following=new Set((mine&&mine.data||[]).map(x=>x.followed_id));
+  following.forEach(id=>{MM.fol[id]=1});
+  const meId=madaCurrentUser&&madaCurrentUser.id;
+  const rows=ids.map(id=>m.get(id)).filter(Boolean).map(p=>{
+    const n=p.display_name||p.username||"MADA",on=following.has(p.id)||!!MM.fol[p.id];
+    const btn=p.id===meId
+      ? `<span class="fl-you">${t().you}</span>`
+      : `<button class="fol fl-fol${on?" on":""}" data-xf="${esc(p.id)}" aria-pressed="${on}">${on?L("أتابعه","Following"):t().follow}</button>`;
+    return `<div class="row fl-row" data-user="${esc(p.id)}" data-flname="${esc((n+" @"+(p.username||"")).toLowerCase())}">`
+      +av(["","",ini(n),"","",p.avatar_url])
+      +`<div class="g"><b><span class="vn">${esc(n)}</span>${bd(["","","",madaBk(p)])}</b>`
+      +`<small><bdi class="un" dir="ltr">@${esc(p.username||"")}</bdi></small></div>${btn}</div>`;
+  }).join("");
+  box.innerHTML=`<div class="fl-list">${rows}</div>`
+    +`<div class="empty fl-none" hidden>${ic("search")}<p>${L("لا نتائج مطابقة في القائمة.","No matches in this list.")}</p></div>`;
+  const q=$("#flq");
+  if(q)q.addEventListener("input",()=>{
+    const v=q.value.trim().toLowerCase();let shown=0;
+    box.querySelectorAll(".fl-row").forEach(r=>{
+      const hit=!v||r.dataset.flname.includes(v);
+      r.hidden=!hit;if(hit)shown++;
+    });
+    const none=box.querySelector(".fl-none");if(none)none.hidden=shown>0;
+  });
+};
+/* متابعة/إلغاء: متفائل، مقفول لكل حساب، تراجع عند الفشل،
+   ولا يفتح ملف الحساب عند الضغط على الزر داخل صف قابل للضغط */
+const madaFolLock=new Set();
+const madaFolPaint=(id,on)=>{
+  document.querySelectorAll(`[data-xf="${CSS.escape(id)}"]`).forEach(b=>{
+    if(b.classList.contains("fol-plus"))return;
+    b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));
+    b.textContent=on?L("أتابعه","Following"):t().follow;
+  });
+  document.querySelectorAll(`[data-pfol="${CSS.escape(id)}"]`).forEach(b=>{
+    b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));
+    b.innerHTML=(on
+      ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+      :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>')
+      +(on?L("أتابعه","Following"):t().follow);
+  });
+};
+const madaFolCounts=(id,on)=>{
+  if(madaUserV&&madaUserV.id===id){
+    madaUserV.fol=on;madaUserV.flw=Math.max(0,(madaUserV.flw||0)+(on?1:-1));
+    const b=document.querySelector('[data-flist="followers"] b');
+    if(b)b.textContent=madaUserV.flw;
+  }
+  if(S.view==="me"){
+    const b=document.querySelector('[data-flist="following"] b');
+    if(b)b.textContent=madaFng;
+  }
+};
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-xf],[data-pfol]");
+  if(!b||!madaCurrentUser)return;
+  e.preventDefault();e.stopPropagation();
+  const id=b.dataset.xf||b.dataset.pfol;
+  if(!id||id===madaCurrentUser.id||madaFolLock.has(id))return;
+  const on=!!MM.fol[id]||(madaUserV&&madaUserV.id===id&&!!madaUserV.fol);
+  const next=!on,fp=next&&b.classList.contains("fol-plus");
+  madaFolLock.add(id);
+  document.querySelectorAll(`[data-xf="${CSS.escape(id)}"],[data-pfol="${CSS.escape(id)}"]`)
+    .forEach(x=>{x.disabled=true;x.setAttribute("aria-busy","true")});
+  MM.fol[id]=next?1:0;madaFng=Math.max(0,madaFng+(next?1:-1));
+  if(fp)madaFolFx(b);else madaFolPaint(id,next);
+  madaFolCounts(id,next);
+  let er=null;
+  try{
+    er=(on?await madaSb.from("follows").delete()
+          .eq("follower_id",madaCurrentUser.id).eq("followed_id",id)
+        :await madaSb.from("follows")
+          .insert({follower_id:madaCurrentUser.id,followed_id:id})).error;
+  }catch(err){er=err}
+  madaFolLock.delete(id);
+  document.querySelectorAll(`[data-xf="${CSS.escape(id)}"],[data-pfol="${CSS.escape(id)}"]`)
+    .forEach(x=>{x.disabled=false;x.removeAttribute("aria-busy")});
+  if(er&&er.code!=="23505"){
+    MM.fol[id]=on?1:0;madaFng=Math.max(0,madaFng+(on?1:-1));
+    if(fp)madaFolUndo(b);else madaFolPaint(id,on);
+    madaFolCounts(id,on);
+    toast(L("تعذّر تنفيذ الإجراء، حاول مرة أخرى","Action failed, try again"));
+    return;
+  }
+  snd(next?"follow":"unlike");
+  if(next&&!fp)fx(b,"#6fe0ee");
+  madaLoadStories();
+},true);

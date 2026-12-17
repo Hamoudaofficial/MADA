@@ -623,4 +623,30 @@ try {
     "composer rows tidy with 44px send/mic; bottom bar quiet inside AI page");
 }
 
+
+{ // profile polish + follow lists + optimistic follow
+  const core = read("src/js/01-app-core.js"), lg = read("src/styles/28-liquid-glass.css");
+  const layer = lg.slice(lg.indexOf("الملف الشخصي وقوائم المتابعة"));
+  ok(layer.includes(".cover{height:clamp(96px,22vw,140px)") && layer.includes("filter:saturate(.88)")
+    && layer.includes(".cover .eb,.pav .eb{width:32px;height:32px;opacity:0;pointer-events:none")
+    && layer.includes(".cover:hover .eb,.pav:hover .eb"),
+    "profile cover shorter/calm; camera buttons hidden until hover/focus");
+  ok(layer.includes("grid-template-columns:repeat(3,minmax(0,1fr))")
+    && layer.includes(".pf-pio{") && core.includes('class="pf-pio"')
+    && core.includes("madaBioHtml") && core.includes('rel="noopener noreferrer"'),
+    "equal 3-stat card, one-line Pioneer, safe bio links");
+  ok(core.includes('tab("likes","الإعجاب","Likes")') && core.includes('tab("photos","الوسائط","Media")')
+    && core.includes("madaLikedPane"),
+    "profile tabs: posts / media / likes");
+  ok(core.includes('id="flq"') && core.includes("fl-head") && core.includes("fl-fol")
+    && core.includes("data-flname") && core.includes("fl-none")
+    && !core.slice(core.indexOf("madaFollowList=async")).includes('data-close style="width:100%'),
+    "follow lists: in-list search, follow buttons, small close, empty states");
+  ok(core.includes("madaFolLock") && core.includes("e.stopPropagation()")
+    && core.includes("madaFolPaint(id,next)") && core.includes("madaFolPaint(id,on)")
+    && core.includes('aria-busy'),
+    "follow/unfollow optimistic with per-account lock, rollback, no profile-open leak");
+  ok(!layer.includes("linear-gradient"), "profile/follow layer uses no gradients");
+}
+
 console.log(`\nSMOKE PASS (${checks} checks)`);
