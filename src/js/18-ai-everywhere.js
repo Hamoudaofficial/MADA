@@ -1,5 +1,5 @@
 (()=>{
-// MADA AI everywhere: explicit-click only, never auto-spends quota.
+// AI everywhere: explicit-click only.
 const ER={unauthorized:["سجّل الدخول لاستخدام الذكاء الاصطناعي.","Sign in to use AI."],quota_exceeded:["انتهت حصتك اليومية. جرّب غدًا.","Daily quota reached. Try again tomorrow."],rate_limited:["طلبات كثيرة بسرعة. انتظر قليلًا.","Too many requests. Wait a moment."],providers_busy:["كل النماذج مشغولة أو بلغت حد اليوم. حاول لاحقًا أو غدًا.","All models are busy or at today’s limit. Try later or tomorrow."],bad_request:["تعذر معالجة النص.","Couldn’t process the text."]};
 const fail=x=>{const m=ER[(x&&x.code)||"providers_busy"]||ER.providers_busy;toast(L(m[0],m[1]))};
 let ctrl=null;
@@ -13,9 +13,7 @@ async function call(mode,text){
  return j.text;
 }
 const busyBtn=(b,on,label)=>{if(window.madaAiChip)window.madaAiChip.set(b,on?"busy":"idle",label);b.disabled=!!on};
-// MADA AI entry (never in the mobile bottom bar, never floating over content):
-// mobile = small violet capsule in the top header beside search/notifications;
-// desktop = distinct sidebar item above Create, marked active inside AI.
+// AI entry: mobile top-header capsule; desktop sidebar above Create.
 const fabOff=()=>{try{return localStorage.getItem("madaAiFab")==="0"}catch(e){return false}};
 const fabMq=matchMedia("(min-width:900px)");
 function placeFab(b){
@@ -33,8 +31,7 @@ function fab(){
  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6-5.6-1.9 5.6-1.9z" fill="currentColor"/></svg><span class="ai-fab-s">AI</span><span class="ai-fab-l">MADA AI</span>';
  b.onclick=()=>{
   const ctx={home:L("أنا في الصفحة الرئيسية. ","I am on the home feed. "),explore:L("أنا في استكشف. ","I am in Explore. "),wallet:L("أنا في المحفظة. ","I am in the wallet. "),subs:L("أنا في الاشتراكات. ","I am in Subscriptions. "),me:L("أنا في ملفي الشخصي. ","I am on my profile. "),create:L("أنا أكتب منشورًا جديدًا. ","I am writing a new post. ")}[(typeof S!=="undefined"&&S.view)||""]||"";
-  // Page context is a visible removable chip in the AI composer, never a
-  // hidden prefilled value; it is attached only when the user sends text.
+  // Page context: visible removable chip, attached only on send.
   window.__aiCtx=ctx;
   if(typeof go==="function")go("ai");
   setTimeout(()=>{const i=document.getElementById("aiIn");if(i&&matchMedia("(hover:hover)").matches)i.focus()},350);
@@ -54,7 +51,7 @@ function syncFab(){
 window.madaAiFabSync=syncFab;
 document.addEventListener("fullscreenchange",syncFab);
 if(fabMq.addEventListener)fabMq.addEventListener("change",syncFab);
-// Composer assistant (create post textarea #cx)
+// Composer assistant
 function decorateComposer(root){
  const ta=root.querySelector&&root.querySelector("#cx");
  if(!ta||ta.dataset.aiw)return;ta.dataset.aiw="1";
@@ -62,7 +59,7 @@ function decorateComposer(root){
  bar.innerHTML=[["improve","spark",L("حسّن الصياغة","Improve")],["title_tags","tag",L("عنوان ووسوم","Title & tags")]].map(([m,icn,t])=>`<button type="button" class="ai-chip sm" data-aiw="${m}">${ic(icn)}${t}</button>`).join("")+`<small>${L("يستهلك من حصة AI اليومية عند الضغط فقط","Uses daily AI quota only when tapped")}</small>`;
  ta.insertAdjacentElement("afterend",bar);
 }
-// Explain button on long posts + profile summary chip
+// Explain + profile summary
 function decoratePosts(root){
  root.querySelectorAll&&root.querySelectorAll("article.post[data-pid]:not([data-aix])").forEach(a=>{
   a.dataset.aix="1";const p=a.querySelector(".pb");if(!p||(p.textContent||"").trim().length<200)return;

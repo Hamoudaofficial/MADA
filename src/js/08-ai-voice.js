@@ -21,18 +21,25 @@ function paint(){
  const sp=Z.st==="speaking",v=document.querySelector("#aiVs [data-ai-voice]"),s=document.querySelector("#aiVs [data-ai-vstop]");
  if(v)v.hidden=sp;if(s)s.hidden=!sp;
 }
+const AV={idle:"idle",listening:"listening",thinking:"listening",speaking:"speaking"};
 function opaint(){
  const d=Z.ov;if(!d)return;d.dataset.s=Z.st;
  d.querySelector(".aiv-st").textContent=Z.msg||T(STAT[Z.st][0],STAT[Z.st][1]);
  const mic=d.querySelector(".aiv-mic");mic.setAttribute("aria-pressed",Z.st==="listening"?"true":"false");mic.setAttribute("aria-label",micLabel());
- d.querySelector("[data-aiv=type]").hidden=!Z.msg;d.querySelector("[data-aiv=vstop]").hidden=Z.st!=="speaking";
+ d.querySelector("[data-aiv=vstop]").hidden=Z.st!=="speaking";
+ const v=d.querySelector(".aiv-av"),s="/assets/avatar/"+AV[Z.st]+".mp4";
+ if(v.dataset.s!==s){v.dataset.s=s;v.src=s}
+ v.play().catch(()=>{});
+ const mu=d.querySelector("[data-aiv=mute]");mu.setAttribute("aria-pressed",muted()?"true":"false");
+ mu.querySelector(".t").textContent=muted()?T("تشغيل الصوت","Unmute"):T("كتم الصوت","Mute");
 }
 const set=s=>{Z.st=s;paint();opaint()};
 function cap(t){
  if(Z.ov)Z.ov.querySelector(".aiv-cap").textContent=t||"";
  else if(Z.st==="listening"){const i=inp();if(i){i.value=t||"";i.dispatchEvent(new Event("input",{bubbles:true}))}}
 }
-const MSG={"not-allowed":["تم رفض إذن الميكروفون. فعّله من إعدادات المتصفح أو اكتب رسالتك.","Microphone access was denied. Enable it in your browser settings or type your message."],"service-not-allowed":["تم رفض إذن الميكروفون. فعّله من إعدادات المتصفح أو اكتب رسالتك.","Microphone access was denied. Enable it in your browser settings or type your message."],"audio-capture":["لم أجد ميكروفونًا. اكتب رسالتك بدلًا من ذلك.","No microphone found. Type your message instead."],network:["تعذّر الاتصال بخدمة التعرّف على الصوت. حاول مجددًا أو اكتب رسالتك.","Couldn’t reach speech recognition. Try again or type your message."],unsupported:["متصفحك لا يدعم المحادثة الصوتية. يمكنك كتابة رسالتك.","Your browser doesn’t support voice chat. You can type your message."]};
+const MSG={"not-allowed":["تم رفض إذن الميكروفون. فعّله من إعدادات المتصفح أو اكتب رسالتك.","Microphone access was denied. Enable it in your browser settings or type your message."],"audio-capture":["لم أجد ميكروفونًا. اكتب رسالتك بدلًا من ذلك.","No microphone found. Type your message instead."],network:["تعذّر الاتصال بخدمة التعرّف على الصوت. حاول مجددًا أو اكتب رسالتك.","Couldn’t reach speech recognition. Try again or type your message."],unsupported:["متصفحك لا يدعم المحادثة الصوتية. يمكنك كتابة رسالتك.","Your browser doesn’t support voice chat. You can type your message."]};
+MSG["service-not-allowed"]=MSG["not-allowed"];
 function notice(code){
  const m=MSG[code]||["تعذّر التعرّف على الصوت. حاول مجددًا أو اكتب رسالتك.","Couldn’t recognize speech. Try again or type your message."];
  Z.auto=false;set("idle");
@@ -131,7 +138,7 @@ function build(){
  const d=document.createElement("div");d.id="aiVoice";d.className="aiv";d.dataset.s="idle";
  d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label",T("محادثة صوتية مع MADA AI","Voice chat with MADA AI"));
  const C=madaAiChip;
- d.innerHTML='<div class="aiv-bg" aria-hidden="true"></div><div class="aiv-orb" aria-hidden="true"><i></i><i></i><b></b></div><p class="aiv-st" role="status" aria-live="polite"></p><p class="aiv-cap" dir="auto"></p><div class="aiv-act"><button type="button" class="aiv-b aiv-mic" data-aiv="mic">'+MIC+'</button><button type="button" class="aiv-b aiv-end" data-aiv="end" aria-label="'+esc(T("إنهاء المحادثة الصوتية","End voice chat"))+'">'+XI+'</button></div><div class="aiv-alt">'+C.html("write",T("اكتب بدلًا من ذلك","Type instead"),'data-aiv="type" hidden')+C.html("stop",T("إيقاف الصوت","Stop voice"),'data-aiv="vstop" hidden')+'</div>';
+ d.innerHTML='<div class="aiv-bg" aria-hidden="true"></div><div class="aiv-frame"><span class="aiv-tag" aria-hidden="true">MADA AI · 3D</span><video class="aiv-av" poster="/assets/avatar/poster.jpg" muted loop playsinline preload="none" aria-hidden="true"></video></div><p class="aiv-st" role="status" aria-live="polite"></p><p class="aiv-cap" dir="auto"></p><div class="aiv-act"><button type="button" class="aiv-b aiv-mic" data-aiv="mic">'+MIC+'</button><button type="button" class="aiv-b aiv-end" data-aiv="end" aria-label="'+esc(T("إنهاء المحادثة الصوتية","End voice chat"))+'">'+XI+'</button></div><div class="aiv-alt">'+C.html("write",T("اكتب بدلًا من ذلك","Type instead"),'data-aiv="type"')+C.html("listen",T("كتم الصوت","Mute"),'data-aiv="mute" aria-pressed="false"')+C.html("stop",T("إيقاف الصوت","Stop voice"),'data-aiv="vstop" hidden')+'</div>';
  return d;
 }
 function openFull(){
@@ -156,6 +163,7 @@ document.addEventListener("click",e=>{
  if(b.hasAttribute("data-ai-mic")||a==="mic")micPress();
  else if(b.hasAttribute("data-ai-voice"))openFull();
  else if(b.hasAttribute("data-ai-vstop")||a==="vstop"){stopSpeech();Z.reading=false;Z.bot=null;Z.done=false;Z.auto=false;set("idle")}
+ else if(a==="mute"){madaPrefs={...madaPrefs,aimute:!muted()};madaSb.auth.updateUser({data:{prefs:madaPrefs}});if(muted()){stopSpeech();Z.reading=false;Z.bot=null;Z.done=false;if(Z.st==="speaking")set("idle")}opaint()}
  else if(a==="end")end();
  else if(a==="type"){end();const i=inp();if(i)i.focus()}
 });
@@ -164,7 +172,7 @@ document.addEventListener("keydown",e=>{
  if(e.key==="Escape"){e.preventDefault();end();return}
  if(e.key==="Tab"){const f=[...Z.ov.querySelectorAll("button:not([hidden])")];if(!f.length)return;const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}
 });
-const quiet=()=>{if(Z.rec){Z.drop=true;try{Z.rec.abort()}catch(e){}}if(Z.reading||Z.q)stopSpeech()};
+const quiet=()=>{if(Z.rec){Z.drop=true;try{Z.rec.abort()}catch(e){}}if(Z.reading||Z.q)stopSpeech();const v=Z.ov&&Z.ov.querySelector(".aiv-av");if(v)v.pause()};
 addEventListener("pagehide",quiet);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)quiet()});
 window.madaAiVoice={

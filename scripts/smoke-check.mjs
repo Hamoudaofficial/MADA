@@ -678,4 +678,19 @@ try {
   ok(!layer.includes("linear-gradient"), "profile/follow layer uses no gradients");
 }
 
+{ // voice chat avatar (blueprint mode, lazy state videos)
+  const v = read("src/js/08-ai-voice.js"), c = read("src/styles/22-ai-voice.css");
+  ok(v.includes('poster="/assets/avatar/poster.jpg"') && v.includes('preload="none"')
+    && v.includes('"/assets/avatar/"+AV[Z.st]+".mp4"')
+    && v.includes('thinking:"listening"') && v.includes('data-aiv="mute"')
+    && !v.includes("aiv-orb"), "voice avatar: poster, lazy state videos, mute, no orb");
+  ok(c.includes(".aiv-frame{") && c.includes("#04182e") && !c.includes(".aiv-orb"),
+    "voice blueprint background and avatar frame");
+  const { statSync } = await import("node:fs");
+  for (const f of ["idle.mp4","listening.mp4","speaking.mp4","poster.jpg"]) {
+    const n = statSync(join(root,"assets/avatar",f)).size;
+    ok(n > 0 && n < 400000, `avatar asset small: ${f} (${n} bytes)`);
+  }
+}
+
 console.log(`\nSMOKE PASS (${checks} checks)`);
