@@ -1,6 +1,6 @@
 
 (()=>{
-const MIN=300,busy=new Set(),cache=new Map();
+const busy=new Set(),cache=new Map();
 const msg=c=>madaAiChip.err(c);
 async function ask(pid){
  let tk="";try{const r=await madaSb.auth.getSession();tk=(r.data&&r.data.session&&r.data.session.access_token)||""}catch(e){}
@@ -13,7 +13,7 @@ async function ask(pid){
 function deco(root){
  root.querySelectorAll("article.post[data-pid]:not([data-psx])").forEach(a=>{
   a.dataset.psx="1";
-  const p=a.querySelector(".pb");if(!p||(p.textContent||"").trim().length<=MIN)return;
+  const p=a.querySelector(".pb");if(!p||!(p.textContent||"").trim())return;
   madaAiChip.add(a,madaAiChip.html("spark",L("تلخيص المنشور","Summarize post"),'data-psai role="menuitem"',"ai-psb"));
  });
 }

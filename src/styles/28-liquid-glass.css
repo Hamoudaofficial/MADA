@@ -847,8 +847,8 @@ html[data-glass="on"] .sb-meter{background:color-mix(in srgb,var(--card) 82%,tra
   .ai-h .ai-logo.sm{width:34px;height:34px;flex:none}
   .ai-ht{flex:1 1 auto;min-width:0;overflow:hidden}
   .ai-h h1{font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ai-hq{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ai-h .sb-mw{flex:0 1 auto;min-width:0}
+  .ai-hq{white-space:nowrap;overflow:visible;text-overflow:clip;font-size:.72rem}
+  .ai-h .sb-mw{flex:none;min-width:0}
   .ai-h .sb-meter{min-height:44px;max-width:100%;padding:4px 12px;gap:7px;overflow:hidden}
   .ai-h .sb-cost{display:none} /* حالة الخصم/التكلفة داخل ورقة التفاصيل */
   .ai-h .sb-tx b{white-space:nowrap}

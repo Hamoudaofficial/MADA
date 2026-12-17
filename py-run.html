@@ -1,34 +1,54 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>MADA Python runner</title>
-<!-- Isolated Python runner: loaded only on first Run click, inside an
-     iframe with sandbox="allow-scripts" (opaque origin, no access to
-     platform DOM/storage/cookies). Its own CSP allows only Pyodide's CDN
-     directory; code receives no platform data and can reach nothing else. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/pyodide/v0.26.4/full/; connect-src https://cdn.jsdelivr.net/pyodide/v0.26.4/full/; worker-src blob:">
+<!-- Isolated runner: iframe sandbox="allow-scripts" (opaque origin, no
+     platform DOM/storage/cookies/data). Pyodide/Emscripten needs JS eval
+     for its embind/dynCall glue; 'wasm-unsafe-eval' alone aborts startup
+     with ExitStatus exit(1). Eval is allowed only inside this sandbox,
+     and connect-src reaches only Pyodide's pinned CDN directory. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/pyodide/v0.26.4/full/; connect-src blob: data: https://cdn.jsdelivr.net/pyodide/v0.26.4/full/; worker-src blob:">
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
 <script>
 let py, ready;
+const WRAP = `
+import ast, inspect, traceback
+async def __mada_run(code, g):
+    try:
+        r = eval(compile(code, "<mada>", "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT), g)
+        if inspect.isawaitable(r):
+            await r
+    except SystemExit as e:
+        print("[انتهى البرنامج برمز " + str(e.code) + "]")
+    except BaseException:
+        traceback.print_exc()
+`;
 async function init() {
   py = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });
+  py.setStdin({ error: true });
+  await py.runPythonAsync(WRAP);
   parent.postMessage({ t: "ready" }, "*");
 }
 addEventListener("message", async e => {
   const code = e.data && e.data.code;
   if (typeof code !== "string") return;
+  let out = "";
+  const cap = s => { if (out.length < 20000) out += s + "\n"; };
   try {
     if (!ready) ready = init();
     await ready;
-    let out = "";
-    const cap = s => { if (out.length < 20000) out += s + "\n"; };
     py.setStdout({ batched: cap });
     py.setStderr({ batched: cap });
     const g = py.runPython("dict(__name__='__main__')");
-    try { await py.runPythonAsync(code, { globals: g }); }
-    catch (err) { out += String((err && err.message) || err); }
+    py.globals.set("__mada_code", code);
+    py.globals.set("__mada_g", g);
+    try { await py.runPythonAsync("await __mada_run(__mada_code, __mada_g)"); }
+    finally { g.destroy(); }
     parent.postMessage({ t: "done", out: out.slice(0, 20000) }, "*");
   } catch (err) {
-    parent.postMessage({ t: "done", out: "تعذّر تحميل بايثون: " + String((err && err.message) || err) }, "*");
+    ready = null; py = null; // dead runtime must never be reused
+    const m = String((err && err.message) || err);
+    parent.postMessage({ t: "done", dead: 1, out: (out + (/Program terminated/.test(m)
+      ? "[انتهى البرنامج قسريًا؛ أعد التشغيل]" : "تعذّر تحميل بايثون: " + m)).slice(0, 20000) }, "*");
   }
 });
 </script>

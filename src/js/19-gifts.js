@@ -1,4 +1,3 @@
-/*Gift entry points; logic in madaSubs.*/
 (function(){
 const me=()=>madaCurrentUser&&madaCurrentUser.id,seen=new Map();
 function shelf(kind,key,own,host,after){const k=kind+key;

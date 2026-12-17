@@ -49,7 +49,6 @@ interact:{t:["التفاعل مع منشوراتك","Interactions on your posts"
 about:{t:["عن MADA","About MADA"],sections:[{id:"abt",rows:[
 {type:"info",ic:"star",tone:"orange",t:()=>t().pio,d:()=>t().pioInfo},
 {type:"info",ic:"note",tone:"gray",t:["نسخة تجريبية","Demo"],d:()=>t().demo}]}]}}};
-/*value handlers*/
 const aiTok=async()=>{try{const r=await madaSb.auth.getSession();return(r.data&&r.data.session&&r.data.session.access_token)||""}catch(e){return""}};
 const H={
 aimem:{get:()=>{if(window.__aiMem===undefined&&madaCurrentUser){window.__aiMem=true;aiTok().then(t=>t&&fetch("/api/ai/settings",{headers:{Authorization:"Bearer "+t}}).then(r=>r.json()).then(j=>{if(typeof j.memory_enabled==="boolean"){window.__aiMem=j.memory_enabled;sync()}}).catch(()=>{}))}return window.__aiMem!==false},apply:v=>{window.__aiMem=!!v},save:async v=>{const t=await aiTok();if(!t)return false;try{const r=await fetch("/api/ai/settings",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify({memory_enabled:!!v})});return r.ok}catch(e){return false}}},
@@ -77,7 +76,6 @@ document.querySelectorAll(".st-seg").forEach(g=>{const v=String(H[g.dataset.sk].
 async function change(k,val,el){const h=H[k],old=h.get();if(String(val)===String(old))return;if(el&&"stsw" in el.dataset)el.setAttribute("aria-checked",String(!!val));h.apply(val);sync();if(h.re)render();
 let good=ok();if(good&&h.save)good=await h.save(val);
 if(!good){h.apply(old);ok();sync();if(h.re)render();toast(L("تعذر الحفظ، تم التراجع عن التغيير","Couldn’t save. Change reverted."))}else{sync();toast(L("تم الحفظ","Saved"))}}
-/*renderers*/
 const row=r=>{if(r.auth&&!madaCurrentUser||r.show&&!r.show())return"";const T=esc(str(r.t)),d=r.d?str(r.d):"",ico=`<span class="st-ic" data-tone="${r.tone}" aria-hidden="true">${ic(r.ic)}</span>`,tx=`<span class="st-t"><b>${T}</b>${d?`<small>${esc(d)}</small>`:""}</span>`,ch=`<span class="st-ch" aria-hidden="true">${ic("chevron")}</span>`;
 if(r.type==="switch")return `<button class="st-row" role="switch" aria-checked="${!!H[r.key].get()}" aria-label="${T}"${r.dis&&r.dis()?" disabled aria-disabled=\"true\"":""} data-stsw data-stk="${r.key}">${ico}${tx}<span class="st-sw" aria-hidden="true"><i></i></span></button>`;
 if(r.type==="seg"){const cur=String(H[r.key].get()),ix=Math.max(0,r.opts.findIndex(o=>o[0]===cur));return `<div class="st-segrow"><div class="st-top">${ico}${tx}</div><div class="st-seg" role="radiogroup" aria-label="${T}" data-sk="${r.key}" style="--n:${r.opts.length};--i:${ix}">${r.opts.map(o=>`<button role="radio" aria-checked="${o[0]===cur}" data-stk="${r.key}" data-stv="${o[0]}">${L(o[1],o[2])}</button>`).join("")}</div></div>`}

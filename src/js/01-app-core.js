@@ -480,7 +480,6 @@ document.addEventListener("keydown",e=>{if(e.target.id==="cin"&&e.key==="Enter"&
 {const r0=render;render=function(){if((S.view==="chat"&&!madaChat)||(S.view==="user"&&!madaUserV))S.view="home";document.body.classList.toggle("inchat",S.view==="chat");if(S.view!=="chat")clearInterval(madaChatT);r0();if(S.view==="chat"&&madaChat)madaChatDraw(true)}}
 
 
-/*v2: three-dots post menu*/
 function madaMenu(id,mine){return `<div class="pmw"><button class="mx" data-pm aria-haspopup="true" aria-expanded="false" aria-label="${L("المزيد","More")}">${ic("more")}</button><div class="pm" role="menu">${mine?`<button role="menuitem" data-promote="${id}">${ic("rocket")} <span>${L("ترويج المنشور","Promote post")}</span></button><button role="menuitem" class="dg" data-delpost="${id}">${TRASH_SVG}<span>${L("حذف المنشور","Delete post")}</span></button>`:`<button role="menuitem" data-xr="${id}">${ic("shield")}<span>${L("إبلاغ عن المنشور","Report post")}</span></button>`}</div></div>`}
 document.addEventListener("click",e=>{const t0=e.target.closest("[data-pm]");document.querySelectorAll(".pm.on").forEach(m=>{if(!t0||m!==t0.nextElementSibling){m.classList.remove("on");const b=m.previousElementSibling;b&&b.setAttribute("aria-expanded","false")}});if(t0){const m=t0.nextElementSibling,o=!m.classList.contains("on");m.classList.toggle("on",o);t0.setAttribute("aria-expanded",String(o));e.stopPropagation()}},true);
 
@@ -588,7 +587,6 @@ scan();return{sync,scan}})();
 function madaNavLens(){const el=$("#nav");el&&GlassNav.sync(el)}
 {const n1=nav;nav=function(){n1.apply(this,arguments);madaNavLens()}}
 addEventListener("resize",()=>{madaNavLens()});
-/*Post promotion paid with MADA Points*/
 let madaPromo={},madaPlans=[];
 async function madaLoadPromos(posts){madaPromo={};const {data}=await madaSb.from("post_promotions").select("post_id,ends_at").gt("ends_at",new Date().toISOString());(data||[]).forEach(x=>madaPromo[x.post_id]=x.ends_at);const have=new Set(posts.map(p=>p.id)),miss=Object.keys(madaPromo).filter(i=>!have.has(i));let extra=[];if(miss.length){const q=await madaSb.from("posts").select(MadaCache.COLS).in("id",miss).is("deleted_at",null).eq("visibility","public");extra=q.data||[]}return [...posts,...extra].map(p=>({...p,promoted:!!madaPromo[p.id]})).sort((a,b)=>(b.promoted?1:0)-(a.promoted?1:0))}
 async function madaPromoSheet(pid){const {data}=await madaSb.from("promotion_plans").select("id,title_ar,title_en,days,price").order("days");madaPlans=data||[];await loadMadaWallet();
@@ -854,7 +852,6 @@ window.__madaRestore=function(){let n=null;try{n=JSON.parse(localStorage.getItem
   [250,700,1400].forEach(ms=>setTimeout(()=>{if(!moved&&S.view===n.v)scrollTo(0,n.y)},ms))}
 };
 
-/* 3) pull to refresh */
 const el=document.createElement("div");el.id="mptr";el.setAttribute("role","status");el.setAttribute("aria-hidden","true");el.setAttribute("aria-label",L("جارٍ التحديث","Refreshing"));el.innerHTML=MLOGO("");document.body.appendChild(el);
 const lg=el.firstChild,ps=[...lg.querySelectorAll(".ms")],dt=lg.querySelector(".mdot"),TH=75,MAX=130;
 let y0=0,x0=0,dy=0,on=false,tr=false,busy=false;
@@ -1034,7 +1031,6 @@ Object.keys(an).forEach(k=>{const b=an[k][0];M[k]={cat:"anim",a:1,fb:b,svg:G(k,a
 return madaMemoC=M}
 function madaEmImg(e,code){return `<img decoding="async" class="memo" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(e.svg)}" alt=":${esc(code)}:" width="22" height="22" draggable="false">`}
 function madaEm(raw,anim){const M=madaMemo(),b=String(raw==null?"":raw),re=/:([a-z][a-z0-9_]{1,15}):/g;let o="",i=0,m;while((m=re.exec(b))){let e=M[m[1]];if(e&&e.a&&anim===false)e=M[e.fb];o+=esc(b.slice(i,m.index));o+=e?madaEmImg(e,m[1]):esc(m[0]);i=m.index+m[0].length}return o+esc(b.slice(i))}
-/* picker */
 let madaEmoSel=null,madaEmoCat="platform";
 const MEMO_CATS=[["platform","المنصة","Platform"],["elite","النخبة ✦","Elite"],["faces","مشاعر","Faces"],["symbols","رموز","Symbols"],["anim","متحركة","Animated"]],
 MEMO_LOCK='<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>',
@@ -1291,14 +1287,12 @@ madaRLPage()}
 document.addEventListener("visibilitychange",()=>{const R=madaRL;if(!R.cur)return;if(document.visibilityState==="visible")madaRLPlay(R.cur);else R.sc&&R.sc.querySelectorAll("video").forEach(v=>v.pause())});
 {let q=0;new MutationObserver(ms=>{if(q||!madaHit(ms,"#madaRls",1))return;q=requestAnimationFrame(()=>{q=0;if(madaRL.root&&!madaRL.root.isConnected)madaRLStop();const r=document.getElementById("madaRls");if(r&&!r.dataset.m)madaRLMount(r)})}).observe(document.body,{childList:true,subtree:true})}
 
-/*follow: + -> check -> disappears*/
 function madaFolFx(b){b.disabled=true;b.classList.add("ok");snd("fol");try{navigator.vibrate&&navigator.vibrate([10,30,14])}catch(e){}
 const r=b.getBoundingClientRect(),g=document.createElement("i");g.className="fol-ring";g.style.cssText="left:"+(r.left+r.width/2)+"px;top:"+(r.top+r.height/2)+"px";document.body.appendChild(g);setTimeout(()=>g.remove(),700);fx(b,"#4ff0a0");
 b._ft=[setTimeout(()=>{document.querySelectorAll('.fol-plus[data-xf="'+CSS.escape(b.dataset.xf)+'"]').forEach(x=>{x.classList.add("gone");setTimeout(()=>x.remove(),480)})},850)]}
 function madaFolUndo(b){(b._ft||[]).forEach(clearTimeout);b.disabled=false;b.classList.remove("ok","gone");toast(L("تعذرت المتابعة","Couldn't follow"))}
 
 
-/*profile polish*/
 const madaBioHtml=bio=>{
   const e=esc(String(bio||""));
   return e.replace(/(https?:\/\/[^\s<]+)/g,u=>{
@@ -1384,7 +1378,6 @@ madaFollowList=async function(kind,uid){
     const none=box.querySelector(".fl-none");if(none)none.hidden=shown>0;
   });
 };
-/* optimistic follow, per-account lock */
 const madaFolLock=new Set();
 const madaFolPaint=(id,on)=>{
   document.querySelectorAll(`[data-xf="${CSS.escape(id)}"]`).forEach(b=>{

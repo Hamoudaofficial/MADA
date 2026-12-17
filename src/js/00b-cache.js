@@ -1,4 +1,3 @@
-/*Feed cache: public only; money/transactions network-only. docs/CACHE-STRATEGY.md*/
 (function(){
 var MAX=200,SYNC_MS=5*60*1000;
 var COLS="id,author_id,body,created_at,visibility,kind,link_url,poll_options,media_urls,view_count";
@@ -56,10 +55,6 @@ return blob&&blob.size<f.size?new File([blob],f.name.replace(/\.\w+$/,".webp"),{
 }catch(e){return f}}
 };
 })();
-/*Deploy updates must reach open pages/PWAs: probe HTML validator + SW
-update on load/foreground/bfcache/30m; reload once per deploy, deferred
-while typing; 60s loop guard, never once-per-session (stranded stale
-pages) and sw.js-unchanged deploys fire no controllerchange.*/
 if("serviceWorker"in navigator){const SW=navigator.serviceWorker,had=!!SW.controller;let reg,base,pend=0;
 const go=()=>{if(!had||pend)return;pend=1;const t=setInterval(()=>{if(document.querySelector("textarea:focus,input:focus,[contenteditable]:focus"))return;clearInterval(t);let last=0;try{last=+sessionStorage.mada_up||0;sessionStorage.mada_up=Date.now()}catch(e){}if(Date.now()-last>6e4)location.reload();else pend=0},3e3)};
 SW.addEventListener("controllerchange",go);
