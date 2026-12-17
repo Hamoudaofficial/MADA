@@ -866,4 +866,24 @@ try {
   ok(core.includes("b!==glowBest")&&core.includes('article.post[data-pid]:not([data-vw])'),
     "scroll observers write styles/observe only on real change");
 }
+{ // live-test fixes: frame options, ghost toast/ptr, titles, story, counts, dup play
+  const core=read("src/js/01-app-core.js"),vj=read("vercel.json"),
+        base=read("src/styles/01-base.css"),vid=read("src/styles/04-video.css"),
+        loader=read("src/styles/02-loader.css");
+  ok(vj.includes('"SAMEORIGIN"')&&!vj.includes('"DENY"'),
+    "X-Frame-Options SAMEORIGIN: py-run iframe not blocked by own header");
+  ok(base.includes("#toast{visibility:hidden")&&base.includes("#toast.on{opacity:1;visibility:visible}"),
+    "saved toast fully hidden when off (no ghost pill)");
+  ok(loader.includes("#mptr{visibility:hidden")&&core.includes('aria-hidden","true")'),
+    "refresh indicator hidden and unannounced until pull");
+  ok(core.includes('help:L("مركز المساعدة"')&&core.includes('data-noback="1"'),
+    "help/communities tab titles named; reels back goes home explicitly");
+  ok(core.includes('id="stpre"'),
+    "story tab has a text field, remaining-today shown once");
+  ok(core.includes('card("المنشورات","Posts",madaNum(d.total)'),
+    "studio post count is the total, period count is the sublabel");
+  ok(vid.includes(".vpl:not(.is-play) .vp-p{visibility:hidden}")
+    &&base.includes(".sr input{flex:1;min-width:0"),
+    "one play button before playback; search input cannot clip");
+}
 console.log(`\nSMOKE PASS (${checks} checks)`);

@@ -12,5 +12,5 @@ addEventListener("popstate",e=>{const s=e.state;if(s&&s.mlb)return;const k=s&&s.
  H.skip++;try{if(x.v==="user"&&x.u)madaOpenUser(x.u);else if(x.v==="chat"&&x.c)madaOpenChat(x.c.id,x.c.p);else{if(x.v==="home")S.load=false;S.view=x.v;render();if(x.v==="msgs"&&madaCurrentUser)madaLoadConvs()}}finally{H.skip--}
  let mv=0;const f=()=>{mv=1};addEventListener("touchstart",f,{once:true,passive:true});addEventListener("wheel",f,{once:true,passive:true});
  [0,300,800].forEach(ms=>setTimeout(()=>{if(!mv&&S.view===x.v)scrollTo({top:x.y||0,behavior:"instant"})},ms))});
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(!b||H.k<=0)return;if(!(b.hasAttribute("data-cback")||(b.dataset.go!==undefined&&b.innerHTML.trim()===BK)))return;e.preventDefault();e.stopImmediatePropagation();history.back()},true);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(!b||H.k<=0)return;if(b.dataset.noback)return;if(!(b.hasAttribute("data-cback")||(b.dataset.go!==undefined&&b.innerHTML.trim()===BK)))return;e.preventDefault();e.stopImmediatePropagation();history.back()},true);
 })();
