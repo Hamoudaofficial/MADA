@@ -71,8 +71,8 @@ pvcm:{get:()=>!madaPv.block_comments,apply:v=>{madaPv={...madaPv,block_comments:
 pvsv:{get:()=>!madaPv.block_saves,apply:v=>{madaPv={...madaPv,block_saves:!v}},save:()=>madaPvSave()}};
 async function pSave(){if(!madaCurrentUser)return true;try{const {error}=await madaSb.auth.updateUser({data:{prefs:madaPrefs}});return !error}catch(e){return false}}
 const ok=()=>{try{localStorage.setItem("mada_local_v1",JSON.stringify(S));return true}catch(e){return false}};
-function sync(){document.querySelectorAll("[data-stsw]").forEach(b=>b.setAttribute("aria-checked",String(!!H[b.dataset.stk].get())));
-document.querySelectorAll(".st-seg").forEach(g=>{const v=String(H[g.dataset.sk].get());let i=0;g.querySelectorAll("button").forEach((b,j)=>{const on=b.dataset.stv===v;b.setAttribute("aria-checked",on);if(on)i=j});g.style.setProperty("--i",i)})}
+function sync(){$$("[data-stsw]").forEach(b=>b.setAttribute("aria-checked",String(!!H[b.dataset.stk].get())));
+$$(".st-seg").forEach(g=>{const v=String(H[g.dataset.sk].get());let i=0;g.querySelectorAll("button").forEach((b,j)=>{const on=b.dataset.stv===v;b.setAttribute("aria-checked",on);if(on)i=j});g.style.setProperty("--i",i)})}
 async function change(k,val,el){const h=H[k],old=h.get();if(String(val)===String(old))return;if(el&&"stsw" in el.dataset)el.setAttribute("aria-checked",String(!!val));h.apply(val);sync();if(h.re)render();
 let good=ok();if(good&&h.save)good=await h.save(val);
 if(!good){h.apply(old);ok();sync();if(h.re)render();toast(L("تعذر الحفظ، تم التراجع عن التغيير","Couldn’t save. Change reverted."))}else{sync();toast(L("تم الحفظ","Saved"))}}

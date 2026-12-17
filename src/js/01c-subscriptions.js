@@ -87,7 +87,7 @@ function topup(again){
  ov(`<h3>${L("اشحن رصيد الذكاء الاصطناعي","Top up AI credit")}</h3><p class="sb-s">${L("رصيد محفظة MADA الحالي: ","Current MADA wallet: ")}<b>${num(madaWalletBalance||0)} ${pts}</b></p><div class="sb-list" role="radiogroup" aria-label="${L("باقات الشحن","Top-up packs")}">${st.packs.map(x=>`<button class="sb-it${x.id===p.id?" on":""}" role="radio" aria-checked="${x.id===p.id}" data-sb="pick:${esc(x.id)}"><b>${ic("zap")}${num(x.credits)} ${L("وحدة","units")}</b><span>${num(x.price)} ${pts}</span></button>`).join("")}</div><button class="btn sb-ok" data-sb="buy">${L("تأكيد الشراء","Confirm")} · ${num(p.price)} ${pts}</button>`)}
 const ambiguous=x=>/fetch|network|timeout|timed out|abort|connection|load failed/i.test(String((x&&(x.message||x.code))||x));
 async function act(fn,ok){
- if(st.busy)return;st.busy=1;st.notice=null;const y0=document.querySelector("#sbOv .sb-ok"),t0=y0?y0.textContent:"";
+ if(st.busy)return;st.busy=1;st.notice=null;const y0=$("#sbOv .sb-ok"),t0=y0?y0.textContent:"";
  if(y0){y0.disabled=true;y0.setAttribute("aria-busy","true");y0.textContent=L("جارٍ المعالجة…","Processing…")}
  try{await fn()}catch(x){
   st.busy=0;

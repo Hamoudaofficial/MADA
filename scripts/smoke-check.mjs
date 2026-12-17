@@ -304,6 +304,12 @@ try {
   ok(!base.includes('content:"✓"'), "tier perk check is an SVG mask, not a glyph");
   const lp = read("src/js/01b-longpress.js");
   ok(lp.includes("😂") && core.includes("madaEmoDraw"), "emoji picker and reaction content untouched");
+  const emoCss = read("src/styles/09-emoji.css");
+  ok(core.indexOf('["elite"') < core.indexOf('["platform"') && core.includes('madaEmoCat=madaVer(madaProfile)?"elite":"platform"'), "elite emoji tab first and default for distinguished");
+  ok(core.includes('id="mepq"') && core.includes("madaEmoName(k).includes(q)") && core.includes("phoenix عنقاء"), "emoji picker Arabic search");
+  ok(core.includes("visualViewport") && core.includes("madaEmoPos"), "emoji panel sits above phone keyboard");
+  ok(!/madaEmoInsert[\s\S]{0,900}el\.focus\(\)/.test(core), "emoji insert keeps panel open without refocus jump");
+  ok(emoCss.includes("minmax(60px,1fr)") && emoCss.includes("min-height:64px") && emoCss.includes(".memo-b{display:inline-grid;place-items:center;flex:none;width:44px;height:44px"), "emoji phone touch targets are large");
 }
 
 
@@ -934,7 +940,8 @@ try {
       classList:{toggle(){}}};return btn};
   const sb={console,S:{ct:0,imgs:[]},V:{},U:[[]],madaCfg:{},madaProfile:{username:"u"},
     madaCurrentUser:{id:"u1"},MadaCache:{COLS:"id"},
-    $:s=>els[s]||null,
+    $:s=>s==="[data-publish]"?btn:(els[s]||null),
+    addEventListener:(t,f)=>{handler=f},
     document:{addEventListener:(t,f)=>{handler=f},
       querySelector:s=>s==="[data-publish]"?btn:null},
     L:(a,b)=>a,ar:()=>true,esc:x=>String(x??""),nm:()=>"مستخدم",av:()=>"",hd:()=>"",nt:()=>"",db:()=>"",

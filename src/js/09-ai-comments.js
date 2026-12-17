@@ -4,7 +4,7 @@ const MIN=300,MAXC=500;
 const canTTS="speechSynthesis" in window&&"SpeechSynthesisUtterance" in window;
 const sums=new WeakMap();let playing=null;
 async function call(mode,text){
- let tk="";try{const r=await madaSb.auth.getSession();tk=(r.data&&r.data.session&&r.data.session.access_token)||""}catch(e){}
+ let tk=await gt();
  if(!tk)throw{code:"unauthorized"};
  const r=await fetch("/api/ai/assist",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tk},body:JSON.stringify({mode,text})});
  let j={};try{j=await r.json()}catch(e){}
