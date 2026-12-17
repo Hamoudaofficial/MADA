@@ -46,7 +46,9 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(res => {
+    /* no-store: first refresh after a deploy always gets the new HTML,
+       never an HTTP-cache copy; cached page is offline fallback only. */
+    e.respondWith(fetch(req.url, { cache: 'no-store', credentials: 'same-origin' }).then(res => {
       const copy = res.clone();
       caches.open(PAGES).then(c => c.put('/', copy));
       return res;
@@ -54,7 +56,16 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (u.pathname.startsWith('/src/') && u.search.includes('v=')) { e.respondWith(cacheFirst(req, ASSETS)); return; }
-  if (req.destination === 'image' || u.pathname.startsWith('/assets/avatar/')) { e.respondWith(swr(req, IMAGES, 300)); return; }
+  /* Avatar media is unversioned: network-first so a replaced avatar shows
+     on first open after deploy; cache is offline fallback only. */
+  if (u.pathname.startsWith('/assets/avatar/')) {
+    e.respondWith(fetch(req).then(res => {
+      if (res.ok) caches.open(IMAGES).then(c => c.put(req, res.clone()));
+      return res;
+    }).catch(async () => (await caches.match(req)) || Response.error()));
+    return;
+  }
+  if (req.destination === 'image') { e.respondWith(swr(req, IMAGES, 300)); return; }
   if (/\.(?:png|jpe?g|webp|svg|ico|woff2?)$/.test(u.pathname)) e.respondWith(swr(req, ASSETS, 120));
 });
 self.addEventListener('message', e => {

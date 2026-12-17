@@ -221,7 +221,7 @@ ok(core.includes("r.title||r.caption||r.body") && core.includes("ex.body=p.body"
 ok(read("src/styles/28-liquid-glass.css").includes(".rl::after") && read("src/styles/28-liquid-glass.css").includes(".rl-cap.rl-title"), "reel title readable over video with bottom gradient, clear of rail/progress");
 ok(read("src/styles/28-liquid-glass.css").includes("body.in-reels nav#nav{opacity:0!important") && read("src/styles/28-liquid-glass.css").includes(".rl-prog-track"), "reels hide nav on phone/desktop with clear progress track");
 const idxHtml = read("index.html");
-ok(idxHtml.includes("frame-src https://www.youtube-nocookie.com https://player.vimeo.com"), "CSP allows only YouTube/Vimeo embed frames");
+ok(idxHtml.includes("frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com"), "CSP frames: self (sandboxed python runner) + YouTube/Vimeo embeds only");
 const glass28 = read("src/styles/28-liquid-glass.css"), glass17 = read("src/js/17-liquid-glass.js"), vidCss = read("src/styles/04-video.css");
 ok(glass28.includes("content-visibility:auto"), "offscreen posts skip rendering (lag fix)");
 ok(glass28.includes('data-perf="low"'), "low-end device tier reduces blur/refraction");
@@ -332,12 +332,20 @@ try {
   const hdr = src => (vc.headers.find(h => h.source === src)?.headers || [])
     .find(h => h.key === "Cache-Control")?.value || "";
   ok(hdr("/") === "no-cache", "root HTML is no-cache (revalidate on every refresh)");
-  ok(hdr("/(index.html|sw.js|manifest.json)") === "no-cache", "index/sw/manifest are no-cache");
+  ok(hdr("/(index.html|sw.js|manifest.json|py-run.html)") === "no-cache", "index/sw/manifest/py-runner are no-cache");
   ok(hdr("/src/(.*)").includes("immutable") && hdr("/src/(.*)").includes("max-age=31536000"),
     "versioned assets are immutable-cached for a year");
   const sw = read("sw.js");
   ok(sw.includes("req.method !== 'GET'") && sw.includes("startsWith('/api/')"),
     "service worker never caches transactions or sensitive API");
+  const upd = read("src/js/00b-cache.js");
+  ok(upd.includes('updateViaCache:"none"') && upd.includes("reg.update()")
+    && upd.includes('method:"HEAD",cache:"no-store"') && upd.includes("visibilitychange")
+    && upd.includes("e.persisted") && !upd.includes("mada_sw_reload"),
+    "open pages probe deploy validator on foreground/bfcache, no once-per-session reload guard");
+  ok(sw.includes("cache: 'no-store'") && sw.includes("startsWith('/assets/avatar/')")
+    && sw.indexOf("startsWith('/assets/avatar/')") < sw.indexOf("destination === 'image') { e.respondWith(swr(req, IMAGES, 300)); return; }"),
+    "navigation is no-store (new HTML on first refresh), unversioned avatar is network-first");
 }
 
 // AI credit capsule: icon + number + unit, low/empty semantic states,
@@ -514,7 +522,7 @@ try {
 
 {
   const core = read("src/js/01-app-core.js");
-  ok(core.includes("function madaInsertLocal(p)") && core.includes('.insert(row).select("id,author_id,body,created_at,visibility,kind,link_url,poll_options,media_urls,view_count").single()'),
+  ok(core.includes("function madaInsertLocal(p)") && core.includes(".insert(row).select(MadaCache.COLS).single()"),
     "publish inserts returned row locally at once, image card appears without reload");
   ok(core.includes("function madaRemoveLocal(pid)") && core.includes("madaRemoveLocal(pid);toast") && core.includes("madaSaved=madaSaved.filter") && core.includes("madaUserV.posts=madaUserV.posts.filter"),
     "delete removes card from DOM and feed/profile/saved arrays immediately");
@@ -541,6 +549,9 @@ try {
     && core.includes('Math.pow(.5,ageH/24)') && core.includes("7*864e5")
     && core.includes('select("body,created_at,author_id,view_count")'),
     "trending only from real recent posts: 7d decay score, >=2 posts, quiet-platform real-tag fallback, no seeded RPC");
+  ok(core.includes('"]{1,50})') && !core.includes("{2,50}")
+    && core.includes('ilike("body","%#"+tag+"%")') && core.includes("madaTagsOf(x).includes(tag)"),
+    "numeric hashtags (#1 #123 #2026) linkify, trend and search with client fallback");
   ok(core.includes("madaTrendFetch") && core.includes("Promise.all") && core.includes("madaTrendPaint")
     && core.includes("if(madaTrend.p)") && core.includes("madaTrend.t=0")
     && core.includes("جارٍ تحميل الهاشتاجات الرائجة"),
@@ -826,5 +837,14 @@ try {
     "untagged Python detected, LTR block with copy button");
   ok(css.includes(".pcode pre")&&css.includes("overflow-x:auto")&&css.includes("white-space:pre"),
     "code keeps indentation, horizontal scroll without breaking layout");
+  const pyr=read("py-run.html"),idx=read("index.html");
+  ok(ch.includes("data-runcode")&&ch.includes('pyF.sandbox="allow-scripts"')
+    &&!ch.includes("allow-same-origin")&&ch.includes('pyF.src="/py-run.html"')
+    &&ch.includes("45000")&&ch.includes("10000")&&ch.includes("pcode-out"),
+    "Python run button: lazy sandboxed iframe, load/run timeouts, output area");
+  ok(pyr.includes("default-src 'none'")&&pyr.includes("pyodide/v0.26.4/full/")
+    &&pyr.includes("runPythonAsync")&&pyr.includes("setStdout")&&pyr.includes("20000")
+    &&idx.includes("frame-src 'self'")&&!idx.includes("py-run.html"),
+    "runner isolated by own CSP, nothing loaded before first Run click");
 }
 console.log(`\nSMOKE PASS (${checks} checks)`);
