@@ -117,8 +117,10 @@ html[data-glass="off"] .ai-aurora{display:none}
 .ai-cp{display:inline-flex;align-items:center;justify-content:center}
 .sb-cta .i,.pf-btn .i{width:17px;height:17px;vertical-align:-3px;margin-inline-end:6px}
 .sb-ft .fi .i{width:15px;height:15px}
-.sb-gf .e{display:grid;place-items:center}
-.sb-gf .e .i{width:30px;height:30px}
+.sb-it .i{width:16px;height:16px;vertical-align:-3px;margin-inline-end:6px;color:var(--ds-cyan)}
+.sb-gf .e .i{width:28px;height:28px}
+.sb-sh h3 .e{display:inline-grid;width:32px;height:32px;border-radius:50%;vertical-align:-9px;margin-inline-end:7px}
+.sb-sh h3 .e .i{width:18px;height:18px}
 .sb-sh h3 .i{width:20px;height:20px;vertical-align:-4px}
 .lnk .i{width:15px;height:15px;vertical-align:-2px;margin-inline-end:4px}
 .upr-n .i{width:26px;height:26px}
