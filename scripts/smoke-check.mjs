@@ -277,7 +277,7 @@ try {
   ok(core.includes("if(!gestured)return") && core.includes("gestured=1"), "long video player only plays after explicit user gesture");
   const canon = lg.slice(lg.lastIndexOf("زرّا الذكاء والنشر: مصدر واحد أخير"));
   ok(canon.includes("background:#0e9db8!important") && canon.includes("border-radius:16px") && canon.includes("width:48px;height:48px") && canon.includes("margin:0 auto") && !canon.includes("margin:-"), "create button: 48px solid-cyan square inside the bar, aligned, no protrusion");
-  ok(canon.includes("header #aiFab{") && canon.includes("min-width:52px;height:36px") && canon.includes("var(--ds-violet) 22%"), "mobile AI capsule is a slim 36px violet pill in the top header");
+  ok(canon.includes("header #aiFab{") && canon.includes("width:var(--m-icon,44px);height:var(--m-icon,44px)") && canon.includes("var(--ds-violet) 22%"), "mobile AI button matches header icon buttons exactly");
   ok(!/button\.add\{[^}]*linear-gradient/.test(canon), "create button has no gradient or violet glow");
   const early = ["01-base.css","11-glass-2026.css","15-glass-off.css","16-ios26.css","20-ai.css"].map(f=>read("src/styles/"+f)).join("");
   ok(!early.includes("#aiFab") && !/nav \.add/.test(early), "no stale AI/create rules in earlier layers override the canonical source");
@@ -384,14 +384,14 @@ try {
   // five equal columns; page context is a removable chip, not hidden value.
   const aiEvery = read("src/js/18-ai-everywhere.js"), ai = read("src/js/06-ai.js"),
     lgCss = read("src/styles/28-liquid-glass.css");
-  ok(aiEvery.includes('#app header [data-go="search"]') && aiEvery.includes('matchMedia("(min-width:900px)")'),
-    "mobile AI capsule sits in top header beside search, desktop in sidebar");
+  ok(aiEvery.includes('#app header [data-go="wallet"]') && aiEvery.includes('matchMedia("(min-width:900px)")'),
+    "mobile AI button takes the wallet slot, wallet shifts beside search, desktop in sidebar");
   ok(lgCss.includes("nav#nav{grid-template-columns:repeat(5,minmax(0,1fr))}"),
     "mobile bottom bar is five equal columns with no AI item");
-  ok(lgCss.includes("header #aiFab{") && lgCss.includes("min-width:52px;height:36px")
-    && lgCss.includes("header #aiFab svg{width:16px;height:16px")
-    && !lgCss.includes("header #aiFab .ai-fab-s{display:none}"),
-    "mobile AI capsule is a slim violet 36px pill with AI text, even on narrow screens");
+  ok(lgCss.includes("header #aiFab{") && lgCss.includes("width:var(--m-icon,44px);height:var(--m-icon,44px)")
+    && lgCss.includes("header #aiFab svg{width:20px;height:20px")
+    && lgCss.includes("header #aiFab .ai-fab-s{display:none}"),
+    "mobile AI button is a violet header icon, same size as search/wallet/notifications");
   let colsOk = true;
   for (let vw = 320; vw <= 430; vw += 5) {
     const col = (vw - 24 - 2) / 5; // bar inset 12px each side + 1px borders
@@ -422,11 +422,11 @@ try {
   ok(psum.includes('html("spark",L("تلخيص"') && every.includes('html("spark",L("شرح"')
     && !every.includes("اشرح بالذكاء الاصطناعي"),
     "unified spark icon and short labels تلخيص/شرح");
-  ok(lgCss.includes(".ai-post-row{display:flex;gap:8px")
-    && lgCss.includes(".ai-post-row .ai-chip.sm{flex:0 1 auto;width:auto;min-width:0;min-height:38px")
+  ok(lgCss.includes(".ai-post-row,.ai-comp-bar{display:flex;gap:8px")
+    && lgCss.includes(".ai-post-row .ai-chip.sm,.ai-comp-bar .ai-chip.sm{flex:0 1 auto;width:auto;min-width:0;min-height:38px")
     && !lgCss.includes(".ai-post-row .ai-chip.sm{flex:1 1 0"),
     "compact content-width chips in one row, not full-card bars");
-  const rowCss = lgCss.slice(lgCss.indexOf(".ai-post-row{display:flex"));
+  const rowCss = lgCss.slice(lgCss.indexOf(".ai-post-row,.ai-comp-bar{display:flex"));
   ok(rowCss.includes("color:var(--ds-violet)") && rowCss.includes("border:1px solid var(--line)")
     && rowCss.includes("backdrop-filter:none")
     && !/backdrop-filter:(?!none)/.test(rowCss),

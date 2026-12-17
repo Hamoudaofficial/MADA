@@ -308,8 +308,8 @@ html[data-glass] .gsw[aria-checked=false]{background:color-mix(in srgb,var(--tx)
    «تلخيص» و«شرح» شرائح مدمجة بعرض المحتوى في صف واحد بمحاذاة بداية
    النص، سطح محايد ككبسولات التفاعل، والبنفسجي لأيقونة spark فقط —
    لا شريطين عريضين ولا سطح بنفسجي بارز. دون backdrop-filter لكل شريحة. */
-.ai-post-row{display:flex;gap:8px;margin-top:8px;justify-content:flex-start}
-.ai-post-row .ai-chip.sm{flex:0 1 auto;width:auto;min-width:0;min-height:38px;
+.ai-post-row,.ai-comp-bar{display:flex;gap:8px;margin-top:8px;justify-content:flex-start;flex-wrap:wrap;align-items:center}
+.ai-post-row .ai-chip.sm,.ai-comp-bar .ai-chip.sm{flex:0 1 auto;width:auto;min-width:0;min-height:38px;
   padding:0 12px;border-radius:999px;gap:6px;
   font-size:.82rem;font-weight:600;color:var(--tx);
   border:1px solid var(--line);
@@ -318,7 +318,8 @@ html[data-glass] .gsw[aria-checked=false]{background:color-mix(in srgb,var(--tx)
   -webkit-backdrop-filter:none;backdrop-filter:none}
 .ai-post-row [data-psai]{order:1}
 .ai-post-row [data-aiexplain]{order:2}
-.ai-post-row .ai-chip.sm .ic{width:16px;height:16px;color:var(--ds-violet)}
+.ai-post-row .ai-chip.sm .ic,.ai-comp-bar .ai-chip.sm .ic{width:16px;height:16px;color:var(--ds-violet)}
+.ai-comp-bar small{color:var(--mut);font-size:.72rem}
 .ai-post-row .ai-chip.sm .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (hover:hover){
   .ai-post-row .ai-chip.sm:hover{border-color:color-mix(in srgb,var(--tx) 28%,transparent);
@@ -412,7 +413,7 @@ html[data-glass="on"] .acts .pill.on{color:var(--tx)}
 .ai-page .ai-hero h2{
   letter-spacing:-.01em;background:none;color:var(--tx)}
 .ai-chips{display:grid;grid-template-columns:1fr 1fr;width:100%;margin-top:10px}
-.ai-sug{display:flex;align-items:flex-start;gap:10px;min-height:64px;padding:14px;text-align:start;font-size:.9rem;line-height:1.65;
+.ai-sug{display:flex;align-items:flex-start;gap:10px;min-height:64px;padding:14px;border-radius:20px;text-align:start;font-size:.9rem;line-height:1.65;
   background:var(--card);border:1px solid var(--line);color:var(--tx);
   transition:border-color .2s,transform .2s}
 .ai-sug-ic{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:10px;
@@ -546,7 +547,7 @@ img,video,iframe{max-width:100%}
 @media(max-width:360px){
   #app{padding-inline:10px}
   body{--fs:15px}
-  header .ib{width:40px;height:40px;min-width:40px}
+  header .ib,header #aiFab{width:40px;height:40px;min-width:40px;min-height:40px}
   .grid{grid-template-columns:1fr}
   .sb-g{grid-template-columns:1fr}
   .stat{gap:20px}
@@ -563,7 +564,7 @@ img,video,iframe{max-width:100%}
   #app{padding:8px 8px 96px}
   body{--fs:14px}
   header h1{font-size:.95rem}
-  header .ib{width:38px;height:38px;min-width:38px}
+  header .ib,header #aiFab{width:38px;height:38px;min-width:38px;min-height:38px}
   #nav button span{display:none}
   #nav button{min-height:48px}
   .stories{gap:10px}
@@ -1021,7 +1022,8 @@ html[data-glass="on"] .sb-meter{background:color-mix(in srgb,var(--card) 82%,tra
 }
 
 /* ===== زرّا الذكاء والنشر: مصدر واحد أخير (2026-12-17) =====
-   الذكاء = كبسولة بنفسجية واضحة في الشريط العلوي هاتفًا (ليس سفليًا).
+   الذكاء = زر أيقونة دائري بنفس حجم أزرار الترويسة في موضع المحفظة هاتفًا،
+   والمحفظة تنزاح لموضعه السابق بجانب البحث (ليس سفليًا).
    النشر = مربع مستدير سماوي مصمت داخل الشريط السفلي بمحاذاة أزراره دون بروز.
    حُذفت قواعدهما المتعارضة من الطبقات السابقة بدل تكديس طبقة جديدة. */
 #aiFab{cursor:pointer;-webkit-tap-highlight-color:transparent;
@@ -1032,13 +1034,14 @@ html[data-glass="on"] .sb-meter{background:color-mix(in srgb,var(--card) 82%,tra
 @media(max-width:899px){
   nav#nav{grid-template-columns:repeat(5,minmax(0,1fr))}
   header{gap:6px}header h1{min-width:0}
-  header #aiFab{display:inline-flex;align-items:center;justify-content:center;gap:4px;
-    flex:none;min-width:52px;height:36px;min-height:36px;margin:0;padding:0 10px;
-    border-radius:999px;border:1px solid color-mix(in srgb,var(--ds-violet) 55%,var(--line));
+  header #aiFab{display:grid;place-items:center;flex:none;
+    width:var(--m-icon,44px);height:var(--m-icon,44px);
+    min-width:var(--m-icon,44px);min-height:var(--m-icon,44px);margin:0;padding:0;
+    border-radius:50%;border:1px solid color-mix(in srgb,var(--ds-violet) 55%,var(--line));
     background:color-mix(in srgb,var(--ds-violet) 22%,var(--card))!important;
-    color:var(--tx);font-size:.78rem;font-weight:750;line-height:1;letter-spacing:.02em;
-    box-shadow:none}
-  header #aiFab svg{width:16px;height:16px;flex:none;color:var(--ds-violet)}
+    color:var(--tx);box-shadow:none}
+  header #aiFab svg{width:20px;height:20px;flex:none;color:var(--ds-violet)}
+  header #aiFab .ai-fab-s{display:none}
   :root[data-theme="light"] header #aiFab{color:var(--ds-violet-deep);
     background:color-mix(in srgb,var(--ds-violet) 18%,#fff)!important}
   :root[data-theme="light"] header #aiFab svg{color:var(--ds-violet-deep)}
@@ -1046,7 +1049,7 @@ html[data-glass="on"] .sb-meter{background:color-mix(in srgb,var(--card) 82%,tra
   header #aiFab[aria-current="page"]{border-color:var(--ds-violet);
     background:color-mix(in srgb,var(--ds-violet) 38%,var(--card))!important}
 }
-@media(max-width:380px){header h1{font-size:1.12rem}header #aiFab{min-width:48px;padding:0 8px}}
+@media(max-width:380px){header h1{font-size:1.12rem}}
 @media(min-width:900px){
   nav#nav #aiFab{order:8;display:flex;align-items:center;gap:12px;width:100%;
     min-height:52px;margin:0;padding:10px 14px;border-radius:16px;
