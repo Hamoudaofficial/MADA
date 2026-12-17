@@ -42,7 +42,7 @@ const refundQuota = uid => q("update ai_usage set requests=greatest(requests-1,0
 async function quotaInfo(uid) {
   const r = await q("select requests from ai_usage where user_id=$1 and day=current_date", [uid]);
   const d = new Date(); const reset = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1));
-  return { used: r[0] ? r[0].requests : 0, limit: limitFor(uid), resets_at: reset.toISOString(), credits_deduction: !!E.SUPABASE_SERVICE_ROLE_KEY };
+  return { used: r[0] ? r[0].requests : 0, limit: limitFor(uid), resets_at: reset.toISOString(), credits_deduction: !!E.SUPABASE_SERVICE_ROLE_KEY, msg_cost: await msgUnits() };
 }
 
 /* ---------- AI plan-credit deduction (Supabase) ----------
@@ -58,6 +58,7 @@ async function msgUnits() {
   if (Date.now() - _cfgCache.at < 60000) return _cfgCache.units;
   let units = Math.max(1, parseInt(E.AI_MSG_COST, 10) || 1);
   try {
+    if (!E.SUPABASE_SERVICE_ROLE_KEY) throw 0;
     const r = await fetch(E.SUPABASE_URL + "/rest/v1/app_settings?select=value&key=eq.subs_config&limit=1",
       { signal: AbortSignal.timeout(4000), headers: { apikey: E.SUPABASE_SERVICE_ROLE_KEY, Authorization: "Bearer " + E.SUPABASE_SERVICE_ROLE_KEY } });
     if (r.ok) { const rows = await r.json().catch(() => []); const c = (rows[0] && rows[0].value) || {}; if (Number(c.msg_cost) > 0) units = Math.ceil(Number(c.msg_cost)); }
