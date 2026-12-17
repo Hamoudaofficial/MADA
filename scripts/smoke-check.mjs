@@ -214,6 +214,7 @@ ok(core.includes("function madaRLMerge") && core.includes("g!==R.gen") && !core.
 ok(core.includes("madaRLGo") && core.includes(">=420") && core.includes("R.wt=now") && core.includes('"ArrowDown"') && core.includes("touchend"), "wheel: one step per gesture, momentum tail muted until 420ms of wheel silence");
 ok(core.includes("rl-bg") && core.includes('classList.toggle("wide"') && glass28rl(), "wide reels get blurred extended backdrop");
 function glass28rl(){return read("src/styles/28-liquid-glass.css").includes(".rl.wide .rl-bg{opacity:1}")}
+ok(!core.includes("madaSrcName") && !core.includes("vp-cover-s") && !core.includes("vp-src") && !core.includes("vp-open") && !core.includes("dataset.h=") && !read("src/styles/28-liquid-glass.css").includes("attr(data-h)") && !read("src/styles/04-video.css").includes(".vp-cover-s"), "no link or source domain is ever shown on a video (cover, reels, player, error)");
 ok(core.includes("madaVidTitle") && core.includes("vp-title") && core.includes("madaPostBody(p,\"\")"), "feed video posts show a clear title above the player");
 ok(core.includes("rl-cap rl-title") && core.indexOf("rl-cap rl-title")<core.indexOf("rl-who"), "reels title sits above publisher name");
 ok(core.includes("r.title||r.caption||r.body") && core.includes("ex.body=p.body"), "reel titles come from title/caption/body and fallback enriches RPC rows missing body");
