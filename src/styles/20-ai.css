@@ -199,3 +199,6 @@ html.kb-on .ai-comp{margin-top:4px}
 .sb-acts .btn{flex:1;min-height:48px}
 @media (prefers-reduced-motion:reduce){.sb-meter.bump{animation:none}}
 @media (max-width:400px){.ai-h .sb-unit{display:none}}
+
+/* الزجاج مطفأ: لا ضبابية على المحرر أو رد المساعد */
+html[data-glass="off"] .ai-comp,html[data-glass="off"] .ai-assistant{-webkit-backdrop-filter:none;backdrop-filter:none}

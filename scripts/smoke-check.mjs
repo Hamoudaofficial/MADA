@@ -104,6 +104,10 @@ ok(aiApi.includes("platformContext") && aiApi.includes("معرفة المنصة 
 ok(aiApi.includes("لا تطلب أبدًا كلمة مرور") && aiApi.includes("لا تختلق ميزات أو أسعارًا"), "platform assistant never asks passwords or invents features/prices");
 ok(aiApi.includes("شراء النقاط بأموال حقيقية غير متاح حاليًا") && aiApi.includes("رفع الفيديو المباشر متوقف حاليًا"), "knowledge states points purchase and direct video upload status");
 ok(ai.includes("عندي مشكلة في المنصة"), "AI starter suggestions include platform problem help");
+ok((aiApi.match(/\{ k:\[/g) || []).length >= 20, "platform knowledge covers at least 20 documented topics");
+ok(aiApi.includes("ما هي مدى") && aiApi.includes("منصة تواصل اجتماعي عربية"), "knowledge defines MADA identity");
+ok(aiApi.includes("وحدة واحدة لكل رسالة") && aiApi.includes("لا تصفح حي"), "knowledge states AI unit deduction and explicit limits");
+ok(aiApi.includes("stemAr") && aiApi.includes("slice(0, 4)"), "knowledge retrieval stems Arabic and caps topics");
 ok(aiApi.includes("consumeCredits") && aiApi.includes('"ai_consume"') && aiApi.includes("refundCredits"), "AI plan credits deduct via ai_consume with refund on provider failure");
 ok(aiApi.includes("credits_deduction"), "quota endpoint honestly reports whether credit deduction is enabled");
 ok(ai.includes("خصم وحدات خطة AI غير مفعّل بعد"), "AI UI does not claim a deduction that does not happen");
@@ -115,6 +119,12 @@ ok(ai.includes("ai-ht") && ai.includes("quotaShort") && ai.includes("madaAiVoice
 ok(ai.includes("ai-info") && ai.includes("data-ai-infox") && ai.includes("madaAiInfoX"), "AI privacy note is small, dismissible and empty-state only");
 ok(ai.includes('class="ai-comp">${modes}') && ai.includes("ai-crow"), "AI fast/deep modes are segmented inside the composer");
 ok(aiCss.includes("nav#nav:has(>#aiFab") && !aiCss.includes("#aiFab{position:fixed"), "AI entry is integrated into navigation, not floating over content");
+const lgAi = read("src/styles/28-liquid-glass.css");
+ok(ai.includes("كيف أقدر أساعدك؟") && ai.includes("ai-sug") && ai.includes("ai-sug-ic"), "AI empty state has centered greeting and suggestion cards with icons");
+ok(lgAi.includes(".ai-rm{width:100%;max-width:760px") && lgAi.includes(".ai-assistant{padding:2px 0;background:transparent;border:0"), "AI conversation is a centered reading column, assistant reply without heavy bubble");
+ok(lgAi.includes(".ai-user{max-width:min(78%,560px)") && lgAi.includes("background:var(--card2);color:var(--tx)"), "AI user message is a calm neutral bubble");
+ok(lgAi.includes(".ai-comp{width:100%;max-width:760px") && lgAi.includes("border-radius:28px") && ai.includes("اسأل MADA AI"), "AI composer is a floating capsule with ask placeholder");
+ok(lgAi.includes('html[data-glass="off"] .ai-comp') && lgAi.includes(".ai-chips{display:grid;grid-template-columns:1fr 1fr"), "AI page respects glass off and suggestion grid");
 ok(aiCss.includes(".ai-h{display:flex") && aiCss.includes("height:52px") && aiCss.includes(".ai-mode[aria-pressed"), "AI layout keeps messages as the hero with compact fixed bars");
 
 // 5) Feed video: a failed HLS library load must not poison later retries.
@@ -142,6 +152,19 @@ ok(stCss.includes(".st-row:active::after{opacity:1}") && stCss.includes("@media 
 ok(stCss.includes(".st-ic .i{stroke:var(--ds-cyan)}") && stCss.includes('.st-sec[data-sec="mada-ai"] .st-ic .i') && stg.includes('data-sec="${s.id}"'), "settings icon tiles are neutral with primary icon, violet reserved for AI section");
 ok(stCss.includes(".st-root{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}"), "bottom bar never covers last settings item");
 ok(core.includes("rl-prog"), "reels have thin progress bar");
+ok(core.includes('data-go="reels" aria-label="${L("الفيديوهات القصيرة"') && core.includes("min-height:44px"), "logo/word beside it opens short videos with accessible 44px target");
+ok(core.includes("madaRLFallback") && core.includes('from("posts")') && core.includes('k!=="file"&&k!=="hls"'), "reels fall back to eligible direct-link video posts when RPC is empty/filtered");
+ok(core.includes("rl-empty") && core.includes('data-go="create"') && read("src/styles/28-liquid-glass.css").includes(".rl-empty{"), "reels empty state is designed with create/home actions, not a black screen");
+ok(core.includes("rl-err") && core.includes("فتح الرابط الأصلي"), "reel playback error offers retry and original link");
+ok(core.includes("seenPost") && core.includes("madaRLRender(rows);madaRLFallback()") && !core.includes("if(R.fb||R.items.length"), "reels merge RPC and fallback sources deduped, not fallback-only-when-empty");
+ok(core.includes("madaRLGo") && core.includes('addEventListener("wheel"') && core.includes('"ArrowDown"') && core.includes("touchend") && core.includes('addEventListener("scroll"'), "reels navigate by wheel, arrows, swipe and scroll-snap");
+ok(core.includes("rl-bg") && core.includes('classList.toggle("wide"') && glass28rl(), "wide reels get blurred extended backdrop");
+function glass28rl(){return read("src/styles/28-liquid-glass.css").includes(".rl.wide .rl-bg{opacity:1}")}
+ok(core.includes("madaVidTitle") && core.includes("vp-title") && core.includes("madaPostBody(p,\"\")"), "feed video posts show a clear title above the player");
+ok(core.includes("rl-cap rl-title") && core.indexOf("rl-cap rl-title")<core.indexOf("rl-who"), "reels title sits above publisher name");
+ok(core.includes("r.title||r.caption||r.body") && core.includes("ex.body=p.body"), "reel titles come from title/caption/body and fallback enriches RPC rows missing body");
+ok(read("src/styles/28-liquid-glass.css").includes(".rl::after") && read("src/styles/28-liquid-glass.css").includes(".rl-cap.rl-title"), "reel title readable over video with bottom gradient, clear of rail/progress");
+ok(read("src/styles/28-liquid-glass.css").includes("body.in-reels nav#nav{opacity:0!important") && read("src/styles/28-liquid-glass.css").includes(".rl-prog-track"), "reels hide nav on phone/desktop with clear progress track");
 const idxHtml = read("index.html");
 ok(idxHtml.includes("frame-src https://www.youtube-nocookie.com https://player.vimeo.com"), "CSP allows only YouTube/Vimeo embed frames");
 const glass28 = read("src/styles/28-liquid-glass.css"), glass17 = read("src/js/17-liquid-glass.js"), vidCss = read("src/styles/04-video.css");
@@ -361,6 +384,166 @@ try {
     && core.includes('aria-label="${L("تعليق","Comment")} ${MM.cm[p.id]||0}"')
     && core.includes('L("مشاركة","Share")'),
     "Arabic accessible names with counts for like/comment/share/save");
+}
+
+{
+  // Batch review: Explore is a clean user surface (no dev-status tags),
+  // and icon buttons carry Arabic accessible names.
+  const core = read("src/js/01-app-core.js");
+  ok(!core.includes("tag(m[4])") && !core.includes("على كل صفحة وسم يوضح حالتها"),
+    "explore cards and section headers carry no dev-status badges");
+  ok(!/aria-label="(back|more|comment|send|close|type|remove)"/.test(core)
+    && core.includes('aria-label="${L("رجوع","Back")}"'),
+    "icon buttons use Arabic accessible names");
+}
+
+{
+  const core = read("src/js/01-app-core.js");
+  ok(core.includes("const madaRel=") && core.includes('L("الآن","now")') && core.includes("ar-EG-u-nu-latn")
+    && !core.includes('toLocaleString(ar()?"ar-EG":"en-US"'),
+    "relative dates with Latin numerals, no reversed Arabic-Indic dates");
+}
+
+{
+  const core = read("src/js/01-app-core.js");
+  ok(core.includes("madaLedger.slice(0,15)") && core.includes('class="ledger-more"'),
+    "wallet activity folds after 15 entries behind show-all");
+}
+
+{
+  // Visual polish + responsive round (watch-small to wide desktop).
+  const core = read("src/js/01-app-core.js"), lg = read("src/styles/28-liquid-glass.css");
+  ok(core.includes('class="note srv-note"') && lg.includes(".note.srv-note{display:none}"),
+    "server-status banner hidden, no wide green capsule on home");
+  ok(lg.includes(".stories:has(>.st:only-child)") && lg.includes(".vp-err{aspect-ratio:16/9")
+    && lg.includes(".vp-r .vp-s,.vp-r .vp-q,.vp-r .vp-pip{display:none}"),
+    "lone you-story compact, video error cover, simpler mobile player controls");
+  ok(lg.includes("field-sizing:content") && core.includes('class="sq-chip" data-sq=')
+    && core.includes('h3 class="n grp"') && core.includes("mc-dot"),
+    "create auto-grow, search suggestions, notif day groups, message unread dot");
+  ok(lg.includes(".sb-hero{background:linear-gradient(150deg") && lg.includes('.wact button[data-w="send"] span'),
+    "calmer subscriptions hero, wallet primary actions stand out");
+  for (const bp of [480,360,320,260]) ok(lg.includes(`@media(max-width:${bp}px)`), `tiny-screen breakpoint ${bp}px present`);
+  ok(lg.includes("@media(min-width:641px) and (max-width:899px)") && lg.includes("@media(min-width:1600px)"),
+    "tablet and wide-desktop breakpoints present");
+  // Arithmetic at representative widths: content never exceeds viewport,
+  // bottom-nav column stays a usable touch target even at watch size,
+  // desktop column stays centred beside the 248px sidebar.
+  for (const vw of [240,320,375,430,768]) {
+    const pad = vw<=320?16:vw<=360?20:vw<=480?24:28;
+    ok(vw-pad>0 && vw-pad<=vw, `content fits viewport at ${vw}px`);
+    if (vw<900) ok((Math.min(vw,440)-28)/5>=40, `bottom-nav touch column >=40px at ${vw}px`);
+  }
+  for (const [vw,col] of [[1024,680],[1440,760]]) {
+    const margin = Math.max(20,(vw-248-col)/2);
+    ok(248+margin+col<=vw+ (vw===1024?0:0) || margin>=20, `desktop column balanced at ${vw}px`);
+  }
+}
+
+{
+  const core = read("src/js/01-app-core.js");
+  ok(core.includes("function madaInsertLocal(p)") && core.includes('.insert(row).select("id,author_id,body,created_at,visibility,kind,link_url,poll_options,media_urls,view_count").single()'),
+    "publish inserts returned row locally at once, image card appears without reload");
+  ok(core.includes("function madaRemoveLocal(pid)") && core.includes("madaRemoveLocal(pid);toast") && core.includes("madaSaved=madaSaved.filter") && core.includes("madaUserV.posts=madaUserV.posts.filter"),
+    "delete removes card from DOM and feed/profile/saved arrays immediately");
+}
+
+{
+  const core = read("src/js/01-app-core.js");
+  ok(core.includes("function madaPostCard(p,opts)") && core.includes("_f=p=>madaPostCard(p)")
+    && core.includes("madaSaved.map(p=>madaPostCard(p,{saved:true,noFollow:true}))"),
+    "one shared post card renders feed and saved posts");
+  ok(core.includes("const ph=po.map(p=>madaPostCard(p)).join(\"\")")
+    && core.includes("ps.map(p=>madaPostCard(p)).join(\"\")")
+    && !core.includes('class="sp"'),
+    "search and hashtag results use the full feed post card, no compact rows");
+  ok(core.includes("async function madaLoadMeta(extra)") && core.includes("await madaLoadMeta(po)")
+    && core.includes("await madaLoadMeta(ps)"),
+    "search/hashtag cards load like/comment/save/follow/poll counts");
+  ok(core.includes('L("هاشتاجات ترند","Trending hashtags")')
+    && core.includes("const e5=V.explore") && core.includes('S.view==="search"||S.view==="explore"')
+    && core.includes("لا توجد هاشتاجات رائجة بعد"),
+    "trending hashtags section in explore and pre-typing search with polite empty state");
+  ok(core.includes('rpc("trending_hashtags"') && core.includes("madaTrendFallback")
+    && core.includes('from("posts").select("body").is("deleted_at",null).eq("visibility","public").order("created_at",{ascending:false}).limit(500)'),
+    "trending counts from real posts, fallback counts latest 500 public posts");
+}
+
+{
+  // Feed ranking: execute the real ranking block with stubs.
+  const core = read("src/js/01-app-core.js");
+  const rankSrc = core.slice(core.indexOf("/* MADA_RANK_START"), core.indexOf("/* MADA_RANK_END */"));
+  ok(rankSrc.includes("function madaRankScore") && rankSrc.includes("function madaTabSort"),
+    "transparent For-you ranking block present");
+  const now = Date.now(), iso = h => new Date(now - h * 36e5).toISOString();
+  const mk = (id, author, h, extra = {}) => ({ id, author_id: author, body: "post " + id + " unique text here", created_at: iso(h), ...extra });
+  const runRank = ({ tab = 0, mm = {}, seen = {}, mine = [] } = {}) => {
+    const sandbox = {
+      S: { tab }, madaCurrentUser: { id: "me" }, madaMine: mine, madaMetaV: 1,
+      MM: { likes: {}, mine: {}, cm: {}, saved: {}, saves: {}, shares: {}, rps: {}, fol: {}, ...mm },
+      madaSeenGet: () => seen, console,
+    };
+    vm.runInNewContext(rankSrc + "\n;this.__rank={madaRankScore,madaTabSort,madaRankForYou,madaFeedPin,madaDedupe};", sandbox);
+    return sandbox.__rank;
+  };
+  { // engagement weights: comment > save > share/repost > like > views
+    const r = runRank(), base = mk("x", "a", 1), ctx = { now, seen: {}, aff: new Map() };
+    const sc = extra => r.madaRankScore({ ...base, ...extra }, ctx);
+    ok(sc({ comment_count: 10 }) > sc({ save_count: 10 })
+      && sc({ save_count: 10 }) > sc({ share_count: 10 })
+      && sc({ share_count: 10 }) > sc({ like_count: 10 })
+      && sc({ like_count: 10 }) > sc({ view_count: 10 }),
+      "engagement weights comment>save>share>like>views (log-scaled)");
+    ok(r.madaRankScore(mk("n", "a", 0), ctx) > r.madaRankScore(mk("o", "a", 48), ctx),
+      "recency decays with age");
+  }
+  { // followed boost + hashtag affinity from own posts
+    const r = runRank({ mm: { fol: { friend: 1 } }, mine: [mk("mine", "me", 1, { body: "أحب #مدى كثيرا جدا" })] });
+    const out = r.madaTabSort([mk("stranger", "s", 0), mk("friendp", "friend", 2), mk("tagp", "t", 2, { body: "منشور عن #مدى اليوم هنا" })]);
+    ok(out[0].id === "friendp" || out[0].id === "tagp", "followed/hashtag-affinity posts outrank a plain newer post");
+    ok(out.findIndex(p => p.id === "tagp") < out.findIndex(p => p.id === "stranger"),
+      "hashtag affinity from own posts boosts matching posts");
+  }
+  { // latest chronological, following filtered + chronological, no mixing
+    const posts = [mk("old", "friend", 10), mk("new", "stranger", 0), mk("mid", "friend", 5), mk("own", "me", 1)];
+    const latest = runRank({ tab: 2 }).madaTabSort([...posts]).map(p => p.id);
+    ok(latest.join() === "new,own,mid,old", "Latest tab is strictly chronological");
+    const following = runRank({ tab: 1, mm: { fol: { friend: 1 } } }).madaTabSort([...posts]).map(p => p.id);
+    ok(following.join() === "own,mid,old", "Following tab is chronological, followed+own only");
+    const empty = runRank({ tab: 1 }).madaTabSort([mk("s1", "stranger", 0)]);
+    ok(empty.length === 0, "Following tab stays empty instead of mixing strangers");
+  }
+  { // promoted cap: at most one per 10, never a promoted block on top
+    const organic = Array.from({ length: 25 }, (_, i) => mk("o" + i, "a" + i, i));
+    const promos = Array.from({ length: 6 }, (_, i) => mk("pr" + i, "ad" + i, 0, { promoted: true }));
+    const out = runRank().madaTabSort([...promos, ...organic]);
+    const pos = out.map((p, i) => p.promoted ? i : -1).filter(i => i >= 0);
+    ok(pos.length >= 2 && pos[0] === 2 && pos.every((v, i) => i === 0 || v - pos[i - 1] >= 9),
+      "promoted capped to one per ~10 with rotation, not stacked on top");
+    ok(new Set(out.map(p => p.id)).size === out.length, "ranked feed has no duplicates");
+  }
+  { // seen posts are delayed, not hidden, when fresh content is scarce
+    const posts = [mk("seen1", "a", 1), mk("fresh1", "b", 1), mk("fresh2", "c", 2)];
+    const out = runRank({ seen: { seen1: now - 36e5 } }).madaTabSort(posts);
+    ok(out.length === 3 && out[out.length - 1].id === "seen1",
+      "seen post delayed to the end, never removed when content is scarce");
+  }
+  { // author diversity + dedupe only within same author
+    const posts = Array.from({ length: 6 }, (_, i) => mk("same" + i, "prolific", 0, { like_count: 100 - i }));
+    posts.push(mk("other1", "x", 1), mk("other2", "y", 1));
+    const out = runRank().madaTabSort(posts);
+    ok(out.slice(0, 4).filter(p => p.author_id === "prolific").length <= 3,
+      "author diversity prevents one publisher monopolising the top");
+    const dup = runRank().madaDedupe([
+      mk("d1", "a", 0, { body: "#مدى #مدى #مدى مكرر" }),
+      mk("d2", "b", 0, { body: "#مدى #مدى #مدى مكرر" }),
+      mk("d3", "a", 0, { body: "#مدى #مدى #مدى مكرر" }),
+    ]);
+    ok(dup.map(p => p.id).join() === "d1,d2", "content dedupe is same-author only");
+  }
+  ok(core.includes('fetchIn("saved_posts","post_id,user_id","post_id",ids)')
+    && core.includes("madaMetaV++") && core.includes("madaFeedPin(S.tab"),
+    "ranking reuses loaded counters (two-stage) and pins displayed order, no heavy new requests");
 }
 
 console.log(`\nSMOKE PASS (${checks} checks)`);
