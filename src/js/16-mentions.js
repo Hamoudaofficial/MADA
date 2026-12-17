@@ -20,6 +20,6 @@ function scan(){raf=0;if(typeof madaSb==="undefined"||!madaCurrentUser)return;co
 const paint=()=>{let left=0;els.forEach(e=>{if(!e.isConnected)return;const n=e.dataset.mn;if(!known.has(n)){left++;return}e.dataset.mr="1";const id=known.get(n);if(id){e.className="mn";e.dataset.user=id;e.setAttribute("role","link");e.tabIndex=0}});if(left&&!raf)raf=requestAnimationFrame(scan)};
 if(!need.length)return paint();
 madaSb.rpc("resolve_mentions",{names:need}).then(r=>{if(r.error)return;need.forEach(n=>known.set(n,0));(r.data||[]).forEach(x=>known.set(String(x.username).toLowerCase(),x.id));paint()},()=>{})}
-new MutationObserver(()=>{raf||(raf=requestAnimationFrame(scan))}).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(ms=>{if(raf||!madaHit(ms,".mn0"))return;raf=requestAnimationFrame(scan)}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("mn")&&e.target.dataset.user)e.target.click()});
 })();

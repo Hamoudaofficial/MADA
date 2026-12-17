@@ -7,12 +7,12 @@ const inner=(k,st,label)=>{
  if(st==="busy")return '<span class="ai-cd" aria-hidden="true"><i></i><i></i><i></i></span>'+t;
  if(st==="on")return '<span class="ai-wv" aria-hidden="true"><i></i><i></i><i></i></span><span class="ic">'+IC.stop+'</span>'+t;
  return '<span class="ic">'+(IC[k]||IC.sum)+'</span>'+t};
-window.madaAiChip={IC,
- // Shared AI actions row per post card, after text/read-more.
- row:(a,p)=>{let r=a.querySelector(":scope > .ai-post-row, .ai-post-row");
-  if(!r){r=document.createElement("div");r.className="ai-ps ai-post-row";
-   const n=p.nextElementSibling;(n&&n.hasAttribute("data-more")?n:p).insertAdjacentElement("afterend",r)}
-  return r},
+const ER={unauthorized:["سجّل الدخول لاستخدام الذكاء الاصطناعي.","Sign in to use AI."],quota_exceeded:["انتهت حصتك اليومية. جرّب غدًا.","Daily quota reached. Try again tomorrow."],rate_limited:["طلبات كثيرة بسرعة. انتظر قليلًا.","Too many requests. Wait a moment."],providers_busy:["كل النماذج مشغولة أو بلغت حد اليوم. حاول لاحقًا أو غدًا.","All models are busy or at today’s limit. Try later or tomorrow."],region_restricted:["هذه الميزة غير متاحة في منطقتك.","Not available in your region."],not_found:["المحتوى غير متاح.","This content isn’t available."],bad_request:["تعذر معالجة هذا المحتوى.","Couldn’t process this content."]};
+window.madaAiChip={IC,err:c=>{const m=ER[c]||ER.providers_busy;return L(m[0],m[1])},
+ // Post AI actions live in the three-dot menu, above report/promote/delete.
+ add:(a,html)=>{const m=a.querySelector(".pm");if(!m)return;
+  const f=m.querySelector(":scope>button:not([data-psai]):not([data-aiexplain])");
+  if(f)f.insertAdjacentHTML("beforebegin",html);else m.insertAdjacentHTML("beforeend",html)},
  html:(k,label,attrs,cls)=>'<button type="button" class="ai-chip sm'+(cls?" "+cls:"")+'" data-k="'+k+'" '+(attrs||"")+'>'+inner(k,"idle",label)+'</button>',
  set:(b,st,label)=>{b.innerHTML=inner(b.dataset.k||"sum",st,label);
   if(st==="busy")b.setAttribute("aria-busy","true");else b.removeAttribute("aria-busy");

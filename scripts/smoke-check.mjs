@@ -161,7 +161,7 @@ ok(ai.includes('class="ai-comp">${modes}') && ai.includes("ai-crow"), "AI fast/d
 ok(!aiCss.includes("#aiFab") && read("src/styles/28-liquid-glass.css").includes("header #aiFab{"), "AI entry has one canonical style source, integrated not floating");
 const lgAi = read("src/styles/28-liquid-glass.css");
 ok(ai.includes("كيف أقدر أساعدك؟") && ai.includes("ai-sug") && ai.includes("ai-sug-ic"), "AI empty state has centered greeting and suggestion cards with icons");
-ok(lgAi.includes(".ai-rm{width:100%;max-width:760px") && lgAi.includes(".ai-assistant{background:transparent;border:0;box-shadow:none"), "AI conversation is a centered reading column, assistant reply without heavy bubble");
+ok(lgAi.includes(".ai-page{width:100%;max-width:760px") && lgAi.includes(".ai-page .ai-log{gap:28px}") && lgAi.includes(".ai-rm{width:100%;max-width:760px") && lgAi.includes(".ai-assistant{background:transparent;border:0;box-shadow:none"), "AI conversation is a centered reading column, assistant reply without heavy bubble");
 ok(lgAi.includes(".ai-user{max-width:min(78%,560px)") && lgAi.includes("background:var(--card2);color:var(--tx)"), "AI user message is a calm neutral bubble");
 ok(lgAi.includes(".ai-comp{width:100%;max-width:760px") && lgAi.includes("border-radius:28px") && ai.includes("اسأل MADA AI"), "AI composer is a floating capsule with ask placeholder");
 ok(lgAi.includes(".ai-comp{background:var(--card2);border:0;border-radius:28px") && lgAi.includes("#app .cbar textarea{background:var(--card2);border:0;border-radius:26px"), "message composers are familiar borderless soft surfaces");
@@ -419,34 +419,40 @@ try {
 }
 
 {
-  // Post AI chips: one shared row after text/read-more, summarize+explain
-  // side by side with unified spark + short labels, light violet glass
-  // (gradient/transparency only, no per-chip backdrop blur), >=40px touch.
+  // Post AI actions: summarize/explain live in the three-dot menu above
+  // report/promote/delete, never as visible chips crowding the card.
+  // Composer AI assistant is one tidy footer bar inside the create card.
   const chip = read("src/js/07-ai-chip.js"), psum = read("src/js/10-ai-profile-summary.js"),
     every = read("src/js/18-ai-everywhere.js"), lgCss = read("src/styles/28-liquid-glass.css");
-  ok(chip.includes("ai-post-row") && chip.includes('hasAttribute("data-more")'),
-    "shared AI row sits after post text and read-more");
-  ok(psum.includes('madaAiChip.row(a,p)') && every.includes('madaAiChip.row(a,p)'),
-    "summarize and explain append to the same row, no vertical stacking");
-  ok(psum.includes('html("spark",L("تلخيص"') && every.includes('html("spark",L("شرح"')
-    && !every.includes("اشرح بالذكاء الاصطناعي"),
-    "unified spark icon and short labels تلخيص/شرح");
-  ok(lgCss.includes(".ai-post-row,.ai-comp-bar{display:flex;gap:8px")
-    && lgCss.includes(".ai-post-row .ai-chip.sm,.ai-comp-bar .ai-chip.sm{flex:0 1 auto;width:auto;min-width:0;min-height:38px")
-    && !lgCss.includes(".ai-post-row .ai-chip.sm{flex:1 1 0"),
-    "compact content-width chips in one row, not full-card bars");
-  const rowCss = lgCss.slice(lgCss.indexOf(".ai-post-row,.ai-comp-bar{display:flex"));
-  ok(rowCss.includes("color:var(--ds-violet)") && rowCss.includes("border:1px solid var(--line)")
-    && rowCss.includes("backdrop-filter:none")
-    && !/backdrop-filter:(?!none)/.test(rowCss),
-    "neutral surface like reaction pills, violet spark only, no per-chip blur");
-  ok(lgCss.includes('html[data-glass="on"] .ai-post-row .ai-chip.sm')
-    && lgCss.includes('html[data-glass="off"] .ai-post-row .ai-chip.sm')
-    && lgCss.includes(':root[data-theme="light"] .ai-post-row .ai-chip.sm'),
-    "chips consistent in glass on/off and light theme");
-  ok(psum.includes('madaAiChip.set(sb,"busy"') && psum.includes('w.insertAdjacentElement("afterend",box)')
-    && every.includes('b.closest(".ai-post-row")'),
-    "busy state on chip, result box below the row");
+  ok(chip.includes('a.querySelector(".pm")') && chip.includes('button:not([data-psai]):not([data-aiexplain])')
+    && chip.includes('"beforebegin"') && !chip.includes("ai-post-row"),
+    "post AI actions insert into three-dot menu above existing items");
+  ok(psum.includes("madaAiChip.add(a,") && every.includes("madaAiChip.add(a,")
+    && !psum.includes("ai-post-row") && !every.includes("ai-post-row") && !lgCss.includes("ai-post-row"),
+    "summarize/explain no longer render a visible chip row");
+  ok(psum.includes('html("spark",L("تلخيص المنشور"') && every.includes('html("spark",L("شرح المنشور"')
+    && psum.includes('role="menuitem"') && every.includes('role="menuitem"'),
+    "menu items have clear summarize/explain labels and menuitem role");
+  ok(lgCss.includes(".pm>button{order:3}") && lgCss.includes(".pm>[data-psai]{order:1}")
+    && lgCss.includes(".pm>[data-aiexplain]{order:2}")
+    && lgCss.includes(".pm .ai-chip.sm{justify-content:flex-start;width:100%;min-height:44px"),
+    "AI menu order is summarize, explain, then report/promote/delete");
+  ok(lgCss.includes('html[data-glass] .pm .ai-chip.sm{background:transparent')
+    && lgCss.includes(".pm .ai-chip.sm .ic{color:var(--ds-violet)}"),
+    "AI menu items are neutral rows with violet icon in glass on/off");
+  ok(psum.includes('w.insertAdjacentElement("afterend",box)')
+    && every.includes('box.textContent=L("جارٍ شرح المنشور…"')
+    && every.includes('a.querySelector(".ai-sum")'),
+    "summarize/explain results and loading state appear inside the post card");
+  ok(every.includes('bar.setAttribute("role","group")') && every.includes("ai-comp-lab")
+    && every.includes('aria-describedby="aiCompNote"') && every.includes('card.querySelector(".cp-cnt")'),
+    "composer AI assistant is a labelled group in the create-card footer");
+  ok(lgCss.includes(".ai-comp-bar{display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)")
+    && lgCss.includes(".ai-comp-bar .ai-chip.sm{flex:1 1 150px;width:auto;min-width:0;min-height:44px"),
+    "composer AI buttons are equal, reachable 44px targets without crowding");
+  ok(chip.includes("err:c=>") && psum.includes("madaAiChip.err(c)")
+    && every.includes("madaAiChip.err(x&&x.code)"),
+    "shared AI error messages replace duplicated maps");
 }
 
 {
@@ -707,10 +713,19 @@ try {
 
 { // voice chat avatar (plain black mode, lazy state videos)
   const v = read("src/js/08-ai-voice.js"), c = read("src/styles/22-ai-voice.css");
-  ok(v.includes('poster="/assets/avatar/poster.jpg"') && v.includes('preload="none"')
-    && v.includes('"/assets/avatar/"+AV[Z.st]+".mp4"')
-    && v.includes('thinking:"listening"') && v.includes('data-aiv="mute"')
-    && !v.includes("aiv-orb"), "voice avatar: poster, lazy state videos, mute, no orb");
+  ok(v.includes('poster="/assets/avatar/poster.jpg"') && v.includes('preload="auto"')
+    && v.includes('["idle","listening","speaking"]') && v.includes('data-av="')
+    && v.includes('Z.st==="thinking"?"listening":Z.st') && v.includes('data-aiv="mute"')
+    && !v.includes("aiv-orb"), "voice avatar: poster, preloaded stacked state videos, mute, no orb");
+  ok(v.includes('Z.st==="thinking"&&v.dataset.av==="speaking"')
+    && v.includes('u.onstart=()=>{if(g===Z.gen&&Z.reading)set("speaking")}')
+    && v.includes("},900)") && v.includes("from?75:28")
+    && c.includes(".aiv-av.on{opacity:1}") && c.includes("transition:opacity .16s"),
+    "speaking avatar is warmed while thinking, revealed on speech start, crossfades without flicker");
+  ok(v.includes("shakir|hamed|naayf") && v.includes("salma|zariyah|hoda")
+    && v.includes("onvoiceschanged") && v.includes("bs>=100?.92:bs<0?.8:.86")
+    && v.includes("u.rate=.97"),
+    "male Arabic voice preferred, female avoided, masculine pitch fallback");
   ok(c.includes(".aiv-frame{") && c.includes("background:#000") && !c.includes("aiv-bg")
     && !c.includes("linear-gradient(rgba(96,180,255") && !v.includes("aiv-tag"),
     "voice plain black background, clean avatar frame, no blueprint");
@@ -863,8 +878,18 @@ try {
     "profile columns constant holds the real column list");
   ok(idx.includes("requestIdleCallback(next,{timeout:400})")&&!idx.includes("s.async=false"),
     "lazy modules load one per idle slice, no first-tap parse burst");
-  ok(core.includes("b!==glowBest")&&core.includes('article.post[data-pid]:not([data-vw])'),
-    "scroll observers write styles/observe only on real change");
+  ok(!core.includes("glowBest")&&!core.includes('data-c="hsl')&&core.includes('article.post[data-pid]:not([data-vw])'),
+    "no per-post glow observer repainting the backdrop during scroll");
+  const gifts=read("src/js/19-gifts.js"),mentions=read("src/js/16-mentions.js"),
+        aiSum=read("src/js/10-ai-profile-summary.js"),aiEv=read("src/js/18-ai-everywhere.js");
+  ok(core.includes("e.boundingClientRect.height")&&!core.includes("a.offsetHeight"),
+    "offscreen sizing reads the observer snapshot, never forces layout");
+  ok(core.includes("madaPCache")&&core.includes("madaLogs")&&core.includes('key=tab===0?"0"')
+    &&core.includes("madaMuteWords")&&core.includes("madaShown+=Math.min(6,av)"),
+    "ranking caches post meta/logs, freezes For-you order, mute filter and append batch are cheap");
+  ok(gifts.includes("data-gf-btn")&&gifts.includes("madaHit")&&mentions.includes("madaHit")
+    &&aiSum.includes("madaHit")&&aiEv.includes("madaHit")&&core.includes("const madaHit"),
+    "mutation observers ignore irrelevant DOM writes instead of rescanning the feed");
 }
 { // live-test fixes: frame options, ghost toast/ptr, titles, story, counts, dup play
   const core=read("src/js/01-app-core.js"),vj=read("vercel.json"),
@@ -885,5 +910,53 @@ try {
   ok(vid.includes(".vpl:not(.is-play) .vp-p{visibility:hidden}")
     &&base.includes(".sr input{flex:1;min-width:0"),
     "one play button before playback; search input cannot clip");
+}
+{ // publish composer simulation: typing must enable Publish (empty != hard-off)
+  const core=read("src/js/01-app-core.js");
+  ok(!core.includes('$("cx")')&&!core.includes('$("stpre")'),
+    "composer selectors use #id, never bare tag names");
+  const pub=core.slice(core.indexOf("async function madaPublish"),core.indexOf("\nV.create="));
+  const view=core.slice(core.indexOf("V.create="),core.indexOf("\n{const e1=V.earn"));
+  const inp=core.split("\n").find(l=>l.includes('["cx","cl","po0","po1"]'));
+  ok(pub.length>100&&view.length>100&&!!inp,"publish view/input-handler/publish fn extractable");
+  const els={"#cx":{id:"cx",value:""},"#cpc":{textContent:""}};
+  let btn=null,handler=null; const rows=[],toasts=[];
+  const mkBtn=html=>{const m=html.match(/<button class="btn[^"]*" data-publish([^>]*)>/);
+    btn={disabled:/\bdisabled\b/.test(m[1]),dataset:/data-off=1/.test(m[1])?{off:"1"}:{},
+      classList:{toggle(){}}};return btn};
+  const sb={console,S:{ct:0,imgs:[]},V:{},U:[[]],madaCfg:{},madaProfile:{username:"u"},
+    madaCurrentUser:{id:"u1"},MadaCache:{COLS:"id"},
+    $:s=>els[s]||null,
+    document:{addEventListener:(t,f)=>{handler=f},
+      querySelector:s=>s==="[data-publish]"?btn:null},
+    L:(a,b)=>a,ar:()=>true,esc:x=>String(x??""),nm:()=>"مستخدم",av:()=>"",hd:()=>"",nt:()=>"",db:()=>"",
+    madaImgUI:()=>"",madaStoryNote:()=>"",madaLeft:()=>5,madaNum:n=>String(n),
+    toast:m=>toasts.push(m),snd:()=>{},go:()=>{},madaLoadCfg:()=>{},loadMadaWallet:()=>{},
+    loadMadaServerPosts:async()=>{},madaInsertLocal:()=>true,madaClearImgs:()=>{},
+    madaLimitMsg:()=>"",madaPut:async()=>null,madaRmFiles:()=>{},
+    madaSb:{from:()=>({insert:row=>{rows.push(row);
+      return{select:()=>({single:async()=>({data:{id:"p"+rows.length,...row},error:null})})}}})}};
+  vm.runInNewContext(pub+"\n"+view+"\n"+inp+"\n;this.__sim={V:typeof V!=='undefined'?V:null,madaPublish};",sb);
+  const sim=sb.__sim; sim.V=sb.V;
+  mkBtn(sb.V.create());
+  ok(btn.disabled&&!btn.dataset.off,"empty composer: publish disabled but NOT hard-off");
+  els["#cx"].value="منشور بسيط"; handler({target:els["#cx"]});
+  ok(!btn.disabled,"typing simple text enables publish");
+  await sim.madaPublish(btn);
+  ok(rows.length===1&&rows[0].body==="منشور بسيط"&&rows[0].kind==="text",
+    "simple text publishes exact body");
+  els["#cx"].value=""; handler({target:els["#cx"]});
+  ok(btn.disabled&&!btn.dataset.off,"clearing disables again without hard-off");
+  const py="كود بايثون تجريبي\n\n```python\ndef salam(name):\n    return f\"أهلًا {name}\"\n\nfor i in range(3):\n    if i % 2 == 0:\n        print(salam(\"مدى\"), i)\n```\n#بايثون";
+  els["#cx"].value=py; handler({target:els["#cx"]});
+  ok(!btn.disabled,"typing python code enables publish");
+  await sim.madaPublish(btn);
+  ok(rows.length===2&&rows[1].body===py,"python post publishes with indentation/backticks intact");
+  ok(!toasts.some(t=>String(t).includes("تعذر")),"no processing-error toast while typing/publishing");
+  sb.madaCfg={text:{enabled:false,reward:0,daily_limit:5}};
+  els["#cx"].value="نص"; mkBtn(sb.V.create()); handler({target:els["#cx"]});
+  ok(btn.disabled&&btn.dataset.off==="1","admin-disabled type stays hard-off while typing");
+  sb.madaCfg={}; mkBtn(sb.V.create());
+  ok(!btn.disabled,"re-render with existing text keeps publish enabled");
 }
 console.log(`\nSMOKE PASS (${checks} checks)`);

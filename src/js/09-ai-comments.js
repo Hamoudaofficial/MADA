@@ -1,8 +1,6 @@
 
 (()=>{
 const MIN=300,MAXC=500;
-const ER={unauthorized:["سجّل الدخول لاستخدام الذكاء الاصطناعي.","Sign in to use AI."],quota_exceeded:["انتهت حصتك اليومية. جرّب غدًا.","Daily quota reached. Try again tomorrow."],rate_limited:["طلبات كثيرة بسرعة. انتظر قليلًا.","Too many requests. Wait a moment."],providers_busy:["كل النماذج مشغولة أو بلغت حد اليوم. حاول لاحقًا أو غدًا.","All models are busy or at today’s limit. Try later or tomorrow."],region_restricted:["هذه الميزة غير متاحة في منطقتك.","Not available in your region."],bad_request:["تعذر معالجة النص.","Couldn’t process the text."]};
-const SP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6-5.6-1.9 5.6-1.9z" fill="currentColor"/></svg>';
 const canTTS="speechSynthesis" in window&&"SpeechSynthesisUtterance" in window;
 const sums=new WeakMap();let playing=null;
 async function call(mode,text){
@@ -13,7 +11,7 @@ async function call(mode,text){
  if(!r.ok||typeof j.text!=="string")throw{code:j.error||"providers_busy"};
  return j.text;
 }
-const fail=x=>{const m=ER[(x&&x.code)||"providers_busy"]||ER.providers_busy;toast(L(m[0],m[1]))};
+const fail=x=>toast(madaAiChip.err(x&&x.code));
 const lang=t=>/[\u0600-\u06FF]/.test(t)?"ar":/[\u0400-\u04FF]/.test(t)?"ru":/[\u3040-\u30FF]/.test(t)?"ja":/[\uAC00-\uD7AF]/.test(t)?"ko":/[\u4E00-\u9FFF]/.test(t)?"zh":/[\u0900-\u097F]/.test(t)?"hi":/[\u0590-\u05FF]/.test(t)?"he":(document.documentElement.lang||navigator.language||"en").slice(0,2);
 const stop=()=>{if(canTTS)speechSynthesis.cancel();if(playing){madaAiChip.set(playing,"idle",playing.dataset.l);playing=null}};
 function decorate(){
