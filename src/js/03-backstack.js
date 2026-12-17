@@ -1,5 +1,4 @@
 
-/* step-by-step back: every page change is a history entry; back (system or in-app) returns one step */
 (()=>{
 const H={k:0,ent:[],skip:0},BK=ic("back").trim();
 const cur=()=>({v:S.view,u:S.view==="user"&&madaUserV?madaUserV.id:null,c:S.view==="chat"&&madaChat?{id:madaChat.id,p:madaChat.peerId}:null,y:scrollY});

@@ -21,7 +21,7 @@
       posts.forEach(function (p) { var c = clean(p); if (c && !seen[c.id]) { seen[c.id] = 1; out.push(c); } });
       out.sort(function (a, b) { return a.created_at === b.created_at ? (a.id < b.id ? 1 : -1) : (a.created_at < b.created_at ? 1 : -1); });
       localStorage.setItem(key(uid), JSON.stringify({ t: Date.now(), posts: out.slice(0, MAX) }));
-    } catch (e) { /* quota/private mode: cache is best-effort */ }
+    } catch (e) {  }
   }
   function merge(uid, add, front) {
     if (!uid || !add || !add.length) return;
@@ -49,8 +49,7 @@
     clear: async function () {
       try { for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (k && k.indexOf("mada_feed_") === 0) localStorage.removeItem(k); } } catch (e) {}
     },
-    /* Downscale + WebP before upload; any failure returns the original file. */
-    toWebP: async function (f) {
+        toWebP: async function (f) {
       try {
         if (!f || !/^image\/(png|jpeg|webp)$/.test(f.type) || f.size < 300000) return f;
         var bmp = await createImageBitmap(f), sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
@@ -64,8 +63,6 @@
     }
   };
 })();
-/* Register the service worker early (push reuses the same registration).
-   A new worker activates immediately; reload once so fresh assets apply. */
 if ("serviceWorker" in navigator) {
   var hadController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener("controllerchange", function () {

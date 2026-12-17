@@ -1,4 +1,3 @@
-/* boot guard: recoverable error if Supabase CDN failed */
 (function () {
   if (window.supabase && typeof window.supabase.createClient === "function") return;
   window.__madaBootFailed = true;

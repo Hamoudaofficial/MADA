@@ -25,7 +25,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const html = readFileSync(p, "utf8");
   let n = 0;
   const versions = new Set();
-  const out = html.replace(/((?:src|href)="(\/src\/[^"?]+))(?:\?v=[^"]*)?"/g,
+  const out = html.replace(/((?:src|href|data-src)="(\/src\/[^"?]+))(?:\?v=[^"]*)?"/g,
     (_, ref, path) => {
       n++;
       const v = fileVersion(path);

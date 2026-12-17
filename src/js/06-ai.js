@@ -44,7 +44,7 @@ const quotaShort=()=>{const q=A.quota;
  return t?`<small class="ai-hq" role="status" title="${esc(full)}">${esc(t)}</small>`:""};
 const infoHtml=()=>{const err=A.quotaState==="error";
  if(A.infoX&&!err)return"";if(A.msgs.length&&!err)return"";
- const q=A.quota,ded=q&&q.credits_deduction?L("تُخصم وحدات خطتك مع كل رسالة.","Plan units are deducted per message."):L("خصم الوحدات غير مفعّل بعد؛ تُستهلك حصة اليوم فقط.","Unit deduction is off; only today’s quota is used.");
+ const q=A.quota,ded=!q?L("جارٍ تحميل حالة خصم الوحدات…","Loading unit deduction status…"):q.credits_deduction?L("تُخصم وحدات خطتك مع كل رسالة.","Plan units are deducted per message."):L("خصم الوحدات غير مفعّل بعد؛ تُستهلك حصة اليوم فقط.","Unit deduction is off; only today’s quota is used.");
  return `<div class="ai-info" role="note"><p>${esc(L("قد تمر الردود عبر مزوّدين خارجيين؛ لا ترسل بيانات حساسة.","Replies may pass through external providers; don’t send sensitive data."))} ${esc(ded)}${err?" "+esc(L("تعذر تحميل حصة اليوم.","Couldn’t load today’s quota.")):""}</p>${err?`<button class="ai-chip sm" data-ai-quota>${L("إعادة تحميل الحصة","Reload quota")}</button>`:""}<button class="ai-infox" data-ai-infox aria-label="${L("إخفاء هذه الملاحظة","Hide this note")}">${ic("x")}</button></div>`};
 V.ai=()=>{if(madaCurrentUser&&A.quotaState==="idle")loadQuota();
  const hd=`<header class="ai-h"><button class="ib" data-go="msgs" aria-label="${L("رجوع إلى الرسائل","Back to messages")}">${ic("back")}</button>${AILOGO("sm")}<div class="ai-ht"><h1>MADA AI ${AITAG()}</h1>${quotaShort()}</div>${madaCurrentUser&&window.madaSubs?madaSubs.meter():""}${madaCurrentUser&&window.madaAiVoice?madaAiVoice.row():""}${madaCurrentUser&&!A.busy?`<button class="ib" data-ai-list aria-label="${L("المحادثات","Chats")}">${IL}</button>`:""}</header>`;
@@ -130,7 +130,6 @@ V.msgs=()=>{
  if(h.includes('<div class="ml">'))return h.replace('<div class="ml">',()=>row+'<div class="ml">');
  return h.replace('<div class="empty">',()=>row+'<div class="empty">');
 };
-/* ملء الشاشة: لا قسم تنقل نشط مضلل داخل AI؛ زر AI نفسه يُبرز كنشط */
 const n0=nav;
 nav=function(){n0.apply(this,arguments);const on=S.view==="ai";document.documentElement.classList.toggle("ai-on",on);if(!on&&window.madaAiVoice)madaAiVoice.end()};
 const setVh=()=>{const vv=window.visualViewport,h=Math.round(vv?vv.height:innerHeight),top=Math.round(vv?vv.offsetTop:0),kb=Math.max(0,innerHeight-h-top),root=document.documentElement;root.style.setProperty("--ai-vh",h+"px");root.style.setProperty("--ai-top",top+"px");root.style.setProperty("--kb",kb+"px");root.classList.toggle("kb-on",kb>120)};
