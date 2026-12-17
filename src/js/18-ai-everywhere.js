@@ -2,7 +2,7 @@
 const fail=x=>toast(madaAiChip.err(x&&x.code));
 let ctrl=null;
 async function call(mode,text){
- let tk="";try{const r=await madaSb.auth.getSession();tk=(r.data&&r.data.session&&r.data.session.access_token)||""}catch(e){}
+ let tk=await gt();
  if(!tk)throw{code:"unauthorized"};
  ctrl=new AbortController();
  const r=await fetch("/api/ai/assist",{method:"POST",signal:ctrl.signal,headers:{"Content-Type":"application/json",Authorization:"Bearer "+tk},body:JSON.stringify({mode,text:text.slice(0,4000)})});
@@ -16,7 +16,7 @@ const fabMq=matchMedia("(min-width:900px)");
 function placeFab(b){
  if(fabMq.matches){const n=document.getElementById("nav");if(!n)return false;
   if(b.parentElement!==n)n.appendChild(b);return true}
- const s=document.querySelector('#app header [data-go="wallet"]')||document.querySelector('#app header [data-go="search"]');
+ const s=$('#app header [data-go="wallet"]')||$('#app header [data-go="search"]');
  if(!s)return false;
  if(b.parentElement!==s.parentElement||b.nextElementSibling!==s)s.parentElement.insertBefore(b,s);
  return true;

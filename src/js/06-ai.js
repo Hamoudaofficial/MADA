@@ -1,7 +1,6 @@
 
 (()=>{
 const A={msgs:[],conv:null,busy:false,draft:"",ctrl:null,list:null,quota:null,quotaState:"idle",engine:"",mode:(()=>{try{return localStorage.getItem("madaAiMode")==="deep"?"deep":"fast"}catch(e){return"fast"}})(),infoX:(()=>{try{return localStorage.getItem("madaAiInfoX")==="1"}catch(e){return false}})(),fb:{}};
-const gt=async()=>{try{const r=await madaSb.auth.getSession();return(r.data&&r.data.session&&r.data.session.access_token)||""}catch(e){return""}};
 const IL='<svg class="ai-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',IT='<svg class="ai-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
 const listHtml=()=>{const l=A.list;if(!l)return"";const it=l.items;return `<div class="ai-list" role="dialog" aria-label="${L("المحادثات","Chats")}"><div class="ai-lh"><h3>${L("المحادثات","Chats")}</h3><span class="ai-lha">${A.conv?`<button class="ai-chip sm" data-ai-del="${esc(A.conv)}">${IT}${L("حذف الحالية","Delete current")}</button>`:""}<button class="ai-chip sm" data-ai-new>${ic("plus")}${L("محادثة جديدة","New chat")}</button></span></div><div class="ai-lg">${l.loading?think():it&&it.length?it.map(c=>`<div class="ai-li${c.id===A.conv?" on":""}"><button class="o" data-ai-open="${esc(c.id)}"><b dir="auto">${esc(c.title||L("محادثة","Chat"))}</b><small>${esc(new Date(c.updated_at).toLocaleString(S.lang==="ar"?"ar":"en",{dateStyle:"medium",timeStyle:"short"}))}</small></button><button class="x" data-ai-del="${esc(c.id)}" aria-label="${L("حذف المحادثة","Delete chat")}">${IT}</button></div>`).join(""):`<p class="ai-note">${L("لا توجد محادثات محفوظة.","No saved chats.")}</p>`}</div><button class="ai-chip" data-ai-listx>${L("إغلاق","Close")}</button></div>`};
 const ERR={insufficient_ai_credits:["انتهى رصيدك من الذكاء الاصطناعي. اشحن للمتابعة.","Your AI credit has run out. Top up to continue."],fair_use_exceeded:["بلغت حد الاستخدام العادل لليوم.","You reached today’s fair-use limit."],unauthorized:["سجّل الدخول لاستخدام MADA AI.","Sign in to use MADA AI."],quota_exceeded:["انتهت حصتك اليومية. جرّب غدًا.","Daily quota reached. Try again tomorrow."],providers_busy:["كل نماذج الذكاء مشغولة أو بلغت حدها اليومي حاليًا. حاول بعد قليل أو غدًا بعد التجديد.","All AI models are busy or have reached today’s limit. Try again shortly or tomorrow after the daily reset."],region_restricted:["هذه الميزة غير متاحة في منطقتك.","Not available in your region."],bad_request:["تعذر إرسال الرسالة.","Couldn’t send the message."],rate_limited:["طلبات كثيرة بسرعة. انتظر قليلًا.","Too many requests. Wait a moment."],not_found:["المحادثة غير موجودة.","Conversation not found."]};
@@ -83,7 +82,7 @@ async function send(pre){
  // Context chip: typed messages only.
  const ctx=pre==null?(window.__aiCtx||""):"";if(ctx)window.__aiCtx="";
  const wire=ctx?ctx+text:text;
- let tok="";try{const r=await madaSb.auth.getSession();tok=(r.data&&r.data.session&&r.data.session.access_token)||""}catch(e){}
+ let tok=await gt();
  if(!tok){toast(L(ERR.unauthorized[0],ERR.unauthorized[1]));return}
  A.draft="";A.busy=true;fx.send();
  A.msgs.push({role:"user",text,id:"aiU"+(++seq)});
@@ -151,7 +150,7 @@ document.addEventListener("click",e=>{
  else if(b.hasAttribute("data-ai-fb")){const[k,i]=b.dataset.aiFb.split(":");A.fb[i]=A.fb[i]===k?null:k;try{localStorage.setItem("madaAiFb",JSON.stringify(A.fb))}catch(e){}toast(L("شكرًا، حفظنا تقييمك على هذا الجهاز","Thanks, feedback saved on this device"));draw()}
  else if(b.hasAttribute("data-ai-copy")){const m=A.msgs[+b.dataset.aiCopy];if(m&&navigator.clipboard)navigator.clipboard.writeText(m.text).then(()=>toast(L("تم النسخ","Copied"))).catch(()=>toast(L("تعذر النسخ","Couldn’t copy")))}
 });
-document.addEventListener("input",e=>{const t=e.target;if(t&&t.id==="aiIn"){A.draft=t.value;const sb=document.querySelector("[data-ai-send]");if(sb)sb.disabled=!t.value.trim();t.style.height="auto";t.style.height=Math.min(t.scrollHeight,140)+"px"}});
+document.addEventListener("input",e=>{const t=e.target;if(t&&t.id==="aiIn"){A.draft=t.value;const sb=$("[data-ai-send]");if(sb)sb.disabled=!t.value.trim();t.style.height="auto";t.style.height=Math.min(t.scrollHeight,140)+"px"}});
 document.addEventListener("keydown",e=>{if(e.target&&e.target.id==="aiIn"&&e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
 window.madaAiSend=send;window.madaAiCtl={busy:()=>A.busy,abort:()=>{if(A.ctrl)A.ctrl.abort()},input:()=>document.getElementById("aiIn")};
 })();

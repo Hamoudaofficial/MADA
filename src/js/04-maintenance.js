@@ -17,7 +17,7 @@ function render(){
  var x=X[lg()],on=!!M.enabled&&!isAdmin&&!adminLogin&&(known||!hasSess);
  var h=document.documentElement;h.classList.toggle("maint-on",on);
  ["app","madaAuthModal"].forEach(function(i){var n=g(i);if(n){if(on)n.setAttribute("inert","");else n.removeAttribute("inert")}});
- var nv=document.querySelector("nav");if(nv){if(on)nv.setAttribute("inert","");else nv.removeAttribute("inert")}
+ var nv=$("nav");if(nv){if(on)nv.setAttribute("inert","");else nv.removeAttribute("inert")}
  clearInterval(tm);
  if(el.hidden===on)el.hidden=!on;
  if(!on)return;

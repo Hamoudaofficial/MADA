@@ -3,7 +3,7 @@
 const DOT='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
 const TRASH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
 const owners=new Map();let adm=null;
-const curPid=()=>{const x=document.querySelector("#sheet [data-xsend]");return x?x.dataset.xsend:""};
+const curPid=()=>{const x=$("#sheet [data-xsend]");return x?x.dataset.xsend:""};
 async function ownerOf(pid){
  if(owners.has(pid))return owners.get(pid);
  try{const {data}=await madaSb.from("posts").select("author_id").eq("id",pid).maybeSingle();const o=(data&&data.author_id)||"";owners.set(pid,o);return o}catch(e){return ""}
@@ -16,7 +16,7 @@ async function decorate(pid){
  const u=madaCurrentUser&&madaCurrentUser.id;if(!u||!pid)return;
  const [ow,ad]=await Promise.all([ownerOf(pid),isAdm(u)]);
  if(curPid()!==String(pid))return;
- document.querySelectorAll("#sheet .row[data-cid]").forEach(r=>{
+ $$("#sheet .row[data-cid]").forEach(r=>{
   if(r.querySelector(".cm-more"))return;
   if(r.dataset.user!==u&&ow!==u&&!ad)return;
   const b=document.createElement("button");b.type="button";b.className="cm-more";b.dataset.cdm="menu";
@@ -24,7 +24,7 @@ async function decorate(pid){
   b.innerHTML=DOT;r.appendChild(b);
  });
 }
-const closeMenu=()=>{document.querySelectorAll(".cm-menu").forEach(m=>{const b=m.parentElement&&m.parentElement.querySelector(".cm-more");if(b)b.setAttribute("aria-expanded","false");m.remove()})};
+const closeMenu=()=>{$$(".cm-menu").forEach(m=>{const b=m.parentElement&&m.parentElement.querySelector(".cm-more");if(b)b.setAttribute("aria-expanded","false");m.remove()})};
 function openMenu(btn){
  const row=btn.closest(".row[data-cid]");if(!row)return;
  const had=row.querySelector(".cm-menu");closeMenu();if(had)return;
@@ -62,12 +62,12 @@ async function del(row){
 }
 document.addEventListener("click",e=>{
  const t=e.target,m=t.closest&&t.closest("[data-cdm]");
- if(!m){if(document.querySelector(".cm-menu")&&!(t.closest&&t.closest(".cm-menu"))){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();closeMenu()}return}
+ if(!m){if($(".cm-menu")&&!(t.closest&&t.closest(".cm-menu"))){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();closeMenu()}return}
  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
  if(m.dataset.cdm==="menu")openMenu(m);
  else if(m.dataset.cdm==="del"){const row=m.closest(".row[data-cid]");closeMenu();if(row)del(row)}
 },true);
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.querySelector(".cm-menu")){e.stopPropagation();const b=document.querySelector(".cm-menu").parentElement.querySelector(".cm-more");closeMenu();if(b)b.focus()}},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$(".cm-menu")){e.stopPropagation();const b=$(".cm-menu").parentElement.querySelector(".cm-more");closeMenu();if(b)b.focus()}},true);
 document.addEventListener("mada:comments-appended",e=>{
  const pid=e.detail&&e.detail.pid;
  if(pid)decorate(pid).catch(()=>{});

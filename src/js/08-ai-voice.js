@@ -21,7 +21,7 @@ const inp=()=>window.madaAiCtl&&madaAiCtl.input();
 function paint(){
  const m=document.getElementById("aiMic");
  if(m){m.dataset.s=Z.st;m.setAttribute("aria-pressed",String(Z.st==="listening"));m.setAttribute("aria-label",micLabel())}
- const sp=Z.st==="speaking",v=document.querySelector("#aiVs [data-ai-voice]"),s=document.querySelector("#aiVs [data-ai-vstop]");
+ const sp=Z.st==="speaking",v=$("#aiVs [data-ai-voice]"),s=$("#aiVs [data-ai-vstop]");
  if(v)v.hidden=sp;if(s)s.hidden=!sp;
 }
 function opaint(){

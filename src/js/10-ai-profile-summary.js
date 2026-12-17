@@ -3,7 +3,7 @@
 const busy=new Set(),cache=new Map();
 const msg=c=>madaAiChip.err(c);
 async function ask(pid){
- let tk="";try{const r=await madaSb.auth.getSession();tk=(r.data&&r.data.session&&r.data.session.access_token)||""}catch(e){}
+ let tk=await gt();
  if(!tk)throw{code:"unauthorized"};
  const r=await fetch("/api/ai/psum",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tk},body:JSON.stringify({post_id:pid})});
  let j={};try{j=await r.json()}catch(e){}

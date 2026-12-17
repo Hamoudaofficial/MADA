@@ -16,7 +16,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener("focusout",e=>{const el=e.target;if(el&&el.matches&&el.matches(SEL))setTimeout(()=>{if(document.activeElement!==el)close()},150)});
 addEventListener("resize",()=>{cur&&pos(cur.el)});if(window.visualViewport)visualViewport.addEventListener("resize",()=>{cur&&pos(cur.el)});
 const known=new Map();let raf=0;
-function scan(){raf=0;if(typeof madaSb==="undefined"||!madaCurrentUser)return;const els=[...document.querySelectorAll(".mn0[data-mn]:not([data-mr])")];if(!els.length)return;const need=[...new Set(els.map(e=>e.dataset.mn).filter(n=>!known.has(n)))].slice(0,50);
+function scan(){raf=0;if(typeof madaSb==="undefined"||!madaCurrentUser)return;const els=[...$$(".mn0[data-mn]:not([data-mr])")];if(!els.length)return;const need=[...new Set(els.map(e=>e.dataset.mn).filter(n=>!known.has(n)))].slice(0,50);
 const paint=()=>{let left=0;els.forEach(e=>{if(!e.isConnected)return;const n=e.dataset.mn;if(!known.has(n)){left++;return}e.dataset.mr="1";const id=known.get(n);if(id){e.className="mn";e.dataset.user=id;e.setAttribute("role","link");e.tabIndex=0}});if(left&&!raf)raf=requestAnimationFrame(scan)};
 if(!need.length)return paint();
 madaSb.rpc("resolve_mentions",{names:need}).then(r=>{if(r.error)return;need.forEach(n=>known.set(n,0));(r.data||[]).forEach(x=>known.set(String(x.username).toLowerCase(),x.id));paint()},()=>{})}
