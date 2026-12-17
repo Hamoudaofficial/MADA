@@ -374,3 +374,49 @@ html[data-glass] .gsw[aria-checked=false]{background:color-mix(in srgb,var(--tx)
 .st-t small{font-size:.84rem}
 .st-sh{font-size:.82rem}
 .sub{font-size:.88rem}
+
+/* ===== زر الإنشاء: هوية مستقلة تمامًا عن زر AI (2026-12-17) =====
+   AI = كبسولة بنفسجية شفافة بأيقونة spark ونص AI.
+   الإنشاء = مربع مستدير بارز سماوي مصمت (لا تدرج/بنفسجي/توهج)
+   بأيقونة + بيضاء كبيرة؛ على سطح المكتب زر عريض بنص «إنشاء».
+   نفس المظهر مع الزجاج وبدونه وفي الفاتح والداكن. */
+html[data-glass] nav#nav button.add{
+  width:54px;height:54px;min-width:54px;min-height:54px;
+  margin:-20px auto 0;border-radius:18px;
+  background:#0a7286!important;color:#fff!important;
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:0 0 0 3px var(--bg),0 8px 18px rgba(0,0,0,.28);
+  display:grid;place-items:center;opacity:1;filter:none;
+  transition:transform .22s cubic-bezier(.2,1.4,.3,1),background .18s;
+}
+html[data-glass] nav#nav button.add .i{
+  width:28px;height:28px;color:#fff!important;stroke:#fff;stroke-width:2.6}
+html[data-glass] nav#nav button.add:active{transform:scale(.92)}
+html[data-glass] nav#nav button.add:focus-visible{
+  outline:3px solid var(--ds-cyan);outline-offset:3px}
+@media (hover:hover){
+  html[data-glass] nav#nav button.add:hover{background:#0b8199!important}
+}
+@media (min-width:900px){
+  html[data-glass] nav#nav button.add{
+    width:100%;height:auto;min-height:52px;margin:12px 0 0;
+    border-radius:16px;padding:12px 16px;
+    grid-auto-flow:column;justify-content:center;gap:8px;
+    font-size:1rem;font-weight:700;
+    box-shadow:0 6px 16px rgba(0,0,0,.24)}
+  html[data-glass] nav#nav button.add .i{width:22px;height:22px}
+  html[data-glass] nav#nav button.add::after{
+    content:attr(aria-label);color:#fff!important;font-size:1rem}
+  /* AI يبقى كبسولة بنفسجية مميزة فوقه */
+  #aiFab{border-radius:999px}
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-glass] nav#nav button.add{transition:none}
+  html[data-glass] nav#nav button.add:active{transform:none}
+}
+@media (forced-colors:active){
+  html[data-glass] nav#nav button.add{
+    background:ButtonFace!important;color:ButtonText!important;
+    border:1px solid ButtonText;box-shadow:none}
+  html[data-glass] nav#nav button.add .i{color:ButtonText!important;stroke:ButtonText}
+}

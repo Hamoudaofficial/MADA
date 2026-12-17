@@ -199,6 +199,9 @@ try {
   ok(core.includes("if(!gestured)return") && core.includes("gestured=1"), "long video player only plays after explicit user gesture");
   ok(lg.includes('html[data-glass="off"][data-theme] nav#nav button.add'), "desktop sidebar create button contrast covered with glass off");
   ok(lg.includes('html[data-glass="on"] nav#nav button.add'), "create button vivid with glass on too");
+  ok(lg.includes("html[data-glass] nav#nav button.add{") && lg.includes("background:#0a7286!important") && lg.includes("border-radius:18px"), "create button: solid cyan rounded square, distinct from violet AI capsule");
+  ok(lg.includes("width:54px;height:54px") && lg.includes("margin:-20px auto 0"), "create button raised 54px touch target on mobile");
+  ok(!/button\.add\{[^}]*linear-gradient/.test(lg.slice(lg.lastIndexOf("زر الإنشاء: هوية مستقلة"))), "create button has no gradient or violet glow");
 }
 
 
