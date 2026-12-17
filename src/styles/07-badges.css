@@ -1,0 +1,4 @@
+
+.nbdg{position:absolute;top:2px;inset-inline-end:2px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:var(--red);color:#fff;font:700 .62rem/17px system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--bg);pointer-events:none}
+nav .nbdg{top:-5px;inset-inline-end:auto;left:calc(50% + 3px)}
+.nbp{animation:nbp .35s ease}@keyframes nbp{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}

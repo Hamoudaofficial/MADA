@@ -1,0 +1,39 @@
+
+.ai-mic{background:var(--card2);color:var(--tx);border:1px solid color-mix(in srgb,#6366f1 35%,var(--line));box-shadow:none}
+.ai-mic svg,.aiv-b svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ai-mic[data-s="listening"]{background:linear-gradient(135deg,#22d3ee,#6366f1 60%,#d946ef);color:#fff;border-color:transparent;animation:aiMicPulse 1.4s ease-in-out infinite}
+.ai-mic[data-s="thinking"],.ai-mic[data-s="speaking"]{border-color:#818cf8}
+@keyframes aiMicPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.ai-vs{display:flex;justify-content:center;gap:8px;margin-top:8px}
+.aiv{position:fixed;inset:0;z-index:2147482000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;padding-top:max(24px,env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom));background:var(--bg);color:var(--tx);text-align:center}
+.aiv-bg{position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 50% at 50% 38%,color-mix(in srgb,#6366f1 26%,transparent),transparent 70%),radial-gradient(40% 35% at 18% 82%,color-mix(in srgb,#22d3ee 16%,transparent),transparent 70%),radial-gradient(40% 35% at 86% 76%,color-mix(in srgb,#d946ef 14%,transparent),transparent 70%)}
+.aiv>*{position:relative}.aiv>.aiv-bg{position:absolute}
+.aiv-orb{width:200px;height:200px;display:grid;place-items:center}
+.aiv-orb b,.aiv-orb i{position:absolute;inset:34px;border-radius:50%}
+.aiv-orb b{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),transparent 42%),linear-gradient(135deg,#22d3ee,#6366f1 55%,#d946ef);box-shadow:0 0 60px color-mix(in srgb,#6366f1 55%,transparent);transition:opacity .3s}
+.aiv-orb i{border:2px solid color-mix(in srgb,#818cf8 60%,transparent);opacity:0}
+.aiv[data-s="idle"] .aiv-orb b{opacity:.65}
+.aiv[data-s="listening"] .aiv-orb b{animation:aivBreath 1.6s ease-in-out infinite}
+.aiv[data-s="listening"] .aiv-orb i{animation:aivRing 2s ease-out infinite}
+.aiv[data-s="listening"] .aiv-orb i:nth-of-type(2){animation-delay:1s}
+.aiv[data-s="thinking"] .aiv-orb{animation:aivSpin 5s linear infinite}
+.aiv[data-s="thinking"] .aiv-orb b{animation:aivThink 1.1s ease-in-out infinite alternate}
+.aiv[data-s="speaking"] .aiv-orb b{animation:aivTalk .75s ease-in-out infinite alternate}
+.aiv[data-s="speaking"] .aiv-orb i{animation:aivRing 1.1s ease-out infinite}
+.aiv[data-s="speaking"] .aiv-orb i:nth-of-type(2){animation-delay:.55s}
+@keyframes aivBreath{0%,100%{transform:scale(.94)}50%{transform:scale(1.06)}}
+@keyframes aivRing{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.9);opacity:0}}
+@keyframes aivThink{from{transform:scale(.88);opacity:.7}to{transform:scale(1);opacity:1}}
+@keyframes aivSpin{to{transform:rotate(360deg)}}
+@keyframes aivTalk{0%{transform:scale(.92)}50%{transform:scale(1.12)}100%{transform:scale(.98)}}
+.aiv-st{margin:0;font-size:1.05rem;font-weight:600}
+.aiv-cap{margin:0;max-width:520px;min-height:3.4em;color:var(--mut);font-size:.95rem;line-height:1.7;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.aiv-act{display:flex;gap:24px;align-items:center}
+.aiv-b{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--card2);color:var(--tx);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.aiv-b:active{transform:scale(.94)}
+.aiv-mic[aria-pressed="true"]{background:linear-gradient(135deg,#22d3ee,#6366f1 60%,#d946ef);color:#fff;border-color:transparent}
+.aiv-end{background:var(--red);color:#fff;border-color:transparent}
+.aiv-alt{display:flex;gap:8px;justify-content:center;min-height:32px}
+.aiv-b:focus-visible,.aiv .ai-chip:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+html[data-glass="on"] .aiv-b:not(.aiv-end){background:var(--lq-hl),var(--lq-fill);border-color:var(--lq-bd);box-shadow:var(--lq-rim)}
+@media (prefers-reduced-motion:reduce){.ai-mic[data-s="listening"],.aiv-orb,.aiv-orb b,.aiv-orb i{animation:none!important}.aiv[data-s="listening"] .aiv-orb i:first-of-type{opacity:.8}.aiv[data-s="speaking"] .aiv-orb i{opacity:.5}.aiv[data-s="thinking"] .aiv-orb b{opacity:.75}}

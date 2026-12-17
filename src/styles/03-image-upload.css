@@ -1,0 +1,26 @@
+
+.mbadge{display:inline-grid;place-items:center;vertical-align:middle}
+.mbadge .mlogo{width:20px;height:20px;overflow:visible}
+.mbadge .mlogo.run{animation:none}
+.mbadge .mlogo.run .ms,.mbadge .mlogo.run .mdot{animation-duration:3.2s}
+.big .mlogo{width:72px;height:72px}
+.imgup{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--media-bg) 72%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.iu-box{width:min(100%,420px);max-height:100%;overflow:auto;display:grid;gap:12px;justify-items:center;padding:18px;border:1px solid var(--line);border-radius:28px;background:var(--card);color:var(--tx);text-align:center}
+.iu-stage{position:relative;overflow:hidden;border-radius:14px;background:var(--card2);touch-action:none}
+.iu-stage canvas{display:block;cursor:grab;touch-action:none}
+.iu-stage.round::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px color-mix(in srgb,var(--media-bg) 55%,transparent);outline:2px solid var(--gold);outline-offset:-2px;pointer-events:none}
+.iu-z{width:min(100%,340px);accent-color:var(--gold)}
+.upr{position:relative;width:min(100%,340px);display:grid;place-items:center;margin:4px auto}
+.upr-pv{background:center/cover var(--card2)}
+.upr.r1{height:132px}.upr.r1 .upr-pv{width:96px;height:96px;border-radius:50%}
+.upr.r3 .upr-pv{width:100%;aspect-ratio:3/1;border-radius:14px}
+.upr-ring{position:absolute;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--media-bg) 50%,transparent)}
+.upr.r1 .upr-ring{width:120px;height:120px}.upr.r3 .upr-ring{width:96px;height:96px}
+.upr-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.upr-ring circle{fill:none;stroke-width:6}.upr-ring .t{stroke:color-mix(in srgb,var(--on-media) 22%,transparent)}
+.upr-ring .p{stroke:var(--lg-b);stroke-linecap:round;transition:stroke-dashoffset .15s linear}
+.upr-n{position:relative;font:700 1.05rem/1 system-ui,sans-serif;color:var(--on-media);unicode-bidi:plaintext}
+.upr.is-ok .p{stroke:var(--ok)}.upr.is-ok .upr-n{color:var(--ok);font-size:1.8rem}
+.upr.is-err .p{stroke:var(--red)}.upr.is-err .upr-n{color:var(--red);font-size:1.8rem}
+.upr-m{min-height:1.2em;margin:0}.upr-a{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){.upr-ring .p{transition:none}}

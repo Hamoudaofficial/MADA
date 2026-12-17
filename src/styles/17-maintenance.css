@@ -1,0 +1,27 @@
+
+#madaMaint{position:fixed;inset:0;z-index:9990;display:flex;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 55%,transparent);-webkit-backdrop-filter:blur(28px) saturate(1.6);backdrop-filter:blur(28px) saturate(1.6);color:var(--tx);overflow:hidden;font-family:inherit;animation:mmIn .5s cubic-bezier(.2,.8,.2,1)}
+#madaMaint[hidden]{display:none}
+@keyframes mmIn{from{opacity:0}}
+#madaMaint .mm-bl{position:absolute;width:340px;height:340px;border-radius:50%;filter:blur(70px);opacity:.45;pointer-events:none;animation:mmF 16s ease-in-out infinite alternate}
+#madaMaint .b1{background:radial-gradient(circle,var(--lg-c),transparent 70%);top:-110px;inset-inline-start:-110px}
+#madaMaint .b2{background:radial-gradient(circle,var(--lg-b),transparent 70%);bottom:-110px;inset-inline-end:-110px;animation-delay:-6s}
+@keyframes mmF{to{transform:translate3d(40px,-48px,0) scale(1.15)}}
+#madaMaint .mm-card{position:relative;width:100%;max-width:380px;padding:30px 24px 24px;border-radius:36px;text-align:center;background:var(--lq-hl,none),var(--lq-fill,var(--card2));border:1px solid var(--lq-bd,var(--line));box-shadow:var(--lq-rim,none),var(--lq-drop,none);-webkit-backdrop-filter:var(--lq-blur,none);backdrop-filter:var(--lq-blur,none)}
+#madaMaint .mm-logo{display:grid;place-items:center;margin-bottom:10px}#madaMaint .mm-logo .mlogo{width:96px}
+#madaMaint h2{font-size:1.3rem;font-weight:600;margin:6px 0 8px;color:var(--tx)}
+#madaMaint p{color:var(--mut);font-size:.95rem;line-height:1.7;margin:0 0 4px;white-space:pre-line;overflow-wrap:anywhere}
+#madaMaint .mm-cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 4px}
+#madaMaint .mm-cd[hidden]{display:none}
+#madaMaint .mm-cd div{background:color-mix(in srgb,var(--tx) 8%,transparent);border:1px solid var(--line);border-radius:16px;padding:10px 4px}
+#madaMaint .mm-cd b{display:block;font-size:1.35rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--tx)}
+#madaMaint .mm-cd small{display:block;font-size:.72rem;color:var(--mut)}
+#madaMaint .mm-eta{display:block;font-size:.8rem;color:var(--mut);margin-top:10px}
+#madaMaint .mm-btn{margin-top:16px;min-height:46px;padding:0 28px;border-radius:999px;background:var(--tx);color:var(--bg);font-weight:600;font-size:.95rem}
+#madaMaint .mm-btn:disabled{opacity:.55}
+#madaMaint .mm-s{display:block;min-height:1.4em;margin-top:8px;font-size:.8rem;color:var(--mut)}
+#madaMaint .mm-adm{margin-top:6px;color:var(--mut);font-size:.8rem;text-decoration:underline;padding:6px 10px}
+#madaMaint .mm-adm[hidden]{display:none}
+html[data-glass="off"] #madaMaint{background:var(--bg)}
+html[data-glass="off"] #madaMaint .mm-bl{display:none}
+html[data-glass="off"] #madaMaint .mm-card{background:var(--card2);border:1px solid var(--line);box-shadow:none}
+@media (prefers-reduced-motion:reduce){#madaMaint,#madaMaint .mm-bl{animation:none}}

@@ -1,0 +1,8 @@
+
+.gsw{width:46px;height:28px;border-radius:999px;border:1px solid var(--line);background:var(--card2);position:relative;flex:none;padding:0}.gsw i{position:absolute;top:2px;inset-inline-start:2px;width:22px;height:22px;border-radius:50%;background:var(--mut);transition:inset-inline-start .2s,background .2s}.gsw[aria-checked=true]{background:var(--gold);border-color:var(--gold)}.gsw[aria-checked=true] i{inset-inline-start:20px;background:var(--on-accent)}
+html[data-glass="off"]{--gl-bg:var(--card2);--gl-bd:var(--line);--gl-hi:var(--line);--gl-sh:none;--gl-blur:0px;--gl-solid:var(--card2);--lq-hl:none;--lq-fill:var(--card2);--lq-bd:var(--line);--lq-rim:none;--lq-drop:none}
+html[data-glass="off"] *,html[data-glass="off"] ::before,html[data-glass="off"] ::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-glass="off"] :is(nav,.sh,.ib,.cbar,.pm,.au,#mepk,#mptr,.pf-sec,.ch-h,.cf-b,.gb,.ep-card,.ep-foot,.sx-m,.sx-c,.cp-seg,.cp .note,.cp .ta,.cp .btn,.cp-acts,.cp-acts .btn,.cp-card,.msec,.mc,#app .cb,#app .cbar textarea,.tabs,.sr,#toast,.lp-pk,.cover .eb,.vp-big,.mlb button,#madaOff .gl,#madaOff .st,#madaOff .core){background:var(--card2)!important;box-shadow:none!important;border:1px solid var(--line)}
+html[data-glass="off"] :is(.mlb-bg,#madaOff){background:var(--bg)!important}
+html[data-glass="off"] nav .add{background:var(--card)!important}
+html[data-glass="off"] :is(nav::before,.msec::after){display:none!important}

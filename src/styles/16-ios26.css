@@ -1,0 +1,73 @@
+
+/* iOS 26 tokens */
+:root{--blue:#0A84FF;--green:#30D158;--red:#FF453A;--gold:var(--blue);--ic-sw:1.6}
+:root,:root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--card2:#2c2c2e;--line:rgba(84,84,88,.5);--tx:#fff;--mut:rgba(235,235,245,.62);--gl-solid:rgba(28,28,30,.96);--sh-card:none}
+:root[data-theme="light"]{--blue:#007AFF;--green:#34C759;--red:#FF3B30;--gold:var(--blue);--bg:#f2f2f7;--card:#fff;--card2:#fff;--line:rgba(60,60,67,.16);--tx:#000;--mut:rgba(60,60,67,.66);--gl-solid:rgba(255,255,255,.96);--sh-card:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05)}
+.post{background:var(--card);border-color:transparent;box-shadow:var(--sh-card)}
+.btn{background:var(--blue);color:var(--on-accent)}
+.pill.on{color:var(--red)}.pill.on .i{fill:var(--red)}
+/* glass tokens: edge reflection + thin inner border + soft shadow, no glow */
+html[data-glass="on"]{--lq-hl:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 36%);--lq-fill:linear-gradient(rgba(120,120,128,.24),rgba(120,120,128,.24));--lq-bd:rgba(255,255,255,.14);--lq-rim:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 .5px rgba(255,255,255,.14);--lq-drop:0 8px 24px rgba(0,0,0,.4);--lq-blur:blur(22px) saturate(1.8)}
+html[data-glass="on"][data-theme="light"]{--lq-hl:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0) 40%);--lq-fill:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.55));--lq-bd:rgba(255,255,255,.7);--lq-rim:inset 0 1px 0 #fff,inset 0 0 0 .5px rgba(255,255,255,.6),0 0 0 .5px rgba(60,60,67,.1);--lq-drop:0 8px 24px rgba(60,60,67,.16),0 1px 3px rgba(60,60,67,.08)}
+html[data-glass="on"][data-theme] nav,html[data-glass="on"][data-theme] nav .add{background:var(--lq-hl),var(--lq-fill);box-shadow:var(--lq-rim),var(--lq-drop);-webkit-backdrop-filter:var(--lq-blur);backdrop-filter:var(--lq-blur)}
+html[data-glass="on"][data-theme] nav .add{border:1px solid var(--lq-bd)}
+html[data-glass="on"][data-theme="light"] .ta{background-color:rgba(120,120,128,.12)}
+@media not (prefers-reduced-transparency:reduce){html[data-glass="on"][data-refract] :is(nav,.tabs,#toast){-webkit-backdrop-filter:url(#mada-refract) var(--lq-blur);backdrop-filter:url(#mada-refract) var(--lq-blur)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html[data-glass="on"][data-theme] nav,html[data-glass="on"][data-theme] nav .add{background:var(--gl-solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-transparency:reduce){html[data-glass="on"][data-theme] nav,html[data-glass="on"][data-theme] nav .add{background:var(--gl-solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* icons: one weight everywhere */
+.i{stroke-width:var(--ic-sw);stroke-linecap:round;stroke-linejoin:round}
+nav button .i,nav button[aria-current=page] .i{stroke-width:var(--ic-sw);filter:none;transform:none}
+nav button[aria-current=page] .i{fill:currentColor}
+/* GlassNav */
+.tabs.gn,[role="tablist"].gn{position:relative}.tabs.gn{overflow:clip}
+.gn>button{position:relative;z-index:1;transition:color .2s}
+.gn>button[aria-selected="true"],.gn>button[aria-current="page"]{color:var(--blue)}
+html[data-glass] .gn>button[aria-selected="true"]{background:none!important;box-shadow:none!important}
+.gn-b{position:absolute;inset-block:var(--gn-y,4px);left:0;width:0;z-index:0;border-radius:999px;pointer-events:none;transform-origin:0 50%;opacity:0}
+nav .gn-b{--gn-y:6px}
+.gn-b.mv{will-change:transform}
+html[data-glass="on"] .gn-b{background:linear-gradient(180deg,color-mix(in srgb,var(--on-media) 26%,transparent),color-mix(in srgb,var(--on-media) 8%,transparent));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--on-media) 65%,transparent),inset 0 0 0 .5px color-mix(in srgb,var(--on-media) 30%,transparent),0 3px 10px color-mix(in srgb,var(--media-bg) 22%,transparent)}
+html[data-glass="on"][data-theme="light"] .gn-b{background:linear-gradient(180deg,var(--on-media),color-mix(in srgb,var(--on-media) 55%,transparent));box-shadow:inset 0 1px 0 var(--on-media),0 0 0 .5px color-mix(in srgb,var(--tx) 10%,transparent),0 3px 10px color-mix(in srgb,var(--tx) 16%,transparent)}
+html[data-glass="off"] .gn-b{background:color-mix(in srgb,var(--tx) 10%,transparent);box-shadow:none}
+.gp-fx{position:fixed;z-index:2147483000;margin:0;pointer-events:none;opacity:0;transform-origin:50% 50%;will-change:transform,opacity;background:none;border:0;box-shadow:none}
+html[data-glass="on"] .gp-fx{background:linear-gradient(180deg,color-mix(in srgb,var(--on-media) 24%,transparent),color-mix(in srgb,var(--on-media) 6%,transparent));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--on-media) 55%,transparent),inset 0 0 0 .5px color-mix(in srgb,var(--on-media) 30%,transparent),0 3px 10px color-mix(in srgb,var(--media-bg) 20%,transparent)}
+html[data-glass="on"][data-theme="light"] .gp-fx{background:linear-gradient(180deg,color-mix(in srgb,var(--on-media) 55%,transparent),color-mix(in srgb,var(--on-media) 20%,transparent));box-shadow:inset 0 1px 0 var(--on-media),0 0 0 .5px color-mix(in srgb,var(--tx) 10%,transparent),0 3px 10px color-mix(in srgb,var(--tx) 16%,transparent)}
+html[data-glass="off"] .gp-fx{display:none!important}
+@media(min-width:900px){nav .gn-b{display:none}}
+html[data-glass="off"] .cover .eb{color:var(--tx)}
+/* wallet: follows theme */
+.wsheet{--tx:unset;--mut:unset;--line:unset;--card:unset;--card2:unset;background:var(--bg);box-shadow:0 -1px 0 var(--line)}
+.wbal small{color:var(--blue)}
+.as{background:color-mix(in srgb,var(--tx) 8%,transparent);color:var(--tx)}
+/* reels: controls sit on video, same look in every theme */
+html[data-glass="off"] .rtop .ib:not(#_x){background:color-mix(in srgb,var(--media-bg) 50%,transparent)!important;color:var(--on-media)!important;border-color:color-mix(in srgb,var(--on-media) 25%,transparent)!important}
+html[data-glass="on"] .rtop .ib:not(#_x){color:var(--on-media)}
+/* video player: overlay controls stay dark glass + white icon in every theme */
+html[data-glass] .vpl .vp-big:not(#_x){background:color-mix(in srgb,var(--media-bg) 55%,transparent)!important;color:var(--on-media)!important;border:1px solid color-mix(in srgb,var(--on-media) 25%,transparent)!important;box-shadow:none!important}
+html[data-glass] .vpl .vp-big svg{fill:var(--on-media);stroke:none}
+/* follow button: small rounded rectangle, plus -> check morph */
+.fol.fol-plus{width:34px;height:24px;border-radius:9px;color:var(--on-accent);background:var(--blue);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--on-media) 35%,transparent),0 2px 8px color-mix(in srgb,var(--blue) 35%,transparent);transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .35s,background-color .3s,width .4s,margin .4s}
+.fol-plus:active{transform:scale(.92)}
+.fol-plus .fi{transition:transform .5s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+.fol-plus .fi .i{width:16px;height:16px;stroke-width:2.2}
+.fol-plus .fi.c{opacity:1;transform:none}
+.fol-plus .fi.c .i{stroke-dasharray:30;stroke-dashoffset:30;transition:stroke-dashoffset .35s ease .12s}
+.fol-plus.ok{background:var(--green);transform:none;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--on-media) 35%,transparent),0 2px 8px color-mix(in srgb,var(--green) 35%,transparent);animation:folpop .5s cubic-bezier(.34,1.56,.64,1)}
+.fol-plus.ok .fi.p{opacity:0;transform:rotate(135deg) scale(.3)}
+.fol-plus.ok .fi.c .i{stroke-dashoffset:0}
+.fol-plus.gone{transform:scale(0)}
+.rl .fol-plus.rl-fp{border-radius:7px}
+@keyframes folpop{50%{transform:scale(1.14)}}
+/* reels: controls sit on video, so always dark glass + white icons */
+.rtop{--lq-hl:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 40%);--lq-fill:linear-gradient(rgba(0,0,0,.38),rgba(0,0,0,.38));--lq-bd:rgba(255,255,255,.22);--lq-rim:inset 0 1px 0 rgba(255,255,255,.35)}
+.rtop .ib{color:var(--on-media);background-color:color-mix(in srgb,var(--media-bg) 38%,transparent);border-color:color-mix(in srgb,var(--on-media) 22%,transparent)}
+html[data-glass="off"] .rtop .ib{background:color-mix(in srgb,var(--media-bg) 50%,transparent)!important;color:var(--on-media);border-color:color-mix(in srgb,var(--on-media) 25%,transparent)!important}
+.wsheet .row .as .i{color:var(--blue)}
+
+
+
+
+
+
