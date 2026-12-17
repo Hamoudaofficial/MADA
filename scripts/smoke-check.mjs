@@ -178,7 +178,12 @@ ok(core.includes('data-go="reels" aria-label="${L("الفيديوهات القص
 ok(core.includes("madaRLFallback") && core.includes('from("posts")') && core.includes('k!=="file"&&k!=="hls"'), "reels fall back to eligible direct-link video posts when RPC is empty/filtered");
 ok(core.includes("rl-empty") && core.includes('data-go="create"') && read("src/styles/28-liquid-glass.css").includes(".rl-empty{"), "reels empty state is designed with create/home actions, not a black screen");
 ok(core.includes("rl-err") && core.includes("فتح الرابط الأصلي"), "reel playback error offers retry and original link");
-ok(core.includes("seenPost") && core.includes("madaRLRender(rows);madaRLFallback()") && !core.includes("if(R.fb||R.items.length"), "reels merge RPC and fallback sources deduped, not fallback-only-when-empty");
+ok(core.includes("fbCur") && core.includes("fbDone") && core.includes("rows.length<12") && core.includes("created_at.lt.${R.fbCur.created_at}"), "reels fallback keyset-paginates public posts until enough videos, not one 60-post scan");
+ok(core.includes('x.post_id+"|"') && core.includes("id:n?p.id") && core.includes("p.media_urls"), "reels dedupe by post+src: same link in different posts and multiple videos per post all show");
+ok(core.includes("if(R.done)return madaRLFallback()") && core.includes("i>=ss.length-3)madaRLPage()"), "reels keep loading more near the end after RPC is exhausted");
+ok(!core.includes("code===4)madaRLBad") && core.includes("()=>madaRLRetryBtn(s)"), "reel playback error shows retry, never deletes the slide");
+ok(core.includes("R.navTo=i") && core.includes("R.navUntil") && core.includes("scrollTop-tsi*R.sc.clientHeight"), "reel navigation steps one slide from current index with transition lock, no double-step on swipe");
+ok(core.includes("madaRLFallback().then") && read("src/styles/28-liquid-glass.css").includes("radial-gradient(120% 80% at 50% 0%"), "failed reel is skipped/refilled and slides have a designed cover backdrop, not bare black");
 ok(core.includes("madaRLGo") && core.includes('addEventListener("wheel"') && core.includes('"ArrowDown"') && core.includes("touchend") && core.includes('addEventListener("scroll"'), "reels navigate by wheel, arrows, swipe and scroll-snap");
 ok(core.includes("rl-bg") && core.includes('classList.toggle("wide"') && glass28rl(), "wide reels get blurred extended backdrop");
 function glass28rl(){return read("src/styles/28-liquid-glass.css").includes(".rl.wide .rl-bg{opacity:1}")}
@@ -243,8 +248,8 @@ try {
   ok(!ai.includes("window.madaCurrentUser") && ai.includes('typeof madaCurrentUser'), "AI fab reads let-global user, not window");
   ok(core.includes("if(!gestured)return") && core.includes("gestured=1"), "long video player only plays after explicit user gesture");
   const canon = lg.slice(lg.lastIndexOf("زرّا الذكاء والنشر: مصدر واحد أخير"));
-  ok(canon.includes("background:#0e9db8!important") && canon.includes("border-radius:19px") && canon.includes("width:56px;height:56px") && canon.includes("margin:-18px auto 0"), "create button: raised 56px solid-cyan rounded square, distinct from violet AI capsule");
-  ok(canon.includes("header #aiFab{") && canon.includes("min-width:64px;height:44px") && canon.includes("var(--ds-violet) 26%"), "mobile AI capsule is a clear 44px violet pill in the top header");
+  ok(canon.includes("background:#0e9db8!important") && canon.includes("border-radius:16px") && canon.includes("width:48px;height:48px") && canon.includes("margin:0 auto") && !canon.includes("margin:-"), "create button: 48px solid-cyan square inside the bar, aligned, no protrusion");
+  ok(canon.includes("header #aiFab{") && canon.includes("min-width:52px;height:36px") && canon.includes("var(--ds-violet) 22%"), "mobile AI capsule is a slim 36px violet pill in the top header");
   ok(!/button\.add\{[^}]*linear-gradient/.test(canon), "create button has no gradient or violet glow");
   const early = ["01-base.css","11-glass-2026.css","15-glass-off.css","16-ios26.css","20-ai.css"].map(f=>read("src/styles/"+f)).join("");
   ok(!early.includes("#aiFab") && !/nav \.add/.test(early), "no stale AI/create rules in earlier layers override the canonical source");
@@ -353,10 +358,10 @@ try {
     "mobile AI capsule sits in top header beside search, desktop in sidebar");
   ok(lgCss.includes("nav#nav{grid-template-columns:repeat(5,minmax(0,1fr))}"),
     "mobile bottom bar is five equal columns with no AI item");
-  ok(lgCss.includes("header #aiFab{") && lgCss.includes("min-width:64px;height:44px")
-    && lgCss.includes("header #aiFab svg{width:19px;height:19px")
+  ok(lgCss.includes("header #aiFab{") && lgCss.includes("min-width:52px;height:36px")
+    && lgCss.includes("header #aiFab svg{width:16px;height:16px")
     && !lgCss.includes("header #aiFab .ai-fab-s{display:none}"),
-    "mobile AI capsule is a clear violet 44px pill with AI text, even on narrow screens");
+    "mobile AI capsule is a slim violet 36px pill with AI text, even on narrow screens");
   let colsOk = true;
   for (let vw = 320; vw <= 430; vw += 5) {
     const col = (vw - 24 - 2) / 5; // bar inset 12px each side + 1px borders
@@ -613,8 +618,8 @@ try {
   const layer = lg.slice(lg.indexOf("تناسق صفحة الذكاء على الهاتف"));
   ok(layer.includes("grid-template-columns:repeat(5,minmax(0,1fr));padding-inline:6px")
     && layer.includes("justify-self:center;align-self:center")
-    && layer.includes("width:56px;height:56px;min-width:56px;min-height:56px"),
-    "center create button is geometrically centered in equal 5-column bar, 56px touch target");
+    && layer.includes("width:48px;height:48px;min-width:48px;min-height:48px") && layer.includes("margin:0 auto"),
+    "center create button is geometrically centered inside equal 5-column bar, aligned with neighbours");
   ok(layer.includes(".ai-h .sb-cost{display:none}") && layer.includes(".ai-h .sb-mw{flex:0 1 auto;min-width:0}")
     && layer.includes(".ai-h .ib,.ai-h .ai-vs .ai-chip{width:44px;height:44px"),
     "AI header: short unclipped balance capsule, deduction status in details, 44px back/AI buttons");

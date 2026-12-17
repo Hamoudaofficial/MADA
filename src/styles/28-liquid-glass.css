@@ -619,7 +619,7 @@ img,video,iframe{max-width:100%}
 body.in-reels nav#nav{opacity:0!important;visibility:hidden;pointer-events:none!important;transform:translateY(28px)}
 @media(min-width:900px){body.in-reels nav#nav{transform:translateX(28px)}}
 .rls-s{scroll-snap-type:y mandatory;outline:none}
-.rl{height:100%;min-height:100%;scroll-snap-align:start;scroll-snap-stop:always}
+.rl{height:100%;min-height:100%;scroll-snap-align:start;scroll-snap-stop:always;background:radial-gradient(120% 80% at 50% 0%,color-mix(in srgb,var(--ds-cyan,#35c4d8) 15%,transparent),transparent 60%),#05070a}
 .rl video{position:relative;z-index:1}
 .rl .rl-bg{position:absolute;inset:-12%;width:124%;height:124%;object-fit:cover;filter:blur(48px) brightness(.55) saturate(1.25);opacity:0;pointer-events:none;z-index:0}
 .rl.wide .rl-bg{opacity:1}
@@ -1012,7 +1012,7 @@ html[data-glass="on"] .sb-meter{background:color-mix(in srgb,var(--card) 82%,tra
 
 /* ===== زرّا الذكاء والنشر: مصدر واحد أخير (2026-12-17) =====
    الذكاء = كبسولة بنفسجية واضحة في الشريط العلوي هاتفًا (ليس سفليًا).
-   النشر = مربع مستدير سماوي مصمت بارز في منتصف الشريط السفلي.
+   النشر = مربع مستدير سماوي مصمت داخل الشريط السفلي بمحاذاة أزراره دون بروز.
    حُذفت قواعدهما المتعارضة من الطبقات السابقة بدل تكديس طبقة جديدة. */
 #aiFab{cursor:pointer;-webkit-tap-highlight-color:transparent;
   transition:transform .16s ease,background .16s ease,border-color .16s ease}
@@ -1022,13 +1022,13 @@ html[data-glass="on"] .sb-meter{background:color-mix(in srgb,var(--card) 82%,tra
 @media(max-width:899px){
   nav#nav{grid-template-columns:repeat(5,minmax(0,1fr))}
   header{gap:6px}header h1{min-width:0}
-  header #aiFab{display:inline-flex;align-items:center;justify-content:center;gap:6px;
-    flex:none;min-width:64px;height:44px;min-height:44px;margin:0;padding:0 13px;
-    border-radius:999px;border:1.5px solid color-mix(in srgb,var(--ds-violet) 62%,var(--line));
-    background:color-mix(in srgb,var(--ds-violet) 26%,var(--card))!important;
-    color:var(--tx);font-size:.86rem;font-weight:800;line-height:1;letter-spacing:.02em;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 12px rgba(0,0,0,.18)}
-  header #aiFab svg{width:19px;height:19px;flex:none;color:var(--ds-violet)}
+  header #aiFab{display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    flex:none;min-width:52px;height:36px;min-height:36px;margin:0;padding:0 10px;
+    border-radius:999px;border:1px solid color-mix(in srgb,var(--ds-violet) 55%,var(--line));
+    background:color-mix(in srgb,var(--ds-violet) 22%,var(--card))!important;
+    color:var(--tx);font-size:.78rem;font-weight:750;line-height:1;letter-spacing:.02em;
+    box-shadow:none}
+  header #aiFab svg{width:16px;height:16px;flex:none;color:var(--ds-violet)}
   :root[data-theme="light"] header #aiFab{color:var(--ds-violet-deep);
     background:color-mix(in srgb,var(--ds-violet) 18%,#fff)!important}
   :root[data-theme="light"] header #aiFab svg{color:var(--ds-violet-deep)}
@@ -1036,7 +1036,7 @@ html[data-glass="on"] .sb-meter{background:color-mix(in srgb,var(--card) 82%,tra
   header #aiFab[aria-current="page"]{border-color:var(--ds-violet);
     background:color-mix(in srgb,var(--ds-violet) 38%,var(--card))!important}
 }
-@media(max-width:380px){header h1{font-size:1.12rem}header #aiFab{min-width:60px;padding:0 11px}}
+@media(max-width:380px){header h1{font-size:1.12rem}header #aiFab{min-width:48px;padding:0 8px}}
 @media(min-width:900px){
   nav#nav #aiFab{order:8;display:flex;align-items:center;gap:12px;width:100%;
     min-height:52px;margin:0;padding:10px 14px;border-radius:16px;
@@ -1051,13 +1051,13 @@ html[data-glass="on"] .sb-meter{background:color-mix(in srgb,var(--card) 82%,tra
     background:color-mix(in srgb,var(--ds-violet) 32%,var(--card))!important}
 }
 html[data-glass] nav#nav>button.add{justify-self:center;align-self:center;
-  display:grid;place-items:center;width:56px;height:56px;min-width:56px;min-height:56px;
-  margin:-18px auto 0;padding:0;border-radius:19px;
+  display:grid;place-items:center;width:48px;height:48px;min-width:48px;min-height:48px;
+  margin:0 auto;padding:0;border-radius:16px;
   background:#0e9db8!important;color:#fff!important;opacity:1;filter:none;
-  border:1.5px solid rgba(255,255,255,.4);
-  box-shadow:0 0 0 3px var(--bg),0 8px 18px rgba(0,0,0,.3);
+  border:1px solid rgba(255,255,255,.35);
+  box-shadow:0 4px 12px rgba(0,0,0,.22);
   transition:transform .18s ease,background .16s ease}
-html[data-glass] nav#nav>button.add .i{width:30px;height:30px;
+html[data-glass] nav#nav>button.add .i{width:26px;height:26px;
   color:#fff!important;stroke:#fff;stroke-width:2.7}
 html[data-glass] nav#nav>button.add:active{transform:scale(.93)}
 html[data-glass] nav#nav>button.add:focus-visible{outline:3px solid var(--ds-cyan);outline-offset:3px}
@@ -1074,7 +1074,7 @@ html[data-glass] nav#nav>button.add:focus-visible{outline:3px solid var(--ds-cya
   html[data-glass] nav#nav>button.add::after{content:attr(aria-label);color:#fff!important}
 }
 @media(max-width:320px){
-  html[data-glass] nav#nav>button.add{width:50px;height:50px;min-width:50px;min-height:50px}
+  html[data-glass] nav#nav>button.add{width:44px;height:44px;min-width:44px;min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){
   #aiFab,html[data-glass] nav#nav>button.add{transition:none}
