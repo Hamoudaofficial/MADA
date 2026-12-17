@@ -777,6 +777,11 @@ try {
     "subscriptions strategy strip and explicit no-auto-renewal expiry");
   ok(subs.includes("normMine")&&subs.includes('st.mine.some(s=>s.kind==="ai")')&&subs.includes("a2.plan_title"),
     "my subscriptions merges AI plan state when subs_my lacks it");
+  ok(subs.includes('map(f=>fli(f,"check"))')&&subs.includes('map(f=>fli(f,"spark"))')&&subs.includes('ic("zap")}${num(x.credits)'),
+    "every plan feature (AI, creator perks, packs) renders a shared SVG icon");
+  ok(subs.includes("gdisc(g)")&&subs.includes("gdisc(x)")&&idx.includes('id="rose"')&&idx.includes('id="crown"')
+    &&read("src/styles/27-design-system.css").includes(".gf-rose{--gf:"),
+    "each gift type gets its own calm colored disc in catalog and supporter shelf");
 }
 
 { // security + live-test fixes: refund secret, @search, AI balance, title, loader, composer
