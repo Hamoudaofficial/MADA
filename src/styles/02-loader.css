@@ -2,7 +2,7 @@
 :root{--lg-c:#7fe6ee;--lg-dot:#5fe3e3;--loader-bg:#000}
 html[data-theme=light]{--lg-a:#2fc1d2;--lg-b:#6674ee;--lg-c:#0b9fb4;--lg-dot:#0b9fb4;--loader-bg:#f4f9fb}
 html{overscroll-behavior-y:contain}
-#mada-loader{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:var(--loader-bg);transition:opacity .45s ease,visibility .45s ease}
+#mada-loader{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;transition:opacity .45s ease,visibility .45s ease}
 #mada-loader.hidden{opacity:0;visibility:hidden;pointer-events:none}
 #mada-loader .mlogo{width:clamp(90px,18vw,150px)}
 .mlogo{display:block;height:auto;overflow:visible}
@@ -17,7 +17,7 @@ html{overscroll-behavior-y:contain}
 @keyframes mdot{0%,40%{transform:scale(0)}55%,62%{transform:scale(1)}80%,100%{transform:scale(0)}}
 @keyframes mfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .mld{display:flex;justify-content:center;}.mld .mlogo{width:72px}
-#mptr{position:fixed;top:env(safe-area-inset-top,0px);inset-inline:0;margin-inline:auto;width:52px;height:52px;border-radius:50%;z-index:9998;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 6px 24px color-mix(in srgb,var(--media-bg) 28%,transparent);transform:translate3d(0,-70px,0);opacity:0;pointer-events:none;will-change:transform,opacity}
+#mptr{position:fixed;top:env(safe-area-inset-top,0px);inset-inline:0;margin-inline:auto;width:52px;height:52px;border-radius:50%;z-index:9998;display:flex;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transform:translate3d(0,-70px,0);opacity:0;pointer-events:none;will-change:transform,opacity}
 #mptr.snap{transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .3s}
 #mptr .mlogo{width:30px}
 @media (prefers-reduced-motion:reduce){.mlogo.run,.mlogo.run .ms,.mlogo.run .mdot{animation:none}.mlogo.run .ms{stroke-dashoffset:0}.mlogo.run .mdot{transform:scale(1)}#mptr.snap,#mada-loader{transition:none}}

@@ -166,7 +166,7 @@ ok(lgAi.includes(".ai-user{max-width:min(78%,560px)") && lgAi.includes("backgrou
 ok(lgAi.includes(".ai-comp{width:100%;max-width:760px") && lgAi.includes("border-radius:28px") && ai.includes("اسأل MADA AI"), "AI composer is a floating capsule with ask placeholder");
 ok(lgAi.includes(".ai-comp{background:var(--card2);border:0;border-radius:28px") && lgAi.includes("#app .cbar textarea{background:var(--card2);border:0;border-radius:26px"), "message composers are familiar borderless soft surfaces");
 ok(lgAi.includes('html[data-glass="off"] .ai-comp') && lgAi.includes(".ai-chips{display:grid;grid-template-columns:1fr 1fr"), "AI page respects glass off and suggestion grid");
-ok(aiCss.includes(".ai-h{display:flex") && aiCss.includes("height:52px") && aiCss.includes(".ai-mode[aria-pressed"), "AI layout keeps messages as the hero with compact fixed bars");
+ok(aiCss.includes(".ai-h{display:flex") && aiCss.includes("height:52px") && lgAi.includes(".ai-mode[aria-pressed"), "AI layout keeps messages as the hero with compact fixed bars");
 
 // 5) Feed video: a failed HLS library load must not poison later retries.
 const core = read("src/js/01-app-core.js");
@@ -502,7 +502,7 @@ try {
   ok(lg.includes("field-sizing:content") && core.includes('class="sq-chip" data-sq=')
     && core.includes('h3 class="n grp"') && core.includes("mc-dot"),
     "create auto-grow, search suggestions, notif day groups, message unread dot");
-  ok(lg.includes(".sb-hero{background:linear-gradient(150deg") && lg.includes('.wact button[data-w="send"] span'),
+  ok(lg.includes(".sb-hero{background:var(--card)") && lg.includes('.wact button[data-w="send"] span'),
     "calmer subscriptions hero, wallet primary actions stand out");
   for (const bp of [480,360,320,260]) ok(lg.includes(`@media(max-width:${bp}px)`), `tiny-screen breakpoint ${bp}px present`);
   ok(lg.includes("@media(min-width:641px) and (max-width:899px)") && lg.includes("@media(min-width:1600px)"),
@@ -847,5 +847,16 @@ try {
     &&pyr.includes("runPythonAsync")&&pyr.includes("setStdout")&&pyr.includes("20000")
     &&idx.includes("frame-src 'self'")&&!idx.includes("py-run.html"),
     "runner isolated by own CSP, nothing loaded before first Run click");
+}
+{ // speed cycle: no self-referential const (boot-killing TDZ), staggered lazy, calm scroll observers
+  const core=read("src/js/01-app-core.js"),idx=read("index.html");
+  ok(!/\b(?:const|let|var)\s+(\w+)\s*=\s*\1\s*;/.test(core),
+    "no self-referential declaration can abort core boot");
+  ok(core.includes('const madaPC="id,username,display_name'),
+    "profile columns constant holds the real column list");
+  ok(idx.includes("requestIdleCallback(next,{timeout:400})")&&!idx.includes("s.async=false"),
+    "lazy modules load one per idle slice, no first-tap parse burst");
+  ok(core.includes("b!==glowBest")&&core.includes('article.post[data-pid]:not([data-vw])'),
+    "scroll observers write styles/observe only on real change");
 }
 console.log(`\nSMOKE PASS (${checks} checks)`);

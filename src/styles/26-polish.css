@@ -9,29 +9,27 @@
   --mada-shadow-card:0 10px 30px color-mix(in srgb,var(--media-bg) 18%,transparent);
 }
 
-body{-webkit-font-smoothing:antialiased}
 
-button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
-button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
-  outline:2px solid var(--gold);outline-offset:2px;box-shadow:var(--mada-focus)
-}
+
+
+
 .ib,.pill,.fol,.tabs button{transition:transform var(--mada-dur) var(--mada-ease),background-color var(--mada-dur) var(--mada-ease),border-color var(--mada-dur) var(--mada-ease),box-shadow var(--mada-dur) var(--mada-ease)}
 
 .fol{min-height:32px;display:inline-flex;align-items:center;justify-content:center}
 
 @media(hover:hover){
   .post:hover{border-color:color-mix(in srgb,var(--gold) 28%,var(--line))}
-  .pill:hover,.fol:hover{transform:translateY(-1px)}
-  .ib:hover{transform:translateY(-1px)}
+  
+  
 }
-.post{box-shadow:var(--mada-shadow-card)}
-.empty,.note{line-height:1.7}
-.empty{border:1px dashed color-mix(in srgb,var(--line) 85%,transparent);border-radius:var(--mada-radius-lg)}
-.sk{border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
-::selection{background:color-mix(in srgb,var(--gold) 35%,transparent);color:var(--tx)}
+
+
+
+
+
 @media(min-width:900px){
   
-  .empty{padding:56px 24px}
+  
 }
 @media(max-width:640px){
   
@@ -39,10 +37,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 @media(prefers-reduced-motion:reduce){
   
-  .ib,.pill,.fol,.tabs button{transition:none}
-  .pill:hover,.fol:hover,.ib:hover{transform:none}
+  
+  
 }
 @media(prefers-contrast:more){
   .post,.empty,.note{border-color:var(--mut)}
-  button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline-width:3px}
+  
 }
