@@ -13,26 +13,47 @@ async function call(mode,text){
  return j.text;
 }
 const busyBtn=(b,on,label)=>{if(window.madaAiChip)window.madaAiChip.set(b,on?"busy":"idle",label);b.disabled=!!on};
-// MADA AI entry integrated into the navigation structure (not floating over content):
-// mobile = distinct capsule inside the bottom bar; desktop = distinct sidebar item above Create.
+// MADA AI entry (never in the mobile bottom bar, never floating over content):
+// mobile = small violet capsule in the top header beside search/notifications;
+// desktop = distinct sidebar item above Create, marked active inside AI.
 const fabOff=()=>{try{return localStorage.getItem("madaAiFab")==="0"}catch(e){return false}};
+const fabMq=matchMedia("(min-width:900px)");
+function placeFab(b){
+ if(fabMq.matches){const n=document.getElementById("nav");if(!n)return false;
+  if(b.parentElement!==n)n.appendChild(b);return true}
+ const s=document.querySelector('#app header [data-go="search"]');
+ if(!s)return false;
+ if(b.parentElement!==s.parentElement||b.nextElementSibling!==s)s.parentElement.insertBefore(b,s);
+ return true;
+}
 function fab(){
  if(document.getElementById("aiFab")||(typeof madaCurrentUser==="undefined"||!madaCurrentUser))return;
- const navEl=document.getElementById("nav");if(!navEl)return;
  const b=document.createElement("button");b.id="aiFab";b.type="button";
  b.setAttribute("aria-label",L("فتح MADA AI","Open MADA AI"));
  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6-5.6-1.9 5.6-1.9z" fill="currentColor"/></svg><span class="ai-fab-s">AI</span><span class="ai-fab-l">MADA AI</span>';
  b.onclick=()=>{
   const ctx={home:L("أنا في الصفحة الرئيسية. ","I am on the home feed. "),explore:L("أنا في استكشف. ","I am in Explore. "),wallet:L("أنا في المحفظة. ","I am in the wallet. "),subs:L("أنا في الاشتراكات. ","I am in Subscriptions. "),me:L("أنا في ملفي الشخصي. ","I am on my profile. "),create:L("أنا أكتب منشورًا جديدًا. ","I am writing a new post. ")}[(typeof S!=="undefined"&&S.view)||""]||"";
+  // Page context is a visible removable chip in the AI composer, never a
+  // hidden prefilled value; it is attached only when the user sends text.
+  window.__aiCtx=ctx;
   if(typeof go==="function")go("ai");
-  setTimeout(()=>{const i=document.getElementById("aiIn");if(i&&ctx&&!i.value){i.value=ctx;i.dispatchEvent(new Event("input",{bubbles:true}));i.focus()}},350);
+  setTimeout(()=>{const i=document.getElementById("aiIn");if(i&&matchMedia("(hover:hover)").matches)i.focus()},350);
  };
- navEl.appendChild(b);
+ if(!placeFab(b))b.remove();
 }
-function syncFab(){const hide=fabOff()||(typeof madaCurrentUser==="undefined"||!madaCurrentUser)||(typeof S!=="undefined"&&(S.view==="ai"||S.view==="reels"))||document.documentElement.classList.contains("kb-on")||!!document.fullscreenElement;
- const b=document.getElementById("aiFab");if(b){b.hidden=hide;if(b.parentElement&&b.parentElement.id!=="nav"){const n=document.getElementById("nav");if(n)n.appendChild(b)}}else if(!hide)fab()}
+function syncFab(){
+ const view=(typeof S!=="undefined"&&S.view)||"";
+ const hide=fabOff()||(typeof madaCurrentUser==="undefined"||!madaCurrentUser)||view==="reels"||!!document.fullscreenElement;
+ let b=document.getElementById("aiFab");
+ if(hide){if(b)b.remove();return}
+ if(!b){fab();b=document.getElementById("aiFab");if(!b)return}
+ if(!placeFab(b)){b.remove();return}
+ b.hidden=false;
+ if(view==="ai")b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
+}
 window.madaAiFabSync=syncFab;
 document.addEventListener("fullscreenchange",syncFab);
+if(fabMq.addEventListener)fabMq.addEventListener("change",syncFab);
 // Composer assistant (create post textarea #cx)
 function decorateComposer(root){
  const ta=root.querySelector&&root.querySelector("#cx");

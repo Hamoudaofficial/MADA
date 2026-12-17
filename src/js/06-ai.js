@@ -52,7 +52,8 @@ V.ai=()=>{if(madaCurrentUser&&A.quotaState==="idle")loadQuota();
  const aur=`<div class="ai-aurora" aria-hidden="true"><i></i><i></i><i></i></div>`;
  const body=A.msgs.length?A.msgs.map(msgHtml).join(""):hero();
  const btn=A.busy?`<button class="ai-btn" data-ai-stop aria-label="${L("إيقاف","Stop")}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg></button>`:`<button class="ai-btn" data-ai-send ${A.draft&&A.draft.trim()?"":"disabled"} aria-label="${L("إرسال","Send")}">${ic("send")}</button>`;
- const modes=`<div class="ai-modes" role="group" aria-label="${L("وضع الرد","Reply mode")}"><button class="ai-mode" data-ai-mode="fast" aria-pressed="${A.mode==="fast"}" aria-label="${L("سريع: أسرع أول كلمة للأسئلة اليومية","Fast: fastest first word for everyday questions")}">${ic("zap")}${L("سريع","Fast")}</button><button class="ai-mode" data-ai-mode="deep" aria-pressed="${A.mode==="deep"}" aria-label="${L("عميق: تحليل أعمق للأسئلة المعقدة","Deep: deeper analysis for complex questions")}">${ic("brain")}${L("عميق","Deep")}</button></div>`;
+ const ctxChip=window.__aiCtx?`<span class="ai-ctx">${ic("spark")}<span>${esc(String(window.__aiCtx).trim())}</span><button type="button" data-ai-ctx-x aria-label="${L("إزالة سياق الصفحة","Remove page context")}">${ic("x")}</button></span>`:"";
+ const modes=`<div class="ai-modes" role="group" aria-label="${L("وضع الرد","Reply mode")}">${ctxChip}<button class="ai-mode" data-ai-mode="fast" aria-pressed="${A.mode==="fast"}" aria-label="${L("سريع: أسرع أول كلمة للأسئلة اليومية","Fast: fastest first word for everyday questions")}">${ic("zap")}${L("سريع","Fast")}</button><button class="ai-mode" data-ai-mode="deep" aria-pressed="${A.mode==="deep"}" aria-label="${L("عميق: تحليل أعمق للأسئلة المعقدة","Deep: deeper analysis for complex questions")}">${ic("brain")}${L("عميق","Deep")}</button></div>`;
  return aur+`<div class="ai-page">${hd}${infoHtml()}<div id="aiLog" class="ai-log" role="log" aria-live="polite">${body}</div><div class="ai-comp">${modes}<div class="ai-crow"><textarea id="aiIn" rows="1" maxlength="8000" aria-label="${L("اكتب رسالتك","Type your message")}" placeholder="${L("اكتب رسالتك…","Type your message…")}">${esc(A.draft)}</textarea>${window.madaAiVoice?madaAiVoice.mic():""}${btn}</div></div>${listHtml()}</div>`;
 };
 const rmq=matchMedia("(prefers-reduced-motion:reduce)");
@@ -79,6 +80,9 @@ const draw=()=>{if(S.view!=="ai")return;render();const lg=document.getElementByI
 async function send(pre){
  const inp=document.getElementById("aiIn"),raw=pre!=null?pre:(inp?inp.value:A.draft),text=String(raw||"").trim();
  if(!text||A.busy)return;
+ // Visible page-context chip attaches only to a message the user typed.
+ const ctx=pre==null?(window.__aiCtx||""):"";if(ctx)window.__aiCtx="";
+ const wire=ctx?ctx+text:text;
  let tok="";try{const r=await madaSb.auth.getSession();tok=(r.data&&r.data.session&&r.data.session.access_token)||""}catch(e){}
  if(!tok){toast(L(ERR.unauthorized[0],ERR.unauthorized[1]));return}
  A.draft="";A.busy=true;fx.send();
@@ -87,7 +91,7 @@ async function send(pre){
  draw();
  const ctrl=A.ctrl=new AbortController();
  try{
-  const r=await fetch("/api/ai/chat",{method:"POST",signal:ctrl.signal,headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({message:text,mode:A.mode,conversation_id:A.conv||undefined})});
+  const r=await fetch("/api/ai/chat",{method:"POST",signal:ctrl.signal,headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({message:wire,mode:A.mode,conversation_id:A.conv||undefined})});
   if(!r.ok||!r.body){let c="providers_busy";try{c=(await r.json()).error||c}catch(e){}throw {code:c}}
   const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
   for(;;){
@@ -126,14 +130,15 @@ V.msgs=()=>{
  if(h.includes('<div class="ml">'))return h.replace('<div class="ml">',()=>row+'<div class="ml">');
  return h.replace('<div class="empty">',()=>row+'<div class="empty">');
 };
-/* ملء الشاشة + إبراز تبويب الرسائل */
+/* ملء الشاشة: لا قسم تنقل نشط مضلل داخل AI؛ زر AI نفسه يُبرز كنشط */
 const n0=nav;
-nav=function(){n0.apply(this,arguments);const on=S.view==="ai";document.documentElement.classList.toggle("ai-on",on);if(!on&&window.madaAiVoice)madaAiVoice.end();if(on){const b=document.querySelector('#nav button[data-go="msgs"]');if(b)b.setAttribute("aria-current","page")}};
+nav=function(){n0.apply(this,arguments);const on=S.view==="ai";document.documentElement.classList.toggle("ai-on",on);if(!on&&window.madaAiVoice)madaAiVoice.end()};
 const setVh=()=>{const vv=window.visualViewport,h=Math.round(vv?vv.height:innerHeight),top=Math.round(vv?vv.offsetTop:0),kb=Math.max(0,innerHeight-h-top),root=document.documentElement;root.style.setProperty("--ai-vh",h+"px");root.style.setProperty("--ai-top",top+"px");root.style.setProperty("--kb",kb+"px");root.classList.toggle("kb-on",kb>120)};
 setVh();addEventListener("resize",setVh);if(window.visualViewport){visualViewport.addEventListener("resize",setVh);visualViewport.addEventListener("scroll",setVh)}
 document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
- if(b.hasAttribute("data-ai-send"))send();
+ if(b.hasAttribute("data-ai-ctx-x")){window.__aiCtx="";draw()}
+ else if(b.hasAttribute("data-ai-send"))send();
  else if(b.hasAttribute("data-ai-stop")){if(A.ctrl)A.ctrl.abort()}
  else if(b.hasAttribute("data-ai-new")&&!A.busy){A.msgs=[];A.conv=null;A.list=null;draw()}
  else if(b.hasAttribute("data-ai-infox")){A.infoX=true;try{localStorage.setItem("madaAiInfoX","1")}catch(e){}draw()}

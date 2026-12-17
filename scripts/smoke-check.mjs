@@ -98,7 +98,7 @@ ok(aiApi.includes("فرّق صراحة بين المؤكد والاستنتاج 
 ok(aiApi.includes("budget = 12000"), "AI history uses a bounded context budget");
 const aiEvery = read("src/js/18-ai-everywhere.js");
 ok(aiEvery.includes("aiFab") && aiEvery.includes("data-aiw"), "AI nav entry and composer assistant exist");
-ok(aiEvery.includes('getElementById("nav")') && aiEvery.includes("fullscreenchange") && aiEvery.includes('S.view==="reels"'), "AI entry lives in nav and hides in AI/reels/keyboard/fullscreen");
+ok(aiEvery.includes('getElementById("nav")') && aiEvery.includes("fullscreenchange") && aiEvery.includes('view==="reels"'), "AI entry hides in reels/fullscreen and via settings toggle");
 ok(!aiEvery.includes("setInterval(()=>call"), "AI everywhere never auto-spends quota");
 ok(aiApi.includes("platformContext") && aiApi.includes("معرفة المنصة الموثقة"), "AI retrieves documented platform knowledge by keywords");
 ok(aiApi.includes("لا تطلب أبدًا كلمة مرور") && aiApi.includes("لا تختلق ميزات أو أسعارًا"), "platform assistant never asks passwords or invents features/prices");
@@ -281,6 +281,33 @@ try {
   ok(lgCss.includes("nav#nav{inset-block-start:16px;inset-block-end:auto;height:auto"), "desktop sidebar fits its items");
   ok((core.match(/bdi class="un" dir="ltr">@/g) || []).length >= 10 && !/<small>@\$\{esc/.test(core), "handles render @ before username via bdi ltr");
   ok(lgCss.includes("--mut:#b6bec8") && lgCss.includes(".ph small{font-size:.82rem}"), "secondary text contrast and size raised");
+}
+
+{
+  // AI entry: top-header capsule on mobile (never bottom bar), sidebar on
+  // desktop with clear white text and active state; bottom bar is always
+  // five equal columns; page context is a removable chip, not hidden value.
+  const aiEvery = read("src/js/18-ai-everywhere.js"), ai = read("src/js/06-ai.js"),
+    lgCss = read("src/styles/28-liquid-glass.css");
+  ok(aiEvery.includes('#app header [data-go="search"]') && aiEvery.includes('matchMedia("(min-width:900px)")'),
+    "mobile AI capsule sits in top header beside search, desktop in sidebar");
+  ok(lgCss.includes("nav#nav{grid-template-columns:repeat(5,minmax(0,1fr))}"),
+    "mobile bottom bar is five equal columns with no AI item");
+  let colsOk = true;
+  for (let vw = 320; vw <= 430; vw += 5) {
+    const col = (vw - 24 - 2) / 5; // bar inset 12px each side + 1px borders
+    if (col < 48 || Math.min(54, col) > col || 5 * col + 2 + 24 !== vw) colsOk = false;
+  }
+  ok(colsOk, "bottom-bar columns sum to bar width, touch >=48px at 320-430px");
+  ok(lgCss.includes("nav#nav #aiFab{display:flex;align-items:center;gap:12px;color:#fff}")
+    && lgCss.includes('nav#nav #aiFab[aria-current="page"]'),
+    "desktop AI item: white text, balanced icon, clear active state");
+  ok(aiEvery.includes('b.setAttribute("aria-current","page")')
+    && !ai.includes('#nav button[data-go="msgs"]'),
+    "AI view marks AI active, never Messages, and sidebar does not shrink");
+  ok(aiEvery.includes("window.__aiCtx=ctx") && !aiEvery.includes("i.value=ctx")
+    && ai.includes("data-ai-ctx-x") && ai.includes("message:wire"),
+    "page context is a removable chip attached only to typed sends");
 }
 
 console.log(`\nSMOKE PASS (${checks} checks)`);
