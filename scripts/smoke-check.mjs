@@ -985,4 +985,26 @@ try {
   sb.madaCfg={}; mkBtn(sb.V.create());
   ok(!btn.disabled,"re-render with existing text keeps publish enabled");
 }
+{ // Google OAuth: button, return session/errors, email auth untouched
+  const core=read("src/js/01-app-core.js"),doc=read("docs/GOOGLE-AUTH.md");
+  ok(html.includes('id="auGoogle"')&&html.includes('id="auGoogleT"')&&html.includes("lh3.googleusercontent.com"),
+    "Google button in auth card; Google avatar host allowed by CSP");
+  ok(core.includes('signInWithOAuth({provider:"google"')&&core.includes('prompt:"select_account"')
+    &&core.includes("redirectTo:madaRedirect()"),"Google OAuth starts via Supabase with account chooser");
+  ok(core.includes('$("#auGoogle").hidden=!sg')&&core.includes("المتابعة باستخدام Google"),
+    "Google button only on sign-in/sign-up, Arabic label");
+  ok(core.includes("let auReturn=")&&core.includes('h.get("error_code")')
+    &&core.includes("دخول Google غير مفعّل بعد"),"OAuth return errors parsed, cleaned and shown in auth card");
+  ok(core.includes("madaCurrentUser?.id!==s.user.id")&&core.includes("madaAuthUid"),
+    "returned Google session applies once, token refresh does not reload app");
+  ok(core.includes("meta.full_name")&&core.includes("meta.picture")
+    &&core.includes('x.origin==="https://lh3.googleusercontent.com"'),
+    "new Google profile bootstraps name/avatar from provider metadata");
+  ok(core.includes("signInWithPassword({email,password:pw})")&&core.includes("auth.signUp({email,password:pw"),
+    "email/password sign-in and sign-up remain intact");
+  ok(doc.includes("https://zofzvmlnqovhqeymeabo.supabase.co/auth/v1/callback")
+    &&doc.includes("https://mada-control.vercel.app/")
+    &&doc.includes("لا تضع Client Secret في الكود"),
+    "Google/Supabase activation documented with exact MADA URLs, secret stays in Supabase");
+}
 console.log(`\nSMOKE PASS (${checks} checks)`);
