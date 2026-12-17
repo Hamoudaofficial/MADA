@@ -39,8 +39,8 @@ async function loadQuota(){if(A.quotaState==="loading"||!madaCurrentUser)return;
 const quotaShort=()=>{const q=A.quota;
  const t=A.quotaState==="loading"?L("الحصة: جارٍ التحميل…","Quota: loading…")
  :A.quotaState==="error"?L("الحصة اليومية غير متاحة","Daily quota unavailable")
- :q?L("رسائل اليوم "+q.used+"/"+q.limit+" رسالة","Today "+q.used+"/"+q.limit+" messages"):"";
- const full=q?L("حصة الرسائل اليومية من الخادم: استخدمت "+q.used+" من "+q.limit,"Daily message quota from the server: "+q.used+" of "+q.limit+" used")+(q.resets_at?L(" · تتجدد "," · resets ")+new Date(q.resets_at).toLocaleString(S.lang==="ar"?"ar":"en",{dateStyle:"medium",timeStyle:"short"}):"")+(A.engine?L(" · آخر محرك رد: "," · Last reply engine: ")+A.engine:""):"";
+ :q&&q.paid?L("مشترك · بلا حد يومي","Subscribed"):q?L("اليوم "+q.used+"/"+q.limit+" رسالة","Today "+q.used+"/"+q.limit):"";
+ const full=q?(q.paid?L("خطة مدفوعة فعّالة: لا حصة مجانية يومية، والحد هو رصيد الوحدات","Paid plan active: no free daily cap; unit balance is the limit"):L("حصة الرسائل اليومية من الخادم: استخدمت "+q.used+" من "+q.limit,"Daily message quota from the server: "+q.used+" of "+q.limit+" used"))+(q.resets_at?L(" · تتجدد "," · resets ")+new Date(q.resets_at).toLocaleString(S.lang==="ar"?"ar":"en",{dateStyle:"medium",timeStyle:"short"}):"")+(A.engine?L(" · آخر محرك رد: "," · Last reply engine: ")+A.engine:""):"";
  return t?`<small class="ai-hq" role="status" title="${esc(full)}">${esc(t)}</small>`:""};
 const infoHtml=()=>{const err=A.quotaState==="error";
  if(A.infoX&&!err)return"";if(A.msgs.length&&!err)return"";
@@ -122,7 +122,6 @@ const aiErr=x=>{const m=ERR[(x&&x.code)||"providers_busy"]||ERR.providers_busy;t
 async function openList(){A.list={loading:true,items:null};draw();try{const j=await aiCall("/api/ai/conversations");A.list={loading:false,items:j.items||[]}}catch(x){A.list=null;aiErr(x)}draw()}
 async function openConv(id){if(A.busy)return;try{const j=await aiCall("/api/ai/conversation?id="+encodeURIComponent(id));A.msgs=(j.messages||[]).map(m=>({role:m.role==="user"?"user":"assistant",text:String(m.content||""),id:(m.role==="user"?"aiU":"aiB")+(++seq)}));A.conv=id;A.list=null;draw()}catch(x){aiErr(x)}}
 async function delConv(id){if(A.busy||!id)return;if(!confirm(L("حذف هذه المحادثة ورسائلها نهائيًا؟","Delete this chat and its messages permanently?")))return;try{await aiCall("/api/ai/conversation?id="+encodeURIComponent(id),{method:"DELETE"});if(A.conv===id){A.msgs=[];A.conv=null}if(A.list&&A.list.items)A.list.items=A.list.items.filter(c=>c.id!==id);toast(L("تم حذف المحادثة","Chat deleted"));draw()}catch(x){aiErr(x)}}
-/* الصف المميز داخل الرسائل */
 const m0=V.msgs;
 V.msgs=()=>{
  const h=m0();

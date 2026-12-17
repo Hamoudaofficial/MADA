@@ -122,13 +122,15 @@ ok(aiApi.includes("وحدة واحدة لكل رسالة") && aiApi.includes("ل
 ok(aiApi.includes("stemAr") && aiApi.includes("slice(0, 4)"), "knowledge retrieval stems Arabic and caps topics");
 ok(aiApi.includes("consumeCredits") && aiApi.includes('"ai_consume"') && aiApi.includes("refundCredits"), "AI plan credits deduct via ai_consume with refund on provider failure");
 ok(aiApi.includes("credits_deduction"), "quota endpoint honestly reports whether credit deduction is enabled");
+ok(aiApi.includes("async function aiState(user)")&&aiApi.includes("state.paid")&&aiApi.includes("limit: paid ? null")
+  &&ai.includes("مشترك · بلا حد يومي"), "paid AI plan bypasses free daily quota, header says so unclipped");
 ok(aiApi.includes("/functions/v1/mada-ai-credit") && aiApi.includes("user.token"), "credit deduction via Edge Function with user token, no service key in Vercel");
 { const ef = read("supabase/functions/mada-ai-credit/index.ts"); ok(ef.includes("SUPABASE_SERVICE_ROLE_KEY") && ef.includes("/auth/v1/user") && ef.includes("ai_consume") && ef.includes("ai_refund") && ef.includes("MAX_UNITS"), "mada-ai-credit verifies token identity and caps units"); }
 ok(aiApi.includes("OPENROUTER_API_KEY") && aiApi.includes("SAMBANOVA_API_KEY") && aiApi.includes("openrouter/free"), "Groq+OpenRouter+SambaNova merged, keys from env only");
 ok(aiApi.includes('m.endsWith(":free")'), "OpenRouter paid models can never be configured");
 ok(aiApi.includes("provider-health") && aiApi.includes("probe(p)"), "provider key health check exists");
 ok(aiApi.includes("!admins.length || !admins.includes(u.id)"), "provider-health fails closed without an admin list");
-{ const chatFn = aiApi.slice(aiApi.indexOf("async function chat")); ok(chatFn.indexOf("inFlight.add(user.id)") > -1 && chatFn.indexOf("inFlight.add(user.id)") < chatFn.indexOf("await takeQuota(user.id)"), "chat takes the per-user lock before quota awaits"); }
+{ const chatFn = aiApi.slice(aiApi.indexOf("async function chat")); ok(chatFn.indexOf("inFlight.add(user.id)") > -1 && chatFn.indexOf("inFlight.add(user.id)") < chatFn.indexOf("await aiState(user)"), "chat takes the per-user lock before quota awaits"); }
 ok((aiApi.match(/inFlight\.add\(user\.id\)/g) || []).length === 2, "assist/psum share the per-user AI concurrency lock");
 ok(aiApi.includes('typeof b.conversation_id === "string"'), "chat validates conversation_id type and shape before querying");
 ok(read("docs/AI-PROVIDERS.md").includes("No free AI API is unlimited"), "provider limits documented honestly");
@@ -355,7 +357,7 @@ try {
   const subs = read("src/js/01c-subscriptions.js");
   const aiCss = read("src/styles/20-ai.css");
   ok(subs.includes('class="sb-unit"') && subs.includes('data-sb="balinfo"'), "credit capsule shows unit and opens details");
-  ok(subs.includes("function balinfo()") && subs.includes("حصة رسائل اليوم المتبقية"), "details sheet shows daily quota left");
+  ok(subs.includes("function balinfo()") && subs.includes("مشترك · بلا حصة مجانية يومية")&&subs.includes("رسالة متبقية"), "details sheet shows paid no-cap or daily quota left");
   ok(subs.includes("غير مفعّل؛ تُستهلك حصة اليوم فقط"), "details state deduction honestly until service key");
   ok(subs.includes("cr<=0") && subs.includes("empty"), "empty-credit state is distinct");
   ok(aiCss.includes(".sb-meter.bump") && aiCss.includes("prefers-reduced-motion"), "balance update animates, reduced-motion respected");
@@ -433,6 +435,8 @@ try {
   ok(psum.includes('html("spark",L("تلخيص المنشور"') && every.includes('html("spark",L("شرح المنشور"')
     && psum.includes('role="menuitem"') && every.includes('role="menuitem"'),
     "menu items have clear summarize/explain labels and menuitem role");
+  ok(!psum.includes("MIN=300")&&!every.includes("length<200"),
+    "summarize/explain also on own/short posts, no length gate");
   ok(lgCss.includes(".pm>button{order:3}") && lgCss.includes(".pm>[data-psai]{order:1}")
     && lgCss.includes(".pm>[data-aiexplain]{order:2}")
     && lgCss.includes(".pm .ai-chip.sm{justify-content:flex-start;width:100%;min-height:44px"),
@@ -670,7 +674,7 @@ try {
     && layer.includes("justify-self:center;align-self:center")
     && layer.includes("width:48px;height:48px;min-width:48px;min-height:48px") && layer.includes("margin:0 auto"),
     "center create button is geometrically centered inside equal 5-column bar, aligned with neighbours");
-  ok(layer.includes(".ai-h .sb-cost{display:none}") && layer.includes(".ai-h .sb-mw{flex:0 1 auto;min-width:0}")
+  ok(layer.includes(".ai-h .sb-cost{display:none}") && layer.includes(".ai-h .sb-mw{flex:none;min-width:0}")&&layer.includes(".ai-hq{white-space:nowrap;overflow:visible")
     && layer.includes(".ai-h .ib,.ai-h .ai-vs .ai-chip{width:44px;height:44px"),
     "AI header: short unclipped balance capsule, deduction status in details, 44px back/AI buttons");
   ok(ai.includes("خصم الوحدات غير مفعّل بعد؛ تُستهلك حصة اليوم فقط")
@@ -790,8 +794,9 @@ try {
     "gifting profile/post with supporter shelf and sell-back, server RPCs only");
   ok(subs.includes("استراتيجية التميز")&&subs.includes("لا تجديد تلقائي"),
     "subscriptions strategy strip and explicit no-auto-renewal expiry");
-  ok(subs.includes("normMine")&&subs.includes('st.mine.some(s=>s.kind==="ai")')&&subs.includes("a2.plan_title"),
-    "my subscriptions merges AI plan state when subs_my lacks it");
+  ok(subs.includes("normMine")&&subs.includes("normAi")&&subs.includes('!list.some(s=>s.kind==="ai")')&&subs.includes("a2.plan_title")
+    &&subs.includes("st.myLv.forEach")&&subs.includes("Object.entries(pc)")&&subs.includes("st.has.mine&&st.has.ai"),
+    "my subscriptions merges AI plan, creator subs and own tiers; empty only after all sources load");
   ok(subs.includes('map(f=>fli(f,"check"))')&&subs.includes('map(f=>fli(f,"spark"))')&&subs.includes('ic("zap")}${num(x.credits)'),
     "every plan feature (AI, creator perks, packs) renders a shared SVG icon");
   ok(subs.includes("gdisc(g)")&&subs.includes("gdisc(x)")&&idx.includes('id="rose"')&&idx.includes('id="crown"')
@@ -869,6 +874,9 @@ try {
     &&pyr.includes("runPythonAsync")&&pyr.includes("setStdout")&&pyr.includes("20000")
     &&idx.includes("frame-src 'self'")&&!idx.includes("py-run.html"),
     "runner isolated by own CSP, nothing loaded before first Run click");
+  ok(pyr.includes("'unsafe-eval'")&&pyr.includes("__mada_run")&&pyr.includes("except SystemExit")
+    &&pyr.includes("PyCF_ALLOW_TOP_LEVEL_AWAIT")&&ch.includes("d.dead"),
+    "Pyodide CSP allows Emscripten eval in sandbox; SystemExit contained, dead frame dropped");
 }
 { // speed cycle: no self-referential const (boot-killing TDZ), staggered lazy, calm scroll observers
   const core=read("src/js/01-app-core.js"),idx=read("index.html");

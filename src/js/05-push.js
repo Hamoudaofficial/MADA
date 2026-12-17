@@ -38,7 +38,6 @@ async function resync(){
   if(Notification.permission==="granted"&&!ls("mada_push_off")){await subscribe()}
   else P.on=false;
   rr()}catch(e){}}
-/* permission card */
 let inter=false,card=null;
 function css(){if(document.getElementById("mpc-css"))return;const s=document.createElement("style");s.id="mpc-css";s.textContent=".mpc{position:fixed;inset-inline:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);z-index:9998;max-width:420px;margin-inline:auto;padding:14px 16px;border-radius:20px;border:1px solid var(--line,#1c242c);background:rgba(16,21,27,.72);background:color-mix(in srgb,var(--card2,#10151b) 74%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);color:var(--tx,#f2f6f8);box-shadow:0 10px 36px rgba(0,0,0,.35);animation:mpcin .35s ease both}.mpc b{display:block;font-size:15px;margin-bottom:4px}.mpc p{margin:0 0 12px;font-size:13px;line-height:1.6;color:var(--mut,#8a97a3)}.mpc .mpb{display:flex;gap:8px}.mpc button{flex:1;border:0;border-radius:14px;padding:10px 12px;font:inherit;font-weight:600;cursor:pointer;background:transparent;color:var(--tx,#f2f6f8)}.mpc button.go{background:var(--gold,#6fe0ee);color:var(--ink,#04121a)}@keyframes mpcin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.mpc{animation:none}}";document.head.appendChild(s)}
 function close(){if(card){card.remove();card=null}}
@@ -59,7 +58,6 @@ function maybe(){
  show(false)}
 const first=()=>{removeEventListener("pointerdown",first,true);removeEventListener("keydown",first,true);inter=true;setTimeout(maybe,1500)};
 addEventListener("pointerdown",first,true);addEventListener("keydown",first,true);
-/* deep links */
 async function open(dt){
  for(let i=0;i<34&&!madaCurrentUser;i++)await new Promise(r=>setTimeout(r,300));
  if(!madaCurrentUser)return;

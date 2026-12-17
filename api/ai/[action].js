@@ -54,16 +54,49 @@ const limitFor = uid => {
   const n=parseInt(admins.includes(uid)?E.AI_ADMIN_DAILY_LIMIT:E.AI_DAILY_USER_LIMIT,10);return Number.isFinite(n)?Math.min(10000,Math.max(0,n)):(admins.includes(uid)?300:30);
 };
 
-async function takeQuota(uid) {
-  const lim = limitFor(uid);
-  const r = await q("insert into ai_usage(user_id,day,requests) values($1,current_date,1) on conflict (user_id,day) do update set requests=ai_usage.requests+1 where ai_usage.requests<$2 returning requests", [uid, lim]);
+/* Plan state is the subscription source of truth. A paid/active AI plan
+   (or a topped-up balance above the free cap) is limited by its units /
+   fair-use, never by the free daily message quota. */
+async function aiState(user) {
+  if (!E.SUPABASE_URL || !E.SUPABASE_ANON_KEY || !user || !user.token) return null;
+  try {
+    const h = { apikey: E.SUPABASE_ANON_KEY, Authorization: "Bearer " + user.token, "Content-Type": "application/json" };
+    const r = await fetch(E.SUPABASE_URL + "/rest/v1/rpc/ai_my_state", { method: "POST", signal: AbortSignal.timeout(5000), headers: h, body: "{}" });
+    if (!r.ok) return null;
+    let a = await r.json().catch(() => null);
+    if (Array.isArray(a)) a = a[0] || null;
+    if (a && (a.state || a.data)) a = a.state || a.data;
+    if (!a || typeof a !== "object") return null;
+    let price = Number(a.price) || 0;
+    if (!price && a.plan_id != null) {
+      const pr = await fetch(E.SUPABASE_URL + "/rest/v1/ai_plans?select=price,unlimited&id=eq." + encodeURIComponent(a.plan_id) + "&limit=1",
+        { signal: AbortSignal.timeout(4000), headers: h }).catch(() => null);
+      const rows = pr && pr.ok ? await pr.json().catch(() => []) : [];
+      if (rows[0]) { price = Number(rows[0].price) || 0; a.unlimited = a.unlimited || !!rows[0].unlimited; }
+    }
+    const end = a.renews_at || a.ends_at || a.expires_at;
+    a.paid = !!(a.unlimited || price > 0 || Date.parse(end) > Date.now() || Number(a.credits) > Number(a.cap || 0));
+    return a;
+  } catch (e) { return null; }
+}
+async function takeQuota(user, state) {
+  if (state && state.paid) return true; // subscriber: units/fair-use limit, no free cap
+  const lim = limitFor(user.id);
+  const r = await q("insert into ai_usage(user_id,day,requests) values($1,current_date,1) on conflict (user_id,day) do update set requests=ai_usage.requests+1 where ai_usage.requests<$2 returning requests", [user.id, lim]);
   return r.length > 0;
 }
-const refundQuota = uid => q("update ai_usage set requests=greatest(requests-1,0) where user_id=$1 and day=current_date", [uid]).catch(() => {});
-async function quotaInfo(uid) {
+const refundQuota = (user, state) => (state && state.paid) ? Promise.resolve()
+  : q("update ai_usage set requests=greatest(requests-1,0) where user_id=$1 and day=current_date", [user.id]).catch(() => {});
+async function quotaInfo(user, state) {
+  const uid = typeof user === "string" ? user : user.id;
+  const a = state !== undefined ? state : await aiState(user);
   const r = await q("select requests from ai_usage where user_id=$1 and day=current_date", [uid]);
   const d = new Date(); const reset = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1));
-  return { used: r[0] ? r[0].requests : 0, limit: limitFor(uid), resets_at: reset.toISOString(), credits_deduction: !!(E.SUPABASE_SERVICE_ROLE_KEY || (E.SUPABASE_URL && E.SUPABASE_ANON_KEY)), msg_cost: await msgUnits() };
+  const paid = !!(a && a.paid);
+  return { used: r[0] ? r[0].requests : 0, limit: paid ? null : limitFor(uid), paid,
+    unlimited: !!(a && a.unlimited), credits: a && typeof a.credits === "number" ? a.credits : null,
+    plan_title: (a && a.plan_title) || null, resets_at: reset.toISOString(),
+    credits_deduction: !!(E.SUPABASE_SERVICE_ROLE_KEY || (E.SUPABASE_URL && E.SUPABASE_ANON_KEY)), msg_cost: await msgUnits() };
 }
 
 /* ---------- AI plan-credit deduction (Supabase) ----------
@@ -381,7 +414,7 @@ async function health(res) { res.setHeader("Cache-Control","no-store"); res.json
 async function simple(action, req, res) {
   const u = await authUser(req);
   if (!u) return fail(res, 401, "unauthorized");
-  if (action === "quota") { if (req.method !== "GET") return fail(res,405,"bad_request"); return res.json(await quotaInfo(u.id)); }
+  if (action === "quota") { if (req.method !== "GET") return fail(res,405,"bad_request"); return res.json(await quotaInfo(u)); }
   if (action === "memory") {
     if (req.method === "DELETE") { await q("delete from ai_memories where user_id=$1", [u.id]); return res.json({ ok: true }); }
     const rows = await q("select id,content,created_at from ai_memories where user_id=$1 order by created_at desc limit 100", [u.id]);
@@ -401,9 +434,10 @@ async function complete(user, req, prompt, sys) {
   if (inFlight.has(user.id)) return null; // one AI request per user at a time, shared with chat
   inFlight.add(user.id);
   try {
-  if (!(await takeQuota(user.id))) return "quota";
+  const state = await aiState(user);
+  if (!(await takeQuota(user, state))) return "quota";
   const charge = await consumeCredits(user);
-  if (charge.error) { await refundQuota(user.id); return charge.error; }
+  if (charge.error) { await refundQuota(user, state); return charge.error; }
   let out = "";
   try {
     for await (const ev of run(order, [{ role: "user", content: prompt }], sys, AbortSignal.timeout(45000), genCfg(prompt, "auto"))) {
@@ -412,7 +446,7 @@ async function complete(user, req, prompt, sys) {
       if (ev.fail) break;
     }
   } catch (e) {}
-  if (!out.trim()) { await refundQuota(user.id); await refundCredits(user, charge.units || 0); return null; }
+  if (!out.trim()) { await refundQuota(user, state); await refundCredits(user, charge.units || 0); return null; }
   return out.trim().slice(0, 4000);
   } finally { inFlight.delete(user.id); }
 }
@@ -489,11 +523,12 @@ async function chat(req, res) {
   if (!order.length) return res.status(503).json({ error: region ? "region_restricted" : "providers_busy" });
   if (inFlight.has(user.id)) return fail(res, 429, "rate_limited");
   inFlight.add(user.id); // lock before any await: check-then-add across awaits let parallel requests both pass
-  let charge = { units: 0 };
+  let charge = { units: 0 }, state = null;
   try {
-    if (!(await takeQuota(user.id))) return fail(res, 429, "quota_exceeded");
+    state = await aiState(user);
+    if (!(await takeQuota(user, state))) return fail(res, 429, "quota_exceeded");
     charge = await consumeCredits(user);
-    if (charge.error) { await refundQuota(user.id); return fail(res, charge.error === "providers_busy" ? 503 : 402, charge.error); }
+    if (charge.error) { await refundQuota(user, state); return fail(res, charge.error === "providers_busy" ? 503 : 402, charge.error); }
     let conv = typeof b.conversation_id === "string" && /^[0-9a-f-]{36}$/i.test(b.conversation_id) ? b.conversation_id : null;
     if (conv) {
       const ok = await q("select 1 from ai_conversations where id=$1 and user_id=$2", [conv, user.id]).catch(() => []);
@@ -532,14 +567,14 @@ async function chat(req, res) {
     if (out) {
       await q("insert into ai_messages(conversation_id,role,content,engine) values($1,'assistant',$2,$3)", [conv, out, engine]).catch(() => {});
       await q("update ai_conversations set updated_at=now() where id=$1", [conv]).catch(() => {});
-      ev("done", { engine, quota: await quotaInfo(user.id).catch(() => null), credits: charge.skipped ? null : { charged: charge.units || 0, balance: charge.credits, unlimited: !!charge.unlimited } });
+      ev("done", { engine, quota: await quotaInfo(user, state).catch(() => null), credits: charge.skipped ? null : { charged: charge.units || 0, balance: charge.credits, unlimited: !!charge.unlimited } });
     } else if (!ac.signal.aborted) {
-      if (failed) { await refundQuota(user.id); await refundCredits(user, charge.units || 0); }
+      if (failed) { await refundQuota(user, state); await refundCredits(user, charge.units || 0); }
       ev("error", { code: "providers_busy" });
     }
     res.end();
   } catch (e) {
-    await refundQuota(user.id); await refundCredits(user, charge.units || 0);
+    await refundQuota(user, state); await refundCredits(user, charge.units || 0);
     if (!res.headersSent) return fail(res, 503, "providers_busy");
     res.write(`event: error\ndata: ${JSON.stringify({ code: "providers_busy" })}\n\n`); res.end();
   } finally { inFlight.delete(user.id); }

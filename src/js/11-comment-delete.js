@@ -32,8 +32,6 @@ function openMenu(btn){
  m.innerHTML='<button type="button" role="menuitem" data-cdm="del">'+TRASH+'<span>'+L("حذف","Delete")+'</span></button>';
  row.appendChild(m);btn.setAttribute("aria-expanded","true");m.querySelector("button").focus();
 }
-// Reuse the shared dialog (13-ask-dialog.js, loaded before any click can
-// happen) instead of a second copy of the same markup/focus logic.
 const ask=(msg,sub)=>window.madaAsk?madaAsk(msg,sub):Promise.resolve(confirm(msg));
 async function del(row){
  const id=row.dataset.cid,pid=curPid(),sh=document.getElementById("sheet");if(!id||!pid||!sh)return;

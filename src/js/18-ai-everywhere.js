@@ -1,5 +1,4 @@
 (()=>{
-// AI everywhere: explicit-click only.
 const fail=x=>toast(madaAiChip.err(x&&x.code));
 let ctrl=null;
 async function call(mode,text){
@@ -12,7 +11,6 @@ async function call(mode,text){
  return j.text;
 }
 const busyBtn=(b,on,label)=>{if(window.madaAiChip)window.madaAiChip.set(b,on?"busy":"idle",label);b.disabled=false;b.dataset.busy=on?"1":""};
-// AI entry: mobile header icon in the wallet slot (wallet shifts beside search); desktop sidebar above Create.
 const fabOff=()=>{try{return localStorage.getItem("madaAiFab")==="0"}catch(e){return false}};
 const fabMq=matchMedia("(min-width:900px)");
 function placeFab(b){
@@ -50,7 +48,6 @@ function syncFab(){
 window.madaAiFabSync=syncFab;
 document.addEventListener("fullscreenchange",syncFab);
 if(fabMq.addEventListener)fabMq.addEventListener("change",syncFab);
-// Composer assistant
 function decorateComposer(root){
  const ta=root.querySelector&&root.querySelector("#cx");
  if(!ta||ta.dataset.aiw)return;ta.dataset.aiw="1";
@@ -59,10 +56,9 @@ function decorateComposer(root){
  const card=ta.closest(".cp-card"),cnt=card&&card.querySelector(".cp-cnt");
  if(cnt)cnt.insertAdjacentElement("beforebegin",bar);else ta.insertAdjacentElement("afterend",bar);
 }
-// Explain + profile summary
 function decoratePosts(root){
  root.querySelectorAll&&root.querySelectorAll("article.post[data-pid]:not([data-aix])").forEach(a=>{
-  a.dataset.aix="1";const p=a.querySelector(".pb");if(!p||(p.textContent||"").trim().length<200)return;
+  a.dataset.aix="1";const p=a.querySelector(".pb");if(!p||!(p.textContent||"").trim())return;
   madaAiChip.add(a,madaAiChip.html("spark",L("شرح المنشور","Explain post"),'data-aiexplain role="menuitem"',"ai-exb"));
  });
 }
