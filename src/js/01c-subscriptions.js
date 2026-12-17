@@ -92,7 +92,7 @@ async function act(fn,ok){
  try{await fn()}catch(x){
   st.busy=0;
   if(ambiguous(x)){
-   st.notice={kind:"unresolved",msg:L("النتيجة غير محسومة: انقطع الاتصال أثناء التنفيذ، وقد تكون العملية تمت. حدّثنا البيانات للتحقق؛ لا تعيد العملية قبل مراجعة المحفظة واشتراكاتي.","Outcome unresolved: the connection dropped during execution and it may have completed. We refreshed the data to check; do not repeat it before reviewing your wallet and subscriptions.")};
+   st.notice={kind:"unresolved",msg:L("النتيجة غير محسومة: انقطع الاتصال أثناء التنفيذ، وقد تكون العملية تمت. حدّثنا البيانات للتحقق؛ لا تعيد العملية قبل مراجعة المحفظة واشتراكاتي.","Outcome unresolved: the connection dropped during execution and it may have completed.")};
    ov(`<h3>${L("النتيجة غير محسومة","Outcome unresolved")}</h3><p class="sb-s" role="alert">${esc(st.notice.msg)}</p><div class="sb-actions"><button class="btn sb-cancel" data-sb="close">${L("إغلاق","Close")}</button><button class="btn sb-ok" data-sb="checkop">${L("التحقق الآن","Check now")}</button></div>`);
    Object.keys(pc).forEach(k=>delete pc[k]);load();typeof loadMadaWallet==="function"&&loadMadaWallet();return;
   }
@@ -110,7 +110,7 @@ const buy=()=>{const p=st.packs.find(x=>x.id===st.pick);if(!p||!priceOk(p.price)
  cta:L("ادفع "+num(p.price)+" نقطة MADA","Pay "+num(p.price)+" MADA pts"),fn:()=>rpc("ai_buy_pack",{p_pack:st.pick}),ok:L("تم شحن الرصيد","Credit added")})};
 async function confirmSub(kind,target,lv,name,ok,call){
  if(st.busy)return;st.busy=1;
- let c;try{c=await rpc("subs_confirm_start",{p_kind:kind,p_target:String(target),p_level:lv||0})}catch(x){st.busy=0;toast(ambiguous(x)?L("تعذر بدء التأكيد بسبب الاتصال؛ لم نبدأ الخصم من الواجهة. حدّث وحاول مجددًا.","Confirmation could not start due to the connection; no charge was started from the UI. Refresh and try again."):err(x));return}
+ let c;try{c=await rpc("subs_confirm_start",{p_kind:kind,p_target:String(target),p_level:lv||0})}catch(x){st.busy=0;toast(ambiguous(x)?L("تعذر بدء التأكيد بسبب الاتصال؛ لم نبدأ الخصم من الواجهة. حدّث وحاول مجددًا.","Confirmation could not start due to the connection; no charge was started from the UI."):err(x));return}
  st.busy=0;if(!c||!c.token||!priceOk(c.price)||!c.renews_at||isNaN(Date.parse(c.renews_at))){toast(L("تعذر بدء التأكيد، حاول مجددًا","Could not start confirmation, try again"));return}
  confirmOp({title:L("تأكيد الاشتراك","Confirm subscription"),sub:name,
  rows:[[L("المبلغ","Amount"),num(c.price)+" "+pts],balRow(c.price),[L("ينتهي في","Ends on"),fd(c.renews_at)],[L("التجديد","Renewal"),L("لا يتجدد تلقائيًا","No auto-renewal")],[L("الإلغاء والاسترداد","Cancellation & refund"),L("يُخصم كاملًا الآن، ولا يُسترد، ولا يمكن إلغاؤه قبل انتهائه","Charged in full now, non-refundable, and cannot be cancelled before it ends")]],

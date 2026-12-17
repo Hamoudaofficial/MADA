@@ -1,7 +1,7 @@
 
 async function madaDelDM(cid){
  if(!cid||!madaCurrentUser||madaDelDM.busy)return;
- if(!await madaAsk(L("حذف المحادثة كاملة؟","Delete the entire chat?"),L("ستُحذف كل رسائلها وتختفي من قائمتك. لا يمكن التراجع عن هذا الإجراء.","All its messages will be deleted and it will disappear from your list. This can’t be undone.")))return;
+ if(!await madaAsk(L("حذف المحادثة كاملة؟","Delete the entire chat?"),L("ستُحذف كل رسائلها وتختفي من قائمتك. لا يمكن التراجع عن هذا الإجراء.","All its messages will be deleted and it will disappear from your list.")))return;
  madaDelDM.busy=true;const fail=()=>toast(L("تعذّر حذف المحادثة","Couldn’t delete the chat"));
  try{
   const a=await madaSb.from("messages").delete().eq("conversation_id",cid).select("id");

@@ -3,6 +3,7 @@
 .memo-b{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;margin:6px 0 0;border-radius:50%;border:1px solid color-mix(in srgb,var(--gold) 55%,var(--line));background:color-mix(in srgb,var(--gold) 10%,transparent);color:var(--tx);cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
 .cbar .memo-b{margin:0 0 5px}.sr .memo-b{margin:0}
 .memo-b .i{width:24px;height:24px}
+.memo-pv{margin:8px 2px 0;padding:10px 14px;border-radius:16px;background:color-mix(in srgb,var(--gold) 8%,transparent);font-size:1rem;line-height:1.7;overflow-wrap:anywhere}.memo-pv .memo{width:26px;height:26px}
 #mepk{position:fixed;inset-inline:0;bottom:0;z-index:120;max-width:640px;margin:0 auto;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;background:color-mix(in srgb,var(--bg) 88%,transparent);box-shadow:0 -12px 40px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);animation:ptin .2s both;overscroll-behavior:contain}
 .mep-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:1rem}
 .mep-h b{font-size:1.05rem}
@@ -27,3 +28,4 @@
 @media(max-width:380px){.mep-g{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}.mep-e{min-height:60px}}
 
 .gf-shelf{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.gf-it{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;background:color-mix(in srgb,var(--tx) 6%,transparent);font-size:.8rem}.gf-it .e{width:22px;height:22px;border-radius:50%}.gf-it .e .i{width:13px;height:13px}.gf-it small{color:var(--mut)}.gf-sell{color:var(--gold);font-weight:600}
+.memo-sh{text-align:center}.memo-sh-e .memo{width:84px;height:84px}.memo-sh h3{margin:10px 0 6px}.memo-sh-r{display:flex;justify-content:center;gap:14px;margin:16px 0}.memo-sh-r .memo{width:40px;height:40px}
