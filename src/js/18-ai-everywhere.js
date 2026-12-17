@@ -13,13 +13,13 @@ async function call(mode,text){
  return j.text;
 }
 const busyBtn=(b,on,label)=>{if(window.madaAiChip)window.madaAiChip.set(b,on?"busy":"idle",label);b.disabled=false;b.dataset.busy=on?"1":""};
-// AI entry: mobile top-header capsule; desktop sidebar above Create.
+// AI entry: mobile header icon in the wallet slot (wallet shifts beside search); desktop sidebar above Create.
 const fabOff=()=>{try{return localStorage.getItem("madaAiFab")==="0"}catch(e){return false}};
 const fabMq=matchMedia("(min-width:900px)");
 function placeFab(b){
  if(fabMq.matches){const n=document.getElementById("nav");if(!n)return false;
   if(b.parentElement!==n)n.appendChild(b);return true}
- const s=document.querySelector('#app header [data-go="search"]');
+ const s=document.querySelector('#app header [data-go="wallet"]')||document.querySelector('#app header [data-go="search"]');
  if(!s)return false;
  if(b.parentElement!==s.parentElement||b.nextElementSibling!==s)s.parentElement.insertBefore(b,s);
  return true;
