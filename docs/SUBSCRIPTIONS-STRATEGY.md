@@ -31,7 +31,14 @@
 ## SQL مطلوب من الإدارة (لم يُنفذ)
 1. إشعار منشن: trigger على `posts`/`comments` يستخرج `@username` ويدخل في
    `notifications(recipient_id, actor_id, kind='mention', body)` مع منع إشعار النفس.
-2. توسيع فحص `premium_emoji` ليشمل أكواد `:x_[a-z_]+:` لغير المميزين.
+2. **تحقق خادمي إلزامي** (العميل وحده لا يكفي، فالكود قابل للكتابة يدويًا
+   أو عبر API مباشرة): trigger ‏BEFORE INSERT/UPDATE على
+   `posts.body`/`comments.body`/`messages.body`/`profiles.bio`/`stories.body`
+   يرفض بـ`premium_emoji` أي `:(x|a)_[a-z_]+:` إن لم يكن الكاتب مميزًا
+   (`verified_badge|official_badge|is_official|verification_type`).
+   العميل الآن يخفي الكود من العرض/النسخ/المنتقي، يرفض الإنشاء لغير
+   المميزين، ولا يعرض الرمز متحركًا إلا لمؤلف مميز معروف؛ لكن الإخفاء
+   ليس حماية — الحماية هي هذا الفحص الخادمي.
 3. جدول `user_gifts(id, sender_id, receiver_id, gift_id, post_id null, price,
    sold_at null, created_at)` + RPCs ذرية:
    `gift_send_post(p_post,p_gift)` (خصم+تسجيل+إشعار)،

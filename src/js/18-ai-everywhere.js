@@ -28,7 +28,6 @@ function fab(){
  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6-5.6-1.9 5.6-1.9z" fill="currentColor"/></svg><span class="ai-fab-s">AI</span><span class="ai-fab-l">MADA AI</span>';
  b.onclick=()=>{
   const ctx={home:L("أنا في الصفحة الرئيسية. ","I am on the home feed. "),explore:L("أنا في استكشف. ","I am in Explore. "),wallet:L("أنا في المحفظة. ","I am in the wallet. "),subs:L("أنا في الاشتراكات. ","I am in Subscriptions. "),me:L("أنا في ملفي الشخصي. ","I am on my profile. "),create:L("أنا أكتب منشورًا جديدًا. ","I am writing a new post. ")}[(typeof S!=="undefined"&&S.view)||""]||"";
-  // Page context: visible removable chip, attached only on send.
   window.__aiCtx=ctx;
   if(typeof go==="function")go("ai");
   setTimeout(()=>{const i=document.getElementById("aiIn");if(i&&matchMedia("(hover:hover)").matches)i.focus()},350);

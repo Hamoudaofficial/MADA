@@ -79,7 +79,6 @@ const draw=()=>{if(S.view!=="ai")return;render();const lg=document.getElementByI
 async function send(pre){
  const inp=document.getElementById("aiIn"),raw=pre!=null?pre:(inp?inp.value:A.draft),text=String(raw||"").trim();
  if(!text||A.busy)return;
- // Context chip: typed messages only.
  const ctx=pre==null?(window.__aiCtx||""):"";if(ctx)window.__aiCtx="";
  const wire=ctx?ctx+text:text;
  let tok=await gt();

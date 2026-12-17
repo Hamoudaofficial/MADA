@@ -790,10 +790,12 @@ try {
   const core=read("src/js/01-app-core.js"),men=read("src/js/16-mentions.js"),
         subs=read("src/js/01c-subscriptions.js"),gf=read("src/js/19-gifts.js"),idx=read("index.html");
   ok(men.includes('SEL="#cx,#xci,#cin,#sb"')&&men.includes("search_mentions")&&men.includes("resolve_mentions")
-    &&core.includes("madaMnS(p.bio)"),"mentions: suggestions in post/comment/chat/bio, profile links incl. bio");
+    &&core.includes("madaMnS(p.bio,0,p)"),"mentions: suggestions in post/comment/chat/bio, profile links incl. bio");
   ok(core.includes('cat:"elite"')&&core.includes("x_phoenix")&&core.includes("x_party")
     &&core.includes("prefers-reduced-motion")&&core.includes("e.a&&!madaVer(madaProfile)"),
     "elite animated symbols diverse, locked for non-distinguished, reduced-motion safe");
+  ok(!core.includes('alt=":') && core.includes("anim!==true") && core.includes("madaEmoGuard")&&core.includes("memo-pv")&&core.includes("madaEmoSheet")&&core.includes("data-emosub")&&core.includes("madaEmoExpand") && !core.includes("data-ecode"),
+    "elite codes hidden from copy/picker, animated only for distinguished authors, creation guarded");
   ok(idx.includes("19-gifts.js")&&gf.includes("data-gf-post")&&gf.includes("data-gf-to")
     &&subs.includes("gift_send_post")&&subs.includes("gift_send")&&subs.includes("gifts_received")
     &&subs.includes("gift_sell")&&subs.includes("mada:gift"),
@@ -948,7 +950,7 @@ try {
     madaImgUI:()=>"",madaStoryNote:()=>"",madaLeft:()=>5,madaNum:n=>String(n),
     toast:m=>toasts.push(m),snd:()=>{},go:()=>{},madaLoadCfg:()=>{},loadMadaWallet:()=>{},
     loadMadaServerPosts:async()=>{},madaInsertLocal:()=>true,madaClearImgs:()=>{},
-    madaLimitMsg:()=>"",madaPut:async()=>null,madaRmFiles:()=>{},
+    madaLimitMsg:()=>"",madaEmoExpand:t=>t,madaEmoGuard:()=>true,madaPut:async()=>null,madaRmFiles:()=>{},
     madaSb:{from:()=>({insert:row=>{rows.push(row);
       return{select:()=>({single:async()=>({data:{id:"p"+rows.length,...row},error:null})})}}})}};
   vm.runInNewContext(pub+"\n"+view+"\n"+inp+"\n;this.__sim={V:typeof V!=='undefined'?V:null,madaPublish};",sb);
