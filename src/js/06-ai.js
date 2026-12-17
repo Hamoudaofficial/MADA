@@ -39,7 +39,7 @@ async function loadQuota(){if(A.quotaState==="loading"||!madaCurrentUser)return;
 const quotaShort=()=>{const q=A.quota;
  const t=A.quotaState==="loading"?L("الحصة: جارٍ التحميل…","Quota: loading…")
  :A.quotaState==="error"?L("الحصة اليومية غير متاحة","Daily quota unavailable")
- :q?L("حصة اليوم "+q.used+"/"+q.limit,"Today "+q.used+"/"+q.limit):"";
+ :q?L("رسائل اليوم "+q.used+"/"+q.limit+" رسالة","Today "+q.used+"/"+q.limit+" messages"):"";
  const full=q?L("حصة الرسائل اليومية من الخادم: استخدمت "+q.used+" من "+q.limit,"Daily message quota from the server: "+q.used+" of "+q.limit+" used")+(q.resets_at?L(" · تتجدد "," · resets ")+new Date(q.resets_at).toLocaleString(S.lang==="ar"?"ar":"en",{dateStyle:"medium",timeStyle:"short"}):"")+(A.engine?L(" · آخر محرك رد: "," · Last reply engine: ")+A.engine:""):"";
  return t?`<small class="ai-hq" role="status" title="${esc(full)}">${esc(t)}</small>`:""};
 const infoHtml=()=>{const err=A.quotaState==="error";

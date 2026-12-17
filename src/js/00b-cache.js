@@ -1,8 +1,4 @@
-/* MADA feed cache — social-platform style, public data only.
-   Strategy (docs/CACHE-STRATEGY.md): instant render from cache, then a
-   background "since newest" sync. Only public posts + public profiles are
-   stored, keyed per user id. Money/subscriptions/points/gifts/AI-credit and
-   every POST/transaction are network-only and never touch this cache. */
+/*Feed cache: public only; money/transactions network-only. docs/CACHE-STRATEGY.md*/
 (function () {
   var MAX = 200, SYNC_MS = 5 * 60 * 1000;
   var COLS = "id,author_id,body,created_at,visibility,kind,link_url,poll_options,media_urls,view_count";

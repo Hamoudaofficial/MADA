@@ -8,6 +8,7 @@ const URL_ = Deno.env.get("SUPABASE_URL") ?? "";
 const ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const MAX_UNITS = 100;
+const INTERNAL = Deno.env.get("MADA_INTERNAL_SECRET") ?? "";
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -37,6 +38,15 @@ Deno.serve(async (req: Request) => {
 
   let body: { action?: unknown; units?: unknown } = {};
   try { body = await req.json(); } catch { return json(400, { error: "bad_request" }); }
+  // Refund mints credit back, so a user token alone must never authorize it:
+  // only our server (Vercel api/ai) may refund, proven by a shared secret
+  // header. No secret configured = refunds disabled (fail closed).
+  if (body.action === "refund") {
+    const given = req.headers.get("x-mada-internal") ?? "";
+    let ok = INTERNAL.length >= 16 && given.length === INTERNAL.length;
+    if (ok) { let d = 0; for (let i = 0; i < INTERNAL.length; i++) d |= INTERNAL.charCodeAt(i) ^ given.charCodeAt(i); ok = d === 0; }
+    if (!ok) return json(403, { error: "bad_request" });
+  }
   const action = body.action === "consume" ? "ai_consume" : body.action === "refund" ? "ai_refund" : "";
   const units = Math.ceil(Number(body.units));
   if (!action || !Number.isFinite(units) || units < 1 || units > MAX_UNITS) {
