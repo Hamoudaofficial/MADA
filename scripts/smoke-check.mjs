@@ -775,6 +775,8 @@ try {
     "gifting profile/post with supporter shelf and sell-back, server RPCs only");
   ok(subs.includes("استراتيجية التميز")&&subs.includes("لا تجديد تلقائي"),
     "subscriptions strategy strip and explicit no-auto-renewal expiry");
+  ok(subs.includes("normMine")&&subs.includes('st.mine.some(s=>s.kind==="ai")')&&subs.includes("a2.plan_title"),
+    "my subscriptions merges AI plan state when subs_my lacks it");
 }
 
 { // security + live-test fixes: refund secret, @search, AI balance, title, loader, composer
