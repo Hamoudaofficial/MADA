@@ -346,7 +346,7 @@ try {
   const aiCss = read("src/styles/20-ai.css");
   ok(subs.includes('class="sb-unit"') && subs.includes('data-sb="balinfo"'), "credit capsule shows unit and opens details");
   ok(subs.includes("function balinfo()") && subs.includes("حصة رسائل اليوم المتبقية"), "details sheet shows daily quota left");
-  ok(subs.includes("غير مفعّل بعد على الخادم"), "details state deduction honestly until service key");
+  ok(subs.includes("غير مفعّل؛ تُستهلك حصة اليوم فقط"), "details state deduction honestly until service key");
   ok(subs.includes("cr<=0") && subs.includes("empty"), "empty-credit state is distinct");
   ok(aiCss.includes(".sb-meter.bump") && aiCss.includes("prefers-reduced-motion"), "balance update animates, reduced-motion respected");
   ok(aiCss.includes(".ai-h{display:flex;align-items:center;gap:6px;height:52px"), "AI top bar stays 52px");
@@ -746,6 +746,43 @@ try {
     "infinite scroll prefetches early, appends without jump");
   const meDefs = (core.match(/^me\(\)\{/gm) || []).length;
   ok(meDefs === 1, "no overwritten duplicate me() view definition");
+}
+
+{ // mentions everywhere, elite symbols, gifting, subs strategy
+  const core=read("src/js/01-app-core.js"),men=read("src/js/16-mentions.js"),
+        subs=read("src/js/01c-subscriptions.js"),gf=read("src/js/19-gifts.js"),idx=read("index.html");
+  ok(men.includes('SEL="#cx,#xci,#cin,#sb"')&&men.includes("search_mentions")&&men.includes("resolve_mentions")
+    &&core.includes("madaMnS(p.bio)"),"mentions: suggestions in post/comment/chat/bio, profile links incl. bio");
+  ok(core.includes('cat:"elite"')&&core.includes("x_phoenix")&&core.includes("x_party")
+    &&core.includes("prefers-reduced-motion")&&core.includes("e.a&&!madaVer(madaProfile)"),
+    "elite animated symbols diverse, locked for non-distinguished, reduced-motion safe");
+  ok(idx.includes("19-gifts.js")&&gf.includes("data-gf-post")&&gf.includes("data-gf-to")
+    &&subs.includes("gift_send_post")&&subs.includes("gift_send")&&subs.includes("gifts_received")
+    &&subs.includes("gift_sell")&&subs.includes("mada:gift"),
+    "gifting profile/post with supporter shelf and sell-back, server RPCs only");
+  ok(subs.includes("استراتيجية التميز")&&subs.includes("لا تجديد تلقائي"),
+    "subscriptions strategy strip and explicit no-auto-renewal expiry");
+}
+
+{ // security + live-test fixes: refund secret, @search, AI balance, title, loader, composer
+  const core=read("src/js/01-app-core.js"),men=read("src/js/16-mentions.js"),
+        subs=read("src/js/01c-subscriptions.js"),ai=read("src/js/06-ai.js"),
+        ev=read("src/js/18-ai-everywhere.js"),ef=read("supabase/functions/mada-ai-credit/index.ts"),
+        api=read("api/ai/[action].js");
+  ok(ef.includes("MADA_INTERNAL_SECRET")&&ef.includes("x-mada-internal")&&api.includes("x-mada-internal"),
+    "AI refund requires internal secret, user token alone cannot mint credit");
+  ok(core.includes('replace(/^@+/,"")'),"search @ham matches @hamouda (leading @ stripped)");
+  ok(subs.includes('st.src.ai.s==="idle")refresh()')&&subs.includes('st.src.ai.s==="error"')
+    &&!subs.includes('num(a.cap)+" "+L("وحدة ذكاء"')&&ai.includes("رسائل اليوم"),
+    "AI balance loads on meter, error not stuck, units vs daily messages unambiguous");
+  ok(core.includes("document.title=")&&core.includes('reels:L("الفيديوهات القصيرة"'),
+    "document title follows view, reels title only on reels");
+  ok(core.includes('madaServerPosts.length)){S.load=true'),
+    "no second artificial skeleton when feed already loaded");
+  ok(core.includes('const _x=$("#cx")')&&men.includes("now.q!==t.q")&&men.includes("startsWith(q)"),
+    "composer text preserved across renders, mention suggestions match current token");
+  ok(ev.includes("b.dataset.busy")&&ev.includes("ctrl&&ctrl.abort()")&&ev.includes('title_tags"&&!/#'),
+    "AI assist busy button cancels, title_tags always yields hashtags");
 }
 
 console.log(`\nSMOKE PASS (${checks} checks)`);

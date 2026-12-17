@@ -12,7 +12,7 @@ async function call(mode,text){
  if(!r.ok||typeof j.text!=="string")throw{code:j.error||"providers_busy"};
  return j.text;
 }
-const busyBtn=(b,on,label)=>{if(window.madaAiChip)window.madaAiChip.set(b,on?"busy":"idle",label);b.disabled=!!on};
+const busyBtn=(b,on,label)=>{if(window.madaAiChip)window.madaAiChip.set(b,on?"busy":"idle",label);b.disabled=false;b.dataset.busy=on?"1":""};
 // AI entry: mobile top-header capsule; desktop sidebar above Create.
 const fabOff=()=>{try{return localStorage.getItem("madaAiFab")==="0"}catch(e){return false}};
 const fabMq=matchMedia("(min-width:900px)");
@@ -77,7 +77,7 @@ function decorateProfile(root){
 }
 document.addEventListener("click",async e=>{
  const b=e.target.closest&&e.target.closest("[data-aiw],[data-aiexplain],[data-aiprofile]");
- if(!b||b.disabled)return;
+ if(!b)return;if(b.dataset.busy){ctrl&&ctrl.abort();return}
  e.preventDefault();e.stopPropagation();
  const label=b.textContent;
  try{
@@ -87,7 +87,7 @@ document.addEventListener("click",async e=>{
    busyBtn(b,true,L("جارٍ… اضغط للإلغاء","Working… tap to cancel"));
    const out=await call(b.dataset.aiw,idea);
    if(b.dataset.aiw==="improve"){ta.value=out.slice(0,500)}
-   else{ta.value=(ta.value.trim()+"\n"+out).slice(0,500)}
+   else{let add=out;if(b.dataset.aiw==="title_tags"&&!/#\S/.test(add)){const w=[...new Set(idea.split(/\s+/).map(x=>x.replace(/[^\p{L}\p{N}_]/gu,"")).filter(x=>x.length>3))].slice(0,3);if(w.length)add+="\n"+w.map(x=>"#"+x).join(" ")}ta.value=(ta.value.trim()+"\n"+add).slice(0,500)}
    ta.dispatchEvent(new Event("input",{bubbles:true}));ta.focus();
    toast(L("راجع النص وعدّله ثم انشره","Review and edit, then post"));
   }else if(b.hasAttribute("data-aiexplain")){

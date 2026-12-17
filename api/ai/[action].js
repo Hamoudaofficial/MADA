@@ -100,7 +100,7 @@ async function creditCall(user, action, units) {
   if (!E.SUPABASE_URL || !E.SUPABASE_ANON_KEY || !user.token) return null;
   const r = await fetch(E.SUPABASE_URL + "/functions/v1/mada-ai-credit",
     { method: "POST", signal: AbortSignal.timeout(6000),
-      headers: { apikey: E.SUPABASE_ANON_KEY, Authorization: "Bearer " + user.token, "Content-Type": "application/json" },
+      headers: { apikey: E.SUPABASE_ANON_KEY, Authorization: "Bearer " + user.token, "Content-Type": "application/json", ...(E.MADA_INTERNAL_SECRET ? { "x-mada-internal": E.MADA_INTERNAL_SECRET } : {}) },
       body: JSON.stringify({ action, units }) });
   const data = await r.json().catch(() => null);
   return { ok: r.ok, status: r.status, data, message: (data && (data.error || data.message || data.hint)) || "" };
