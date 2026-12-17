@@ -710,4 +710,17 @@ try {
   }
 }
 
+{ // speed: deferred scripts, lazy feature CSS, no base64 logo, parallel boot
+  const idx = read("index.html"), core = read("src/js/01-app-core.js");
+  ok(!idx.includes("data:image/png;base64") && !core.includes('LOGO_SRC="data:')
+    && idx.includes('rel="icon" type="image/png" href="/icon-192.png"'),
+    "logo served once from cached icon, no base64 copies in HTML/JS");
+  const ext = [...idx.matchAll(/<script[^>]*src="[^"]+"[^>]*>/g)].map(m=>m[0]);
+  ok(ext.length>=20 && ext.every(t=>t.includes(" defer")), "all external scripts deferred, order preserved");
+  ok((idx.match(/data-lazy="1"/g)||[]).length>=10 && idx.includes(":not([data-lazy])"),
+    "feature CSS lazy-applied and excluded from reveal gate");
+  ok(core.includes("await Promise.all([loadMadaServerPosts(),loadMadaWallet()"),
+    "boot data loads run in parallel, not sequentially");
+}
+
 console.log(`\nSMOKE PASS (${checks} checks)`);

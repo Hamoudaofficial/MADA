@@ -69,7 +69,7 @@ if("serviceWorker" in navigator){
  const o=new URLSearchParams(location.search).get("o");
  if(o){const a=o.split(".");history.replaceState(null,"",location.pathname);open(a[0]==="chat"?{type:"chat",cid:a[1],peer:a[2]}:a[0]==="profile"?{type:"profile",uid:a[1]}:{type:"notif"})}
  /* report open chat to the SW so it can skip duplicate alerts */
- let lv;setInterval(()=>{const c=(S.view==="chat"&&madaChat&&madaChat.id)||null;if(c===lv)return;lv=c;navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage({t:"mada-view",chat:c})).catch(()=>{})},1200);
+ let lv;setInterval(()=>{const c=(S.view==="chat"&&madaChat&&madaChat.id)||null;if(c===lv)return;lv=c;navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage({t:"mada-view",chat:c})).catch(()=>{})},3000);
  addEventListener("load",()=>{getReg().catch(()=>{})})}
 madaSb.auth.onAuthStateChange((ev,s)=>{
  if(s&&(ev==="SIGNED_IN"||ev==="INITIAL_SESSION")){setTimeout(resync,1500);setTimeout(maybe,2500)}

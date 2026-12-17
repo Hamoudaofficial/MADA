@@ -205,3 +205,11 @@ create index concurrently if not exists poll_votes_post_option_idx
 ## تحديث دورة 2026-12-17
 
 أضيف كاش قصير `/src` في Vercel دون immutable لأن الأسماء غير مبصومة، و`no-cache` للمدخل و`no-store` للـAPI. بقي تجميع/بصمة الأصول وRPC العدادات وتقليل Realtime لمراحل مختبرة.
+
+## Speed pass 2026-12-17 (local, unpublished)
+- Logo: removed 3 base64 copies (2 in index.html, 1 LOGO_SRC in app-core); all use cached `/icon-192.png`. index.html 51,697 -> 32,097 B (gzip 17,554 -> 9,383); JS 473,918 -> 463,839 B (gzip 158,092 -> 148,747).
+- All 22 external scripts `defer` (Supabase + app, order preserved, Supabase fetchpriority=high): HTML parses and loader paints without script blocking.
+- 12 feature CSS files (55,702 B: settings/AI/voice/reels/emoji/profile-tabs/follow/maintenance/image-upload/comment-delete) load low-priority via media=print onload and are excluded from the reveal gate; critical CSS still gates first paint.
+- Boot: posts/wallet/counts/stories/config/keys/badge now one Promise.all instead of 7 sequential awaits (profile first, as identity gates the rest).
+- Polling calmed: chat fallback 4s->8s + hidden-skip (realtime primary), maintenance 30s->60s + hidden-skip (realtime + visibility reload), push view report 1.2s->3s, AI FAB sync 4s->8s + hidden-skip, badge refresh hidden-skip.
+- Remaining: app-core.js is still ~320KB; splitting/lazy-loading feature modules and SRI/self-hosted Supabase are the next wins, need live verification.
