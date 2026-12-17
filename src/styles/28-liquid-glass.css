@@ -282,45 +282,41 @@ html[data-glass] .gsw[aria-checked=false]{background:color-mix(in srgb,var(--tx)
   border-radius:50%;color:var(--mut)}
 .ai-ctx button .i{width:12px;height:12px;color:inherit}
 
-/* ===== شرائح AI على المنشورات: صغيرة محايدة كأزرار التفاعل (2026-12-17) =====
-   «تلخيص» و«شرح» شرائح مدمجة بعرض المحتوى في صف واحد بمحاذاة بداية
-   النص، سطح محايد ككبسولات التفاعل، والبنفسجي لأيقونة spark فقط —
-   لا شريطين عريضين ولا سطح بنفسجي بارز. دون backdrop-filter لكل شريحة. */
-.ai-post-row,.ai-comp-bar{display:flex;gap:8px;margin-top:8px;justify-content:flex-start;flex-wrap:wrap;align-items:center}
-.ai-post-row .ai-chip.sm,.ai-comp-bar .ai-chip.sm{flex:0 1 auto;width:auto;min-width:0;min-height:38px;
-  padding:0 12px;border-radius:999px;gap:6px;
-  font-size:.82rem;font-weight:600;color:var(--tx);
-  border:1px solid var(--line);
-  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.01) 55%),var(--card2);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.10);
+/* ===== ذكاء المنشورات داخل قائمة الثلاث نقاط + مساعد النشر =====
+   لا شرائح ظاهرة على بطاقة المنشور: تلخيص/شرح عنصرا قائمة فوق
+   الإبلاغ/الترويج/الحذف. وفي النشر شريط مساعد واحد مرتب أسفل البطاقة. */
+.pm>button{order:3}.pm>[data-psai]{order:1}.pm>[data-aiexplain]{order:2}
+.pm .ai-chip.sm{justify-content:flex-start;width:100%;min-height:44px;padding:10px 12px;
+  border:0;border-radius:14px;background:transparent;box-shadow:none;
+  font-size:.92rem;font-weight:500;text-align:start;backdrop-filter:none}
+html[data-glass] .pm .ai-chip.sm{background:transparent;box-shadow:none}
+.pm .ai-chip.sm .ic{color:var(--ds-violet)}
+.pm .ai-chip.sm:hover,.pm .ai-chip.sm:active{background:color-mix(in srgb,var(--tx) 9%,transparent);transform:none}
+.pm .ai-chip.sm:focus-visible{outline:2px solid var(--ds-violet);outline-offset:-2px}
+.pm .ai-chip.sm[aria-busy="true"]{opacity:.75;cursor:progress}
+:root[data-theme="light"] .pm .ai-chip.sm .ic{color:var(--ds-violet-deep)}
+.ai-comp-bar{display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);
+  justify-content:flex-start;flex-wrap:wrap;align-items:center}
+.ai-comp-lab{display:inline-flex;align-items:center;gap:6px;color:var(--mut);
+  font-size:.78rem;font-weight:650;white-space:nowrap}
+.ai-comp-lab .i{width:16px;height:16px;color:var(--ds-violet)}
+.ai-comp-bar .ai-chip.sm{flex:1 1 150px;width:auto;min-width:0;min-height:44px;
+  padding:0 14px;border-radius:999px;gap:6px;
+  font-size:.84rem;font-weight:600;color:var(--tx);
+  border:1px solid var(--line);background:var(--card2);box-shadow:none;
   -webkit-backdrop-filter:none;backdrop-filter:none}
-.ai-post-row [data-psai]{order:1}
-.ai-post-row [data-aiexplain]{order:2}
-.ai-post-row .ai-chip.sm .ic,.ai-comp-bar .ai-chip.sm .ic{width:16px;height:16px;color:var(--ds-violet)}
-.ai-comp-bar small{color:var(--mut);font-size:.72rem}
-.ai-post-row .ai-chip.sm .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (hover:hover){
-  .ai-post-row .ai-chip.sm:hover{border-color:color-mix(in srgb,var(--tx) 28%,transparent);
-    background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 55%),var(--card2)}}
-.ai-post-row .ai-chip.sm:active{transform:scale(.97)}
-.ai-post-row .ai-chip.sm:focus-visible{outline:2px solid var(--ds-violet);outline-offset:2px}
-.ai-post-row .ai-chip.sm[aria-busy="true"]{opacity:.85;cursor:progress}
-.ai-post-row .ai-cd i{background:var(--ds-violet)}
-/* الزجاج مفعّل: لمعان علوي خفيف فقط؛ مطفأ: سطح مصمت هادئ — نفس الحياد */
-html[data-glass="on"] .ai-post-row .ai-chip.sm{
-  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 55%),
-    color-mix(in srgb,var(--card2) 72%,transparent);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.20)}
-html[data-glass="off"] .ai-post-row .ai-chip.sm{
-  background:var(--card2);box-shadow:none}
-/* الثيم الفاتح: سطح أبيض محايد، والبنفسجي للأيقونة فقط */
-:root[data-theme="light"] .ai-post-row .ai-chip.sm{color:var(--tx);
-  background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.35) 55%),var(--card2);
-  box-shadow:inset 0 1px 0 #fff}
-:root[data-theme="light"] .ai-post-row .ai-chip.sm .ic{color:var(--ds-violet-deep)}
-@media (prefers-reduced-motion:reduce){.ai-post-row .ai-chip.sm{transition:none}}
-@media (forced-colors:active){
-  .ai-post-row .ai-chip.sm{border:1px solid ButtonText;box-shadow:none}}
+.ai-comp-bar .ai-chip.sm .ic{width:16px;height:16px;color:var(--ds-violet)}
+.ai-comp-bar small{flex:1 1 100%;color:var(--mut);font-size:.72rem;line-height:1.5}
+.ai-comp-bar .ai-chip.sm .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (hover:hover){.ai-comp-bar .ai-chip.sm:hover{border-color:var(--ds-border-strong);background:var(--card)}}
+.ai-comp-bar .ai-chip.sm:active{transform:scale(.98)}
+.ai-comp-bar .ai-chip.sm:focus-visible{outline:2px solid var(--ds-violet);outline-offset:2px}
+.ai-comp-bar .ai-chip.sm[aria-busy="true"]{opacity:.85;cursor:progress}
+html[data-glass="on"] .ai-comp-bar .ai-chip.sm{background:color-mix(in srgb,var(--card2) 72%,transparent)}
+html[data-glass="off"] .ai-comp-bar .ai-chip.sm{background:var(--card2);box-shadow:none}
+:root[data-theme="light"] .ai-comp-bar .ai-chip.sm .ic{color:var(--ds-violet-deep)}
+@media (prefers-reduced-motion:reduce){.pm .ai-chip.sm,.ai-comp-bar .ai-chip.sm{transition:none}}
+@media (forced-colors:active){.ai-comp-bar .ai-chip.sm{border:1px solid ButtonText;box-shadow:none}}
 
 /* ===== اقرأ المزيد + تهدئة الإعجاب (2026-12-17) =====
    النص الكامل محمّل أصلًا؛ الاقتطاع بصري فقط بـ line-clamp، والتوسع
@@ -339,7 +335,7 @@ html[data-glass="on"] .acts .pill.on{color:var(--tx)}
    عمود قراءة متمركز، تحية مركزية وبطاقات اقتراحات، فقاعة مستخدم
    هادئة، رد مساعد نص نظيف بلا فقاعة، محرر كبسولة عائم. الزجاج
    الخفيف على المحرر والبطاقات فقط، وألوان MADA المنضبطة. */
-.ai-page{width:100%;max-width:840px;margin-inline:auto}
+.ai-page{width:100%;max-width:760px;margin-inline:auto}
 .ai-aurora i{opacity:.12}
 :root[data-theme="light"] .ai-aurora i{opacity:.08}
 /* شريط علوي نظيف بسيط */
@@ -348,17 +344,17 @@ html[data-glass="on"] .acts .pill.on{color:var(--tx)}
 
 :root[data-theme="light"] .ai-tag{color:var(--ds-violet-deep)}
 /* سطر الخصوصية/الرصيد صغير هادئ */
-.ai-info{margin:4px auto 0;max-width:680px}
-.ai-info p{text-align:center}
+.ai-info{margin:6px auto 0;max-width:760px;width:100%}
+.ai-info p{text-align:start}
 /* عمود القراءة */
-.ai-page .ai-log{padding:18px clamp(2px,2.5vw,18px) 14px;scrollbar-width:thin}
+.ai-page .ai-log{padding:22px clamp(2px,2.5vw,18px) 18px;scrollbar-width:thin;scroll-padding-bottom:18px}
 .ai-rm{width:100%;max-width:760px;margin-inline:auto}
 .ai-u{justify-content:flex-end}
 .ai-a{justify-content:flex-start;align-items:flex-start;gap:10px}
 .ai-a .ai-logo.sm{width:28px;height:28px;margin-top:2px;background:linear-gradient(135deg,var(--ds-cyan),var(--ds-violet));}
 .ai-a .ai-logo.sm svg{width:15px;height:15px}
-.ai-col{flex:1}
-.ai-m{font-size:1rem;line-height:1.9}
+.ai-col{flex:1;min-width:0}
+.ai-m{font-size:1rem;line-height:1.9;overflow-wrap:anywhere}
 .ai-user{max-width:min(78%,560px);padding:10px 16px;}
 .ai-user p{margin:0}
 .ai-assistant{padding:2px 0;}
@@ -372,9 +368,9 @@ html[data-glass="on"] .acts .pill.on{color:var(--tx)}
 .ai-assistant pre{border:1px solid var(--line);border-radius:16px;padding:14px}
 
 /* أزرار نسخ/تقييم/إعادة خفيفة */
-.ai-acts{opacity:.55;transition:opacity .2s}
+.ai-acts{opacity:.72;transition:opacity .2s}
 .ai-a:hover .ai-acts,.ai-a:focus-within .ai-acts{opacity:1}
-.ai-cp{min-height:32px;padding:0 8px;border-radius:8px;font-size:.78rem}
+.ai-cp{min-height:36px;padding:0 9px;border-radius:9px;font-size:.78rem}
 .ai-cp:hover{background:var(--card2);color:var(--tx)}
 .ai-cp[aria-pressed="true"]{color:var(--ds-cyan)}
 .ai-cp .i{width:15px;height:15px}
@@ -397,11 +393,11 @@ html[data-glass="on"] .acts .pill.on{color:var(--tx)}
 .ai-sug:focus-visible{outline:2px solid var(--ds-violet);outline-offset:2px}
 @media (max-width:520px){.ai-chips{grid-template-columns:1fr}.ai-sug{min-height:52px;padding:12px 14px}}
 /* المحرر: كبسولة عائمة أنيقة */
-.ai-comp{width:100%;max-width:760px;margin:8px auto 4px;padding:8px 10px;gap:4px;}
+.ai-comp{width:100%;max-width:760px;margin:8px auto;padding:8px 10px;gap:4px;}
 
 
-.ai-page .ai-modes{align-self:flex-start;background:transparent;gap:2px;padding:0 2px}
-.ai-mode{flex:none;min-height:36px;padding:0 13px;font-size:.8rem;border-radius:999px}
+.ai-page .ai-modes{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-radius:999px;gap:2px;padding:3px}
+.ai-mode{flex:none;min-height:38px;padding:0 14px;font-size:.8rem;border-radius:999px}
 .ai-mode[aria-pressed="true"]{font-weight:650;}
 
 :root[data-theme="light"] .ai-mode[aria-pressed="true"] .i{color:var(--ds-violet-deep)}
@@ -418,7 +414,7 @@ html[data-glass="on"] .acts .pill.on{color:var(--tx)}
 .ai-comp .ai-mic[data-s="thinking"],.ai-comp .ai-mic[data-s="speaking"]{color:var(--ds-violet);border:0}
 .ai-ctx{margin-inline-end:4px}
 /* قائمة المحادثات بعرض مريح */
-.ai-list{max-width:640px;margin-inline:auto;inset-inline:0}
+.ai-list{max-width:640px;margin-inline:auto;inset-inline:0;border-radius:20px}
 /* لوحة المفاتيح: لا فراغ أسود، المحرر فوقها مباشرة */
 html.kb-on .ai-comp{margin-bottom:2px}
 html.kb-on .ai-page .ai-hero h2{font-size:1.3rem}
@@ -543,7 +539,7 @@ img,video,iframe{max-width:100%}
   .post{padding:10px;border-radius:18px}
   .ph{gap:8px}
   .pill{min-height:40px;padding-inline:10px}
-  .ai-post-row{flex-wrap:wrap}
+  .ai-comp-bar .ai-chip.sm{flex-basis:130px}
   .cp-card{padding:12px;border-radius:22px}
   .cp-acts{flex-wrap:wrap}
   .cp-acts .btn{flex:1 1 100%}
@@ -642,7 +638,6 @@ body::before{opacity:.06}
 .ai-orb,.ai-shim,.bd.pio .i,.sb-meter.lo,.msec::after,
 #madaOff .core,.shd-g,.shd-r,.shd-s,.shd-sc{animation:none}
 .ai-shim{background:none;-webkit-text-fill-color:currentColor;color:var(--mut)}
-.post.lit{box-shadow:var(--ds-shadow-card);border-color:var(--ds-border-strong)}
 .big .vb,.big.pio .i,.vb{filter:none}
 @media(hover:hover){
   .ib:hover,.pill:hover,.fol:hover,.sb-pl:hover,.card:hover,.ai-sug:hover{transform:none}
@@ -689,7 +684,7 @@ h3{font-size:1.02rem;font-weight:650;margin:22px 2px 10px}
 :root[data-theme="light"] .ai-page .ai-hero .ai-logo.xl{color:var(--ds-violet-deep)}
 .ai-logo svg path{fill:currentColor}
 .ai-tag{background:color-mix(in srgb,var(--ds-violet) 14%,transparent);color:var(--ds-violet)}
-.ai-page .ai-log{gap:24px}
+.ai-page .ai-log{gap:28px}
 .ai-user{background:var(--card2);color:var(--tx);box-shadow:none;border-radius:22px}
 .ai-assistant{background:transparent;border:0;box-shadow:none;color:var(--tx)}
 .ai-assistant blockquote{border-inline-start-color:var(--line);color:var(--mut)}
@@ -878,13 +873,13 @@ html[data-glass="on"] .sb-meter{background:color-mix(in srgb,var(--card) 82%,tra
   .ai-sug-ic .i{width:14px;height:14px}
   /* المحرر: صف سياق/وضع يلتف بهدوء، وصف إدخال بأهداف لمس 44px */
   .ai-comp{padding:8px;gap:6px;border-radius:24px}
-  .ai-page .ai-modes{flex-wrap:wrap;align-items:center;gap:6px;
-    background:transparent;padding:0}
+  .ai-page .ai-modes{flex-wrap:wrap;align-items:center;gap:2px;
+    background:var(--card);padding:3px}
   .ai-ctx{max-width:100%;min-height:36px;padding-block:5px;font-size:.74rem}
   .ai-ctx button{width:28px;height:28px}
-  .ai-mode{flex:0 0 auto;min-height:38px;padding:0 14px;font-size:.82rem;
-    border:1px solid var(--line);background:var(--card)}
-  .ai-mode[aria-pressed="true"]{background:var(--card2);border-color:var(--ds-border-strong)}
+  .ai-mode{flex:0 0 auto;min-height:40px;padding:0 14px;font-size:.82rem;
+    border:0;background:transparent}
+  .ai-mode[aria-pressed="true"]{background:var(--card2)}
   .ai-crow{gap:6px;padding-inline-start:4px;align-items:flex-end}
   .ai-comp textarea{min-height:44px;padding:10px 2px}
   .ai-btn,.ai-comp .ai-mic{width:44px;height:44px;min-width:44px;flex:none}

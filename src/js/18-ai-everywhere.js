@@ -1,7 +1,6 @@
 (()=>{
 // AI everywhere: explicit-click only.
-const ER={unauthorized:["سجّل الدخول لاستخدام الذكاء الاصطناعي.","Sign in to use AI."],quota_exceeded:["انتهت حصتك اليومية. جرّب غدًا.","Daily quota reached. Try again tomorrow."],rate_limited:["طلبات كثيرة بسرعة. انتظر قليلًا.","Too many requests. Wait a moment."],providers_busy:["كل النماذج مشغولة أو بلغت حد اليوم. حاول لاحقًا أو غدًا.","All models are busy or at today’s limit. Try later or tomorrow."],bad_request:["تعذر معالجة النص.","Couldn’t process the text."]};
-const fail=x=>{const m=ER[(x&&x.code)||"providers_busy"]||ER.providers_busy;toast(L(m[0],m[1]))};
+const fail=x=>toast(madaAiChip.err(x&&x.code));
 let ctrl=null;
 async function call(mode,text){
  let tk="";try{const r=await madaSb.auth.getSession();tk=(r.data&&r.data.session&&r.data.session.access_token)||""}catch(e){}
@@ -55,16 +54,16 @@ if(fabMq.addEventListener)fabMq.addEventListener("change",syncFab);
 function decorateComposer(root){
  const ta=root.querySelector&&root.querySelector("#cx");
  if(!ta||ta.dataset.aiw)return;ta.dataset.aiw="1";
- const bar=document.createElement("div");bar.className="ai-comp-bar";
- bar.innerHTML=[["improve","spark",L("حسّن الصياغة","Improve")],["title_tags","tag",L("عنوان ووسوم","Title & tags")]].map(([m,icn,t])=>`<button type="button" class="ai-chip sm" data-aiw="${m}">${ic(icn)}${t}</button>`).join("")+`<small>${L("يستهلك من حصة AI اليومية عند الضغط فقط","Uses daily AI quota only when tapped")}</small>`;
- ta.insertAdjacentElement("afterend",bar);
+ const bar=document.createElement("div");bar.className="ai-comp-bar";bar.setAttribute("role","group");bar.setAttribute("aria-label",L("مساعد الذكاء الاصطناعي","AI assistant"));
+ bar.innerHTML=`<span class="ai-comp-lab">${ic("spark")}${L("مساعد الذكاء","AI assistant")}</span>`+[["improve","spark",L("تحسين الصياغة","Improve wording")],["title_tags","tag",L("عنوان ووسوم","Title & tags")]].map(([m,icn,t])=>`<button type="button" class="ai-chip sm" data-k="${icn}" data-aiw="${m}" aria-describedby="aiCompNote">${ic(icn)}<span class="t">${t}</span></button>`).join("")+`<small id="aiCompNote">${L("يُستهلك من حصة اليوم عند الضغط فقط","Uses today’s quota only when tapped")}</small>`;
+ const card=ta.closest(".cp-card"),cnt=card&&card.querySelector(".cp-cnt");
+ if(cnt)cnt.insertAdjacentElement("beforebegin",bar);else ta.insertAdjacentElement("afterend",bar);
 }
 // Explain + profile summary
 function decoratePosts(root){
  root.querySelectorAll&&root.querySelectorAll("article.post[data-pid]:not([data-aix])").forEach(a=>{
   a.dataset.aix="1";const p=a.querySelector(".pb");if(!p||(p.textContent||"").trim().length<200)return;
-  madaAiChip.row(a,p).insertAdjacentHTML("beforeend",
-   madaAiChip.html("spark",L("شرح","Explain"),"data-aiexplain","ai-exb"));
+  madaAiChip.add(a,madaAiChip.html("spark",L("شرح المنشور","Explain post"),'data-aiexplain role="menuitem"',"ai-exb"));
  });
 }
 function decorateProfile(root){
@@ -95,9 +94,10 @@ document.addEventListener("click",async e=>{
    let box=a.querySelector(".ai-sum");
    if(box){box.remove();return}
    busyBtn(b,true,L("جارٍ الشرح…","Explaining…"));
+   box=document.createElement("div");box.className="ai-sum";box.setAttribute("role","status");box.dir="auto";box.textContent=L("جارٍ شرح المنشور…","Explaining the post…");
+   (p.nextElementSibling&&p.nextElementSibling.hasAttribute("data-more")?p.nextElementSibling:p).insertAdjacentElement("afterend",box);
    const out=await call("explain",(p.textContent||"").trim());
-   box=document.createElement("div");box.className="ai-sum";box.setAttribute("role","note");box.dir="auto";box.textContent=out;
-   (b.closest(".ai-post-row")||b).insertAdjacentElement("afterend",box);
+   box.setAttribute("role","note");box.textContent=out;
   }else if(b.hasAttribute("data-aiprofile")){
    const bio=b.previousElementSibling;
    busyBtn(b,true,L("جارٍ التلخيص…","Summarizing…"));
@@ -105,11 +105,11 @@ document.addEventListener("click",async e=>{
    const box=document.createElement("div");box.className="ai-sum";box.dir="auto";box.textContent=out;
    b.insertAdjacentElement("afterend",box);b.remove();return;
   }
- }catch(x){const cx=document.getElementById("cx");if(!(x&&x.name==="AbortError")&&!(cx&&!cx.value.trim()))fail(x)}
+ }catch(x){if(b.hasAttribute("data-aiexplain")){const a=b.closest("article.post"),box=a&&a.querySelector(".ai-sum");if(box)box.remove()}const cx=document.getElementById("cx");if(!(x&&x.name==="AbortError")&&!(cx&&!cx.value.trim()))fail(x)}
  busyBtn(b,false,label);
 },true);
 const app=document.getElementById("app");
 if(app){let q=0;const go2=()=>{q=0;try{syncFab();decorateComposer(app);decoratePosts(app);decorateProfile(app)}catch(e){}};
- new MutationObserver(()=>{if(!q)q=requestAnimationFrame(go2)}).observe(app,{childList:true,subtree:true});go2()}
+ new MutationObserver(ms=>{if(q||!madaHit(ms,"article.post[data-pid],#cx,.pfc"))return;q=requestAnimationFrame(go2)}).observe(app,{childList:true,subtree:true});go2()}
 setInterval(()=>{if(!document.hidden)syncFab()},15000);
 })();
