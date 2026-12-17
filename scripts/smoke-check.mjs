@@ -339,4 +339,22 @@ try {
     "busy state on chip, result box below the row");
 }
 
+{
+  // Read-more: full text already in DOM (visual clamp only); handler must
+  // find .pb even if elements sit between text and toggle (AI chip bug).
+  const core = read("src/js/01-app-core.js"), lgCss = read("src/styles/28-liquid-glass.css");
+  ok(core.includes('while(p&&!p.classList.contains("pb"))p=p.previousElementSibling')
+    && core.includes('p.classList.toggle("clamp")'),
+    "read-more toggles clamp on the post text itself, not a sibling chip");
+  ok(lgCss.includes(".pb:not(.clamp){display:block") && lgCss.includes(".more-b{display:inline-flex;align-items:center;min-height:40px"),
+    "expanded text fully visible, read-more touch target >=40px");
+  ok(lgCss.includes(".acts .pill.on{color:var(--tx)") && lgCss.includes(".acts .pill.on .i{color:var(--red);fill:var(--red)}"),
+    "like red only on active heart, count/border neutral");
+  ok(!core.includes('aria-label="save"') && !core.includes('aria-label="like"') && !core.includes('aria-label="comments"')
+    && core.includes('aria-label="${L("إعجاب","Like")} ${MM.likes[p.id]||0}"')
+    && core.includes('aria-label="${L("تعليق","Comment")} ${MM.cm[p.id]||0}"')
+    && core.includes('L("مشاركة","Share")'),
+    "Arabic accessible names with counts for like/comment/share/save");
+}
+
 console.log(`\nSMOKE PASS (${checks} checks)`);
