@@ -90,7 +90,7 @@ ok(!subs.includes("st.plans=pl||[]"), "failed plan source does not overwrite dat
 // 4) AI clarification comes from the server quota endpoint, not invented unit pricing.
 const ai = read("src/js/06-ai.js");
 ok(ai.includes('aiCall("/api/ai/quota")'), "AI daily quota loads from server");
-ok(ai.includes("لا يعلنها"), "AI does not invent per-message unit cost");
+ok(ai.includes("credits_deduction"), "AI unit-cost wording follows server deduction state");
 const aiApi = read("api/ai/[action].js");
 ok(aiApi.includes('taskOf') && aiApi.includes('mode === "deep"'), "AI routes by task and fast/deep mode");
 ok(aiApi.includes("فرّق صراحة بين المؤكد والاستنتاج والتخمين"), "AI system prompt separates fact from guess");
@@ -102,6 +102,13 @@ ok(aiApi.includes("platformContext") && aiApi.includes("معرفة المنصة 
 ok(aiApi.includes("لا تطلب أبدًا كلمة مرور") && aiApi.includes("لا تختلق ميزات أو أسعارًا"), "platform assistant never asks passwords or invents features/prices");
 ok(aiApi.includes("شراء النقاط بأموال حقيقية غير متاح حاليًا") && aiApi.includes("رفع الفيديو المباشر متوقف حاليًا"), "knowledge states points purchase and direct video upload status");
 ok(ai.includes("عندي مشكلة في المنصة"), "AI starter suggestions include platform problem help");
+ok(aiApi.includes("consumeCredits") && aiApi.includes('"ai_consume"') && aiApi.includes("refundCredits"), "AI plan credits deduct via ai_consume with refund on provider failure");
+ok(aiApi.includes("credits_deduction"), "quota endpoint honestly reports whether credit deduction is enabled");
+ok(ai.includes("خصم وحدات خطة AI غير مفعّل بعد"), "AI UI does not claim a deduction that does not happen");
+const aiCss = read("src/styles/20-ai.css");
+ok(ai.includes("vv.offsetTop") && ai.includes("kb-on"), "keyboard state tracks visualViewport offset");
+ok(aiCss.includes("top:var(--ai-top") && aiCss.includes("html.kb-on"), "AI composer stays fully above the keyboard without dark gap");
+ok(read("index.html").includes("interactive-widget=resizes-content"), "viewport resizes content with keyboard");
 
 // 5) Feed video: a failed HLS library load must not poison later retries.
 const core = read("src/js/01-app-core.js");

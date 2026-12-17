@@ -42,8 +42,49 @@ const refundQuota = uid => q("update ai_usage set requests=greatest(requests-1,0
 async function quotaInfo(uid) {
   const r = await q("select requests from ai_usage where user_id=$1 and day=current_date", [uid]);
   const d = new Date(); const reset = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1));
-  return { used: r[0] ? r[0].requests : 0, limit: limitFor(uid), resets_at: reset.toISOString() };
+  return { used: r[0] ? r[0].requests : 0, limit: limitFor(uid), resets_at: reset.toISOString(), credits_deduction: !!E.SUPABASE_SERVICE_ROLE_KEY };
 }
+
+/* ---------- AI plan-credit deduction (Supabase) ----------
+   The chat server historically deducted ONLY the Neon daily message quota;
+   plan credits (ai_plans/ai_topup_packs/user_ai_state, shown in
+   subscriptions) were never touched, so a paid balance never decreased.
+   Deduction runs through the ai_consume RPC with the service-role key.
+   Until SUPABASE_SERVICE_ROLE_KEY is set in Vercel (and ai_consume/ai_refund
+   verified in the DB — see docs/AI-CREDIT-DEDUCTION.md) this is a no-op and
+   quotaInfo reports credits_deduction:false so the UI stays honest. */
+let _cfgCache = { at: 0, units: 1 };
+async function msgUnits() {
+  if (Date.now() - _cfgCache.at < 60000) return _cfgCache.units;
+  let units = Math.max(1, parseInt(E.AI_MSG_COST, 10) || 1);
+  try {
+    const r = await fetch(E.SUPABASE_URL + "/rest/v1/app_settings?select=value&key=eq.subs_config&limit=1",
+      { signal: AbortSignal.timeout(4000), headers: { apikey: E.SUPABASE_SERVICE_ROLE_KEY, Authorization: "Bearer " + E.SUPABASE_SERVICE_ROLE_KEY } });
+    if (r.ok) { const rows = await r.json().catch(() => []); const c = (rows[0] && rows[0].value) || {}; if (Number(c.msg_cost) > 0) units = Math.ceil(Number(c.msg_cost)); }
+  } catch (e) {}
+  _cfgCache = { at: Date.now(), units };
+  return units;
+}
+async function rpcAdmin(name, body) {
+  const r = await fetch(E.SUPABASE_URL + "/rest/v1/rpc/" + name,
+    { method: "POST", signal: AbortSignal.timeout(6000),
+      headers: { apikey: E.SUPABASE_SERVICE_ROLE_KEY, Authorization: "Bearer " + E.SUPABASE_SERVICE_ROLE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify(body) });
+  const data = await r.json().catch(() => null);
+  return { ok: r.ok, data, message: (data && (data.message || data.hint)) || "" };
+}
+// Returns {skipped} | {ok,units,credits} | {error:"insufficient_ai_credits"|"fair_use_exceeded"|"providers_busy"}
+async function consumeCredits(uid) {
+  if (!E.SUPABASE_SERVICE_ROLE_KEY) return { skipped: true };
+  const units = await msgUnits();
+  const r = await rpcAdmin("ai_consume", { p_user: uid, p_units: units }).catch(() => null);
+  if (!r) return { error: "providers_busy" };
+  if (!r.ok) return { error: /insufficient_ai_credits/.test(r.message) ? "insufficient_ai_credits" : /fair_use_exceeded/.test(r.message) ? "fair_use_exceeded" : "providers_busy" };
+  const d = r.data || {};
+  return { ok: true, units: d.unlimited ? 0 : units, credits: typeof d.credits === "number" ? d.credits : null, unlimited: !!d.unlimited };
+}
+const refundCredits = (uid, units) => (E.SUPABASE_SERVICE_ROLE_KEY && units > 0)
+  ? rpcAdmin("ai_refund", { p_user: uid, p_units: units }).catch(() => {}) : Promise.resolve();
 
 /* ---------- providers ---------- */
 const have = { gemini: () => !!E.GEMINI_API_KEY, groq: () => !!E.GROQ_API_KEY, cloudflare: () => !!(E.CF_ACCOUNT_ID && E.CF_API_TOKEN) };
@@ -240,6 +281,8 @@ async function complete(user, req, prompt, sys) {
   const order = pickOrder(prompt, { private: false, region: blockedRegion(req.headers["x-vercel-ip-country"]), attachments: false });
   if (!order.length) return null;
   if (!(await takeQuota(user.id))) return "quota";
+  const charge = await consumeCredits(user.id);
+  if (charge.error) { await refundQuota(user.id); return charge.error; }
   let out = "";
   try {
     for await (const ev of run(order, [{ role: "user", content: prompt }], sys, AbortSignal.timeout(45000), genCfg(prompt, "auto"))) {
@@ -248,7 +291,7 @@ async function complete(user, req, prompt, sys) {
       if (ev.fail) break;
     }
   } catch (e) {}
-  if (!out.trim()) { await refundQuota(user.id); return null; }
+  if (!out.trim()) { await refundQuota(user.id); await refundCredits(user.id, charge.units || 0); return null; }
   return out.trim().slice(0, 4000);
 }
 async function assist(req, res) {
@@ -268,6 +311,7 @@ async function assist(req, res) {
   const prompt = PROMPTS[mode] + text;
   const out = await complete(user, req, prompt, SYSTEM);
   if (out === "quota") return fail(res, 429, "quota_exceeded");
+  if (out === "insufficient_ai_credits" || out === "fair_use_exceeded") return fail(res, 402, out);
   if (!out) return fail(res, 503, "providers_busy");
   res.json({ text: out });
 }
@@ -284,6 +328,7 @@ async function psum(req, res) {
   if (!body) return fail(res, 404, "bad_request");
   const out = await complete(user, req, "لخّص المنشور التالي في لغة المنشور نفسها: الفكرة الرئيسية في سطر، ثم أهم النقاط، دون إضافة معلومات أو آراء:\n" + body, SYSTEM);
   if (out === "quota") return fail(res, 429, "quota_exceeded");
+  if (out === "insufficient_ai_credits" || out === "fair_use_exceeded") return fail(res, 402, out);
   if (!out) return fail(res, 503, "providers_busy");
   res.json({ text: out });
 }
@@ -322,6 +367,8 @@ async function chat(req, res) {
   if (!order.length) return res.status(503).json({ error: region ? "region_restricted" : "providers_busy" });
   if (inFlight.has(user.id)) return fail(res, 429, "rate_limited");
   if (!(await takeQuota(user.id))) return fail(res, 429, "quota_exceeded");
+  const charge = await consumeCredits(user.id);
+  if (charge.error) { await refundQuota(user.id); return fail(res, charge.error === "providers_busy" ? 503 : 402, charge.error); }
   inFlight.add(user.id);
   try {
     let conv = b.conversation_id;
@@ -362,14 +409,14 @@ async function chat(req, res) {
     if (out) {
       await q("insert into ai_messages(conversation_id,role,content,engine) values($1,'assistant',$2,$3)", [conv, out, engine]).catch(() => {});
       await q("update ai_conversations set updated_at=now() where id=$1", [conv]).catch(() => {});
-      ev("done", { engine, quota: await quotaInfo(user.id).catch(() => null) });
+      ev("done", { engine, quota: await quotaInfo(user.id).catch(() => null), credits: charge.skipped ? null : { charged: charge.units || 0, balance: charge.credits, unlimited: !!charge.unlimited } });
     } else if (!ac.signal.aborted) {
-      if (failed) await refundQuota(user.id);
+      if (failed) { await refundQuota(user.id); await refundCredits(user.id, charge.units || 0); }
       ev("error", { code: "providers_busy" });
     }
     res.end();
   } catch (e) {
-    await refundQuota(user.id);
+    await refundQuota(user.id); await refundCredits(user.id, charge.units || 0);
     if (!res.headersSent) return fail(res, 503, "providers_busy");
     res.write(`event: error\ndata: ${JSON.stringify({ code: "providers_busy" })}\n\n`); res.end();
   } finally { inFlight.delete(user.id); }
