@@ -10,7 +10,7 @@ const AILOGO=c=>`<span class="ai-logo ${c||""}" aria-hidden="true"><svg viewBox=
 const AITAG=()=>`<span class="ai-tag">${L("ذكاء اصطناعي","AI")}</span>`;
 const fmt=x=>{
  const blocks=[];
- let h=esc(x).replace(/```(?:[a-zA-Z0-9_+-]*)\n?([\s\S]*?)```/g,(m,c)=>{blocks.push(`<pre dir="ltr"><code>${c.replace(/\n$/,"")}</code></pre>`);return "\u0001"+(blocks.length-1)+"\u0001"});
+ let h=esc(String(x).replace(/```([a-zA-Z0-9_+#-]*)[ \t]*\r?\n?([\s\S]*?)(?:```|$)/g,(m,lg,c)=>{c=c.replace(/\n$/,"");blocks.push(window.madaCodeBlock?madaCodeBlock(c,lg):`<pre dir="ltr"><code>${esc(c)}</code></pre>`);return "\n\u0001"+(blocks.length-1)+"\u0001\n"}));
  const inline=t=>t.replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/(^|\s)\*([^\s*][^*\n]*?)\*/g,"$1<i>$2</i>");
  const out=[];let list=null;
  const close=()=>{if(list){out.push(list==="ul"?"</ul>":"</ol>");list=null}};
