@@ -5,6 +5,7 @@
     "@neondatabase/serverless": "^1.0.0"
   },
   "scripts": {
-    "smoke": "node scripts/smoke-check.mjs"
+    "smoke": "node scripts/smoke-check.mjs",
+    "assets:version": "node scripts/version-assets.mjs"
   }
 }

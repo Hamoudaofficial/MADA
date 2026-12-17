@@ -169,3 +169,175 @@ nav#nav button.add .i,nav#nav button.add::after{color:#fff!important;stroke:#fff
     background:linear-gradient(135deg,#0ea5c6,#4f46e5 55%,#c026d3)!important;color:#fff!important;
   }
 }
+
+/* UI icons (2026-12-17): interface glyphs are inline SVG icons from the
+   sprite in index.html (stroke currentColor), never emoji. Uniform sizes
+   per context; buttons keep their text/aria-labels. */
+.ai-chip .i,.ai-cp .i{width:16px;height:16px}
+.ai-cp{display:inline-flex;align-items:center;justify-content:center}
+.sb-cta .i,.pf-btn .i{width:17px;height:17px;vertical-align:-3px;margin-inline-end:6px}
+.sb-ft .fi .i{width:15px;height:15px}
+.sb-gf .e{display:grid;place-items:center}
+.sb-gf .e .i{width:30px;height:30px}
+.sb-sh h3 .i{width:20px;height:20px;vertical-align:-4px}
+.lnk .i{width:15px;height:15px;vertical-align:-2px;margin-inline-end:4px}
+.upr-n .i{width:26px;height:26px}
+.mlb-x .i{width:20px;height:20px}
+[data-rmi] .i{width:14px;height:14px}
+.mep-t [data-eclose] .i{width:18px;height:18px}
+
+/* ==========================================================================
+   MADA color system (2026-12-17) — disciplined palette, final layer.
+   One dominant primary (MADA cyan), one accent (violet) used sparingly for
+   AI/premium moments, neutral surfaces, fixed semantic colors. Gradient is
+   reserved for the logo, the primary action and the subscriptions hero;
+   everything else is a solid surface with a hairline border. Full palette
+   and usage rules: docs/COLOR-SYSTEM.md. Contrast (WCAG): dark text 18.1:1,
+   muted 8.9:1, primary-on-bg 9.4:1, ink-on-primary 7.9:1; light text 16.6:1,
+   muted 6.8:1, primary-on-bg 5.2:1 — all AA or better.
+   ========================================================================== */
+:root{
+  --ds-cyan:#35c4d8;            /* primary */
+  --ds-cyan-strong:#6fd3e4;
+  --ds-violet:#8b8fe8;          /* accent, sparing */
+  --ds-violet-deep:#4a4fd0;
+  --ds-ink:#06222b;
+  /* primary-action gradient stays inside the primary family (no violet/fuchsia) */
+  --ds-grad:linear-gradient(135deg,#4cc9dc,#1d9db8);
+  --ds-grad-soft:linear-gradient(135deg,
+    color-mix(in srgb,var(--ds-cyan) 10%,transparent),transparent);
+  --bg:#0a0c10;                 /* neutral near-black, not navy */
+  --card:#12151c;
+  --card2:#181c24;
+  --line:rgba(255,255,255,.09);
+  --tx:#f4f6f8;
+  --mut:#a8b0ba;
+  --gold:var(--ds-cyan);
+  --gold2:#1d7d94;
+  --glow:#17333d;               /* faint ambient, was a bright halo */
+  --lg-a:#6fd3e4;               /* logo gradient stops (kept) */
+  --lg-b:#8b8fe8;
+  --info:#5ea8e8;--info2:#8b8fe8;
+  --ok:#4cc38a;--warn:#f0b429;--bad:#f26d6d;--red:#f26d6d;
+  --au-ok:#4cc38a;--au-err:#f26d6d;--au-g1:#6fd3e4;--au-g2:#8b8fe8;
+  --ds-border:var(--line);
+  --ds-border-strong:color-mix(in srgb,var(--ds-cyan) 45%,var(--line));
+  --ds-shadow-card:0 6px 18px rgba(0,0,0,.28);
+  --ds-shadow-pop:0 16px 40px rgba(0,0,0,.45);
+  --ds-shadow-accent:0 6px 16px rgba(0,0,0,.3);   /* neutral, no colored glow */
+  --ds-focus-ring:0 0 0 2px var(--bg),0 0 0 4px var(--ds-cyan);
+  --ds-scrim:rgba(4,6,9,.62);
+}
+:root[data-theme="light"]{
+  --ds-cyan:#0a7286;
+  --ds-cyan-strong:#0e8aa3;
+  --ds-violet:#4a4fd0;
+  --ds-violet-deep:#3f44b8;
+  --ds-grad:linear-gradient(135deg,#3db4c9,#0e8aa3);
+  --bg:#f5f7f9;
+  --card:#ffffff;
+  --card2:#eceff3;
+  --line:#d8dee5;
+  --tx:#14181d;
+  --mut:#4d5763;
+  --gold:var(--ds-cyan);
+  --gold2:#0a7286;
+  --glow:#d7e6ea;
+  --lg-a:#0e8aa3;--lg-b:#4a4fd0;
+  --info:#1d6fc4;--info2:#4a4fd0;
+  --ok:#177245;--warn:#9a6700;--bad:#c92a2a;--red:#c92a2a;
+  --au-ok:#177245;--au-err:#c92a2a;--au-g1:#0e8aa3;--au-g2:#4a4fd0;
+  --ds-shadow-card:0 4px 14px rgba(20,30,40,.08);
+  --ds-shadow-pop:0 16px 38px rgba(20,30,40,.18);
+  --ds-shadow-accent:0 6px 16px rgba(20,30,40,.14);
+  --ds-scrim:rgba(20,28,36,.42);
+}
+/* ambient top glow: barely-there wash instead of a colored halo */
+body::before{opacity:.35}
+/* glass: neutral material, faint primary tint only, calmer saturation */
+html[data-glass="on"]{
+  --lg-tint:linear-gradient(160deg,rgba(255,255,255,.07),rgba(53,196,216,.04) 60%,rgba(255,255,255,.02));
+  --lg-spec:radial-gradient(120% 90% at var(--lgx) var(--lgy),rgba(255,255,255,.16),rgba(255,255,255,0) 46%);
+  --lg-rim:inset 0 1px 1px rgba(255,255,255,.4),inset 0 -1px 1px rgba(255,255,255,.08),
+    inset 1px 0 1px rgba(255,255,255,.12),inset -1px 0 1px rgba(255,255,255,.12);
+  --lg-bd:rgba(255,255,255,.14);
+  --lg-blur:blur(16px) saturate(1.25) brightness(1.03);
+}
+html[data-glass="on"][data-theme="light"]{
+  --lg-tint:linear-gradient(160deg,rgba(255,255,255,.78),rgba(240,246,248,.6));
+  --lg-spec:radial-gradient(120% 90% at var(--lgx) var(--lgy),rgba(255,255,255,.7),rgba(255,255,255,0) 48%);
+  --lg-rim:inset 0 1px 1px #fff,inset 0 -1px 1px rgba(255,255,255,.6);
+  --lg-bd:rgba(20,40,55,.12);
+}
+@media (max-width:640px){
+  html[data-glass="on"]{--lg-blur:blur(11px) saturate(1.2) brightness(1.02)}
+}
+html[data-perf="low"][data-glass="on"]{--lg-blur:blur(7px) saturate(1.1) brightness(1.01)}
+/* content cards: solid neutral surface, hairline, soft neutral shadow */
+html[data-glass="on"] :is(.post,.card,.sb-pl,.sb-card,.sb-lv,.st-card,.mc,.msec,.note,.au-card){
+  background:color-mix(in srgb,var(--card) 94%,transparent);
+  border:1px solid var(--line);
+  box-shadow:var(--ds-shadow-card);
+}
+html[data-glass="on"] .ib{
+  background:color-mix(in srgb,var(--card2) 70%,transparent);
+  border:1px solid var(--line);box-shadow:none;
+}
+html[data-glass="on"] .gn-b{
+  background:color-mix(in srgb,var(--tx) 12%,transparent);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.25);
+}
+/* subscriptions hero: the one place the accent gradient lives */
+html[data-glass="on"] .sb-hero{
+  background:linear-gradient(150deg,
+    color-mix(in srgb,var(--ds-cyan) 22%,var(--card)),
+    color-mix(in srgb,var(--ds-violet-deep) 30%,var(--card)));
+  border:1px solid var(--line);
+  box-shadow:var(--ds-shadow-card);
+}
+/* create/publish: primary-family gradient, no indigo-fuchsia, both glass states */
+html[data-glass="on"] nav#nav button.add,
+html[data-glass="off"] nav#nav button.add,
+html[data-glass="off"][data-theme] nav#nav button.add{
+  background:linear-gradient(135deg,#35c4d8,#1d9db8)!important;
+  color:#06222b!important;
+  border:1px solid rgba(255,255,255,.25);
+  box-shadow:0 6px 18px rgba(0,0,0,.32);
+}
+nav#nav button.add .i,nav#nav button.add::after{color:#06222b!important;stroke:#06222b}
+@media (min-width:900px){
+  html[data-glass="off"] :is(.cp .btn,.cp-acts .btn){
+    background:linear-gradient(135deg,#35c4d8,#1d9db8)!important;color:#06222b!important;
+  }
+}
+html[data-glass="on"] :is(.sb-cta,.btn:not(.btn-ghost)){
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 6px 16px rgba(0,0,0,.3);
+}
+/* solid-color moments that used to be gradients */
+.ring{background:var(--ds-cyan)}
+.av{background:color-mix(in srgb,var(--ds-cyan) 16%,var(--card2));color:var(--ds-cyan-strong)}
+:root[data-theme="light"] .av{color:var(--ds-cyan)}
+.bar i,.sb-bar i,.chart div i{background:var(--ds-cyan)}
+.sb-tabs button[aria-selected=true]{background:var(--ds-cyan);color:var(--ds-ink);box-shadow:none}
+.ai-chip.sm[aria-pressed="true"]{background:var(--ds-cyan);color:var(--ds-ink)}
+.ai-user{background:var(--ds-violet-deep);color:#fff;box-shadow:none}
+.cm.me .cb{background:var(--ds-cyan);color:var(--ds-ink)}
+.note,.empty,.st-empty,.ai-sum,.ai-psbox,.media{background:var(--card)}
+.wtop{background:radial-gradient(120% 80% at 50% 0,
+  color-mix(in srgb,var(--ds-cyan) 12%,transparent),transparent 60%),var(--bg)}
+.wact span{background:var(--card2)}
+#mada-loader{background:var(--bg)}
+.post.lit{box-shadow:var(--ds-shadow-card);border-color:var(--ds-border-strong)}
+/* AI plan tiers: one primary, accent only on the top plan (creator-tier
+   bronze/silver/gold in .l1-.l3 are conventional tier metals, kept) */
+.sb-pl{--ac1:var(--ds-cyan);--ac2:var(--ds-cyan)}
+.sb-pl.p3{--ac1:var(--ds-violet);--ac2:var(--ds-violet)}
+@media (min-width:900px){
+  #nav button[aria-current="page"]{
+    background:color-mix(in srgb,var(--ds-cyan) 13%,transparent);
+  }
+}
+.sr:focus-within,.st-search:focus-within,.ai-comp:focus-within,
+.au-in:focus-within,.cp-card:focus-within{
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--ds-cyan) 30%,transparent);
+}
