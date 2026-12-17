@@ -325,7 +325,9 @@ try {
 // Color system: one primary, sparing accent, neutral surfaces, gradient
 // reserved for logo/primary action/subscriptions hero (docs/COLOR-SYSTEM.md).
 {
-  const lg = read("src/styles/28-liquid-glass.css");
+  const lg = read("src/styles/28-liquid-glass.css"), settings = read("src/js/02-settings.js");
+  ok(settings.includes('/downloads/MADA.apk') && settings.includes('display-mode:standalone') && settings.includes('android-app:'),
+    "Android app download shows in web settings only, hidden inside app/TWA");
   ok(lg.includes("--ds-cyan:#4fb6c9") && lg.includes("--bg:#080a0e"), "dark palette: primary cyan on neutral near-black");
   ok(lg.includes(':root[data-theme="light"]') && lg.includes("--ds-cyan:#0e7c92"), "light palette keeps AA primary");
   ok(lg.includes("--ok:#4cc38a") && lg.includes("--warn:#f0b429") && lg.includes("--bad:#f26d6d"), "fixed semantic colors");
@@ -997,6 +999,9 @@ try {
     &&core.includes("دخول Google غير مفعّل بعد"),"OAuth return errors parsed, cleaned and shown in auth card");
   ok(core.includes("madaCurrentUser?.id!==s.user.id")&&core.includes("madaAuthUid"),
     "returned Google session applies once, token refresh does not reload app");
+  ok(core.includes("function auGReset")&&core.includes('addEventListener("pageshow"')
+    &&core.includes("document.hidden||auGR()")&&core.includes("auGT=setTimeout(auGR,15000)"),
+    "Google loading resets on back/bfcache, tab return, error and redirect timeout — no refresh needed");
   ok(core.includes("meta.full_name")&&core.includes("meta.picture")
     &&core.includes('x.origin==="https://lh3.googleusercontent.com"'),
     "new Google profile bootstraps name/avatar from provider metadata");
