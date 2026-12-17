@@ -17,7 +17,7 @@
 .ai-row:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 /* ملء الشاشة */
 html.ai-on body{overflow:hidden}
-html.ai-on #app{box-sizing:border-box;height:calc(var(--ai-vh,100dvh) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding:4px 12px 84px;overflow:hidden}
+html.ai-on #app{position:fixed;top:var(--ai-top,0px);inset-inline:0;box-sizing:border-box;height:calc(var(--ai-vh,100dvh) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding:4px 12px 84px;overflow:hidden}
 .ai-page{position:relative;height:100%;display:flex;flex-direction:column;min-height:0}
 .ai-note{font-size:.72rem;color:var(--mut);margin:0 0 6px;text-align:center}
 .ai-log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;overscroll-behavior-y:contain;touch-action:pan-y;display:flex;flex-direction:column;gap:12px;padding:6px 2px 12px;-webkit-mask-image:linear-gradient(transparent,#000 14px);mask-image:linear-gradient(transparent,#000 14px)}
@@ -127,3 +127,10 @@ html[data-glass="on"] .ai-dots i{box-shadow:0 0 8px color-mix(in srgb,#22d3ee 55
 .ai-comp-bar small{color:var(--mut);font-size:.7rem}
 @media (prefers-reduced-motion:reduce){#aiFab{transition:none}}
 @media (min-width:900px){#aiFab{bottom:24px;inset-inline-end:24px;z-index:900}}
+
+/* لوحة المفاتيح: الحقل كامل فوق الكيبورد مباشرة دون فراغ أو قص */
+.ai-page>*{flex:none}.ai-page>.ai-log{flex:1 1 auto;min-height:0}
+html.kb-on.ai-on #app{padding-bottom:8px}
+html.kb-on.ai-on #nav{display:none}
+html.kb-on .ai-page .ai-note,html.kb-on .ai-page .sb-meter{display:none}
+html.kb-on .ai-comp{margin-top:4px}
