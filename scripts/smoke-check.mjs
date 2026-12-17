@@ -116,6 +116,16 @@ ok(aiApi.includes("وحدة واحدة لكل رسالة") && aiApi.includes("ل
 ok(aiApi.includes("stemAr") && aiApi.includes("slice(0, 4)"), "knowledge retrieval stems Arabic and caps topics");
 ok(aiApi.includes("consumeCredits") && aiApi.includes('"ai_consume"') && aiApi.includes("refundCredits"), "AI plan credits deduct via ai_consume with refund on provider failure");
 ok(aiApi.includes("credits_deduction"), "quota endpoint honestly reports whether credit deduction is enabled");
+ok(aiApi.includes("OPENROUTER_API_KEY") && aiApi.includes("SAMBANOVA_API_KEY") && aiApi.includes("openrouter/free"), "Groq+OpenRouter+SambaNova merged, keys from env only");
+ok(aiApi.includes('m.endsWith(":free")'), "OpenRouter paid models can never be configured");
+ok(aiApi.includes("provider-health") && aiApi.includes("probe(p)"), "provider key health check exists");
+ok(read("docs/AI-PROVIDERS.md").includes("No free AI API is unlimited"), "provider limits documented honestly");
+ok(aiApi.includes("openai/gpt-oss-120b") && aiApi.includes("openai/gpt-oss-20b") && aiApi.includes("qwen/qwen3.8-27b") && !aiApi.includes("llama-3.3-70b-versatile"), "Groq chain uses live free models, retired Llama removed");
+ok(aiApi.includes("nvidia/nemotron-3-ultra-550b-a55b:free") && aiApi.includes("google/gemma-4-31b-it:free") && aiApi.includes("gemma-4-31B-it"), "OpenRouter :free and SambaNova gemma alternatives in chain");
+ok(aiApi.includes("buildChain") && aiApi.includes("coolDown") && aiApi.includes('c.p + ":" + c.model') && aiApi.includes('c.p + ":*"'), "one failover engine tracks per-model state with account sentinel");
+ok(aiApi.includes("c.ratio < 1") && aiApi.includes("c.ratio >= 0.8") && aiApi.includes("chainMs"), "exhausted models skipped, hot models last, chain deadline bounded");
+ok(read("docs/AI-PROVIDERS.md").includes("11 model alternatives"), "total alternatives documented");
+ok(ai.includes("كل نماذج الذكاء مشغولة أو بلغت حدها اليومي"), "all-exhausted message is honest about daily limit and reset");
 ok(ai.includes("خصم الوحدات غير مفعّل بعد؛ تُستهلك حصة اليوم فقط"), "AI UI does not claim a deduction that does not happen");
 const aiCss = read("src/styles/20-ai.css");
 ok(ai.includes("vv.offsetTop") && ai.includes("kb-on"), "keyboard state tracks visualViewport offset");
@@ -184,6 +194,7 @@ ok(core.includes("if(R.done)return madaRLFallback()") && core.includes("i>=ss.le
 ok(!core.includes("code===4)madaRLBad") && core.includes("()=>madaRLRetryBtn(s)"), "reel playback error shows retry, never deletes the slide");
 ok(core.includes("R.navTo=i") && core.includes("R.navUntil") && core.includes("scrollTop-tsi*R.sc.clientHeight"), "reel navigation steps one slide from current index with transition lock, no double-step on swipe");
 ok(core.includes("madaRLFallback().then") && read("src/styles/28-liquid-glass.css").includes("radial-gradient(120% 80% at 50% 0%"), "failed reel is skipped/refilled and slides have a designed cover backdrop, not bare black");
+ok(core.includes("function madaRLMerge") && core.includes("g!==R.gen") && !core.includes("items:[],idx:-1,busy:0") && !core.includes("R.items=c"), "reels list only grows: cumulative merge, stale async ignored by generation, state kept across exit/return");
 ok(core.includes("madaRLGo") && core.includes('addEventListener("wheel"') && core.includes('"ArrowDown"') && core.includes("touchend") && core.includes('addEventListener("scroll"'), "reels navigate by wheel, arrows, swipe and scroll-snap");
 ok(core.includes("rl-bg") && core.includes('classList.toggle("wide"') && glass28rl(), "wide reels get blurred extended backdrop");
 function glass28rl(){return read("src/styles/28-liquid-glass.css").includes(".rl.wide .rl-bg{opacity:1}")}

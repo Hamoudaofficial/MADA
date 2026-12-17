@@ -2,7 +2,7 @@
 (()=>{
 const MIN=300,busy=new Set(),cache=new Map();
 const SP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6-5.6-1.9 5.6-1.9z" fill="currentColor"/></svg>';
-const ER={unauthorized:["سجّل الدخول لاستخدام الذكاء الاصطناعي.","Sign in to use AI."],quota_exceeded:["انتهت حصتك اليومية. جرّب غدًا.","Daily quota reached. Try again tomorrow."],rate_limited:["طلبات كثيرة بسرعة. انتظر قليلًا.","Too many requests. Wait a moment."],providers_busy:["الخدمة مشغولة حاليًا. حاول بعد قليل.","The service is busy. Try again shortly."],region_restricted:["هذه الميزة غير متاحة في منطقتك.","Not available in your region."],not_found:["المنشور غير متاح.","This post isn’t available."],bad_request:["لا يمكن تلخيص هذا المنشور.","This post can’t be summarized."]};
+const ER={unauthorized:["سجّل الدخول لاستخدام الذكاء الاصطناعي.","Sign in to use AI."],quota_exceeded:["انتهت حصتك اليومية. جرّب غدًا.","Daily quota reached. Try again tomorrow."],rate_limited:["طلبات كثيرة بسرعة. انتظر قليلًا.","Too many requests. Wait a moment."],providers_busy:["كل النماذج مشغولة أو بلغت حد اليوم. حاول لاحقًا أو غدًا.","All models are busy or at today’s limit. Try later or tomorrow."],region_restricted:["هذه الميزة غير متاحة في منطقتك.","Not available in your region."],not_found:["المنشور غير متاح.","This post isn’t available."],bad_request:["لا يمكن تلخيص هذا المنشور.","This post can’t be summarized."]};
 const msg=c=>{const m=ER[c]||["تعذر تلخيص المنشور. حاول مجددًا.","Couldn’t summarize the post. Try again."];return L(m[0],m[1])};
 async function ask(pid){
  let tk="";try{const r=await madaSb.auth.getSession();tk=(r.data&&r.data.session&&r.data.session.access_token)||""}catch(e){}
