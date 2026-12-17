@@ -21,7 +21,7 @@ async function authUser(req) {
   const tok = h.startsWith("Bearer ") ? h.slice(7) : "";
   if (!tok) return null;
   try {
-    const r = await fetch(E.SUPABASE_URL + "/auth/v1/user", { headers: { apikey: E.SUPABASE_ANON_KEY, Authorization: "Bearer " + tok } });
+    const r = await fetch(E.SUPABASE_URL + "/auth/v1/user", { signal: AbortSignal.timeout(5000), headers: { apikey: E.SUPABASE_ANON_KEY, Authorization: "Bearer " + tok } });
     if (!r.ok) return null;
     const u = await r.json();
     return u && u.id ? { id: u.id } : null;
@@ -30,7 +30,7 @@ async function authUser(req) {
 
 const limitFor = uid => {
   const admins = (E.AI_ADMIN_USER_IDS || "").split(",").map(s => s.trim()).filter(Boolean);
-  return admins.includes(uid) ? +(E.AI_ADMIN_DAILY_LIMIT || 300) : +(E.AI_DAILY_USER_LIMIT || 30);
+  const n=parseInt(admins.includes(uid)?E.AI_ADMIN_DAILY_LIMIT:E.AI_DAILY_USER_LIMIT,10);return Number.isFinite(n)?Math.min(10000,Math.max(0,n)):(admins.includes(uid)?300:30);
 };
 
 async function takeQuota(uid) {
@@ -129,7 +129,7 @@ async function* run(order, msgs, sys, abort) {
 async function embed(text) {
   if (!have.cloudflare()) return null;
   try {
-    const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${E.CF_ACCOUNT_ID}/ai/run/${CFG.embeddings.model}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + E.CF_API_TOKEN }, body: JSON.stringify({ text: [text.slice(0, 2000)] }) });
+    const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${E.CF_ACCOUNT_ID}/ai/run/${CFG.embeddings.model}`, { method: "POST", signal: AbortSignal.timeout(5000), headers: { "Content-Type": "application/json", Authorization: "Bearer " + E.CF_API_TOKEN }, body: JSON.stringify({ text: [text.slice(0, 2000)] }) });
     const j = await r.json(); const v = j.result && j.result.data && j.result.data[0];
     return Array.isArray(v) && v.length === CFG.embeddings.dim ? "[" + v.join(",") + "]" : null;
   } catch (e) { return null; }
@@ -164,15 +164,11 @@ const SYSTEM = `أنت MADA AI، مساعد ذكاء اصطناعي داخل م�
 const fail = (res, s, code) => res.status(s).json({ error: code });
 const parse = b => { if (typeof b === "string") { try { return JSON.parse(b); } catch (e) { return {}; } } return b || {}; };
 
-async function health(res) {
-  let neonOk = false, neonErr = "";
-  try { await q("select 1"); neonOk = true; } catch (e) { neonErr = String(e.message || e).slice(0, 120); }
-  res.json({ env: { NEON_DATABASE_URL: !!E.NEON_DATABASE_URL, SUPABASE_URL: !!E.SUPABASE_URL, SUPABASE_ANON_KEY: !!E.SUPABASE_ANON_KEY, GEMINI_API_KEY: !!E.GEMINI_API_KEY, GROQ_API_KEY: !!E.GROQ_API_KEY, CF: have.cloudflare() }, neon: neonOk, neon_error: neonErr });
-}
+async function health(res) { res.setHeader("Cache-Control","no-store"); res.json({ ok: true }); }
 async function simple(action, req, res) {
   const u = await authUser(req);
   if (!u) return fail(res, 401, "unauthorized");
-  if (action === "quota") return res.json(await quotaInfo(u.id));
+  if (action === "quota") { if (req.method !== "GET") return fail(res,405,"bad_request"); return res.json(await quotaInfo(u.id)); }
   if (action === "memory") {
     if (req.method === "DELETE") { await q("delete from ai_memories where user_id=$1", [u.id]); return res.json({ ok: true }); }
     const rows = await q("select id,content,created_at from ai_memories where user_id=$1 order by created_at desc limit 100", [u.id]);
@@ -186,6 +182,72 @@ async function simple(action, req, res) {
 }
 
 
+async function complete(user, req, prompt, sys) {
+  const order = pickOrder(prompt, { private: false, region: blockedRegion(req.headers["x-vercel-ip-country"]), attachments: false });
+  if (!order.length) return null;
+  if (!(await takeQuota(user.id))) return "quota";
+  let out = "";
+  try {
+    for await (const ev of run(order, [{ role: "user", content: prompt }], sys, AbortSignal.timeout(45000))) {
+      if (ev.text) out += ev.text;
+      if (out.length > 4000) break;
+      if (ev.fail) break;
+    }
+  } catch (e) {}
+  if (!out.trim()) { await refundQuota(user.id); return null; }
+  return out.trim().slice(0, 4000);
+}
+async function assist(req, res) {
+  if (req.method !== "POST") return fail(res, 405, "bad_request");
+  const user = await authUser(req); if (!user) return fail(res, 401, "unauthorized");
+  const b = parse(req.body), mode = b.mode, text = typeof b.text === "string" ? b.text.trim().slice(0, 4000) : "";
+  if (!text || !["compose", "summarize"].includes(mode)) return fail(res, 400, "bad_request");
+  const prompt = mode === "compose"
+    ? "اكتب تعليقًا اجتماعيًا قصيرًا وطبيعيًا بناءً على الفكرة التالية، دون شرح أو علامات اقتباس، وبحد أقصى 500 حرف:\n" + text
+    : "لخّص النص التالي بإيجاز ووضوح في لغة النص نفسها، دون إضافة معلومات:\n" + text;
+  const out = await complete(user, req, prompt, SYSTEM);
+  if (out === "quota") return fail(res, 429, "quota_exceeded");
+  if (!out) return fail(res, 503, "providers_busy");
+  res.json({ text: out });
+}
+async function psum(req, res) {
+  if (req.method !== "POST") return fail(res, 405, "bad_request");
+  const user = await authUser(req); if (!user) return fail(res, 401, "unauthorized");
+  const b = parse(req.body), pid = String(b.post_id || "");
+  if (!/^[0-9a-f-]{36}$/i.test(pid)) return fail(res, 400, "bad_request");
+  const tok = String(req.headers.authorization || "").slice(7);
+  const r = await fetch(E.SUPABASE_URL + "/rest/v1/posts?select=body&id=eq." + encodeURIComponent(pid) + "&limit=1",
+    { signal: AbortSignal.timeout(5000), headers: { apikey: E.SUPABASE_ANON_KEY, Authorization: "Bearer " + tok } }).catch(() => null);
+  const rows = r && r.ok ? await r.json().catch(() => []) : [];
+  const body = rows[0] && typeof rows[0].body === "string" ? rows[0].body.trim().slice(0, 6000) : "";
+  if (!body) return fail(res, 404, "bad_request");
+  const out = await complete(user, req, "لخّص المنشور التالي بإيجاز ووضوح في لغة المنشور نفسها، دون إضافة معلومات:\n" + body, SYSTEM);
+  if (out === "quota") return fail(res, 429, "quota_exceeded");
+  if (!out) return fail(res, 503, "providers_busy");
+  res.json({ text: out });
+}
+async function conversations(req, res) {
+  if (req.method !== "GET") return fail(res, 405, "bad_request");
+  const user = await authUser(req); if (!user) return fail(res, 401, "unauthorized");
+  const items = await q("select id,title,created_at from ai_conversations where user_id=$1 order by created_at desc limit 50", [user.id]);
+  res.json({ items });
+}
+async function conversation(req, res) {
+  const user = await authUser(req); if (!user) return fail(res, 401, "unauthorized");
+  const id = String((req.query && req.query.id) || "");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return fail(res, 400, "bad_request");
+  if (req.method === "DELETE") {
+    await q("delete from ai_messages where conversation_id=$1 and conversation_id in (select id from ai_conversations where id=$1 and user_id=$2)", [id, user.id]);
+    await q("delete from ai_conversations where id=$1 and user_id=$2", [id, user.id]);
+    return res.json({ ok: true });
+  }
+  if (req.method !== "GET") return fail(res, 405, "bad_request");
+  const own = await q("select id from ai_conversations where id=$1 and user_id=$2", [id, user.id]);
+  if (!own.length) return fail(res, 404, "bad_request");
+  const messages = (await q("select role,content,created_at from ai_messages where conversation_id=$1 order by created_at desc limit 200", [id])).reverse();
+  res.json({ messages });
+}
+
 async function chat(req, res) {
   if (req.method !== "POST") return fail(res, 405, "bad_request");
   const user = await authUser(req);
@@ -195,7 +257,7 @@ async function chat(req, res) {
   if (!text || text.length > 8000) return fail(res, 400, "bad_request");
   const priv = b.private === true, region = blockedRegion(req.headers["x-vercel-ip-country"]);
   const order = pickOrder(text, { private: priv, region, attachments: !!(b.attachments && b.attachments.length) });
-  if (!order.length) return res.status(503).json({ error: region ? "region_restricted" : "providers_busy", detail: "no AI provider key configured (set GROQ_API_KEY and/or GEMINI_API_KEY in Vercel)" });
+  if (!order.length) return res.status(503).json({ error: region ? "region_restricted" : "providers_busy" });
   if (!(await takeQuota(user.id))) return fail(res, 429, "quota_exceeded");
 
   try {
@@ -247,10 +309,14 @@ module.exports = async (req, res) => {
   try {
     if (action === "health") return await health(res);
     if (action === "chat") return await chat(req, res);
+    if (action === "assist") return await assist(req, res);
+    if (action === "psum") return await psum(req, res);
+    if (action === "conversations") return await conversations(req, res);
+    if (action === "conversation") return await conversation(req, res);
     if (["quota", "memory", "settings"].includes(action)) return await simple(action, req, res);
     return fail(res, 404, "bad_request");
   } catch (e) {
-    if (!res.headersSent) return res.status(503).json({ error: "providers_busy", detail: String(e.message || e).slice(0, 120) });
+    if (!res.headersSent) console.error("ai action failed", e && e.message); return res.status(503).json({ error: "providers_busy" });
     res.end();
   }
 };

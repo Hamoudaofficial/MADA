@@ -1,0 +1,21 @@
+
+.ai-chip.sm{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid color-mix(in srgb,#6366f1 38%,var(--line));background:color-mix(in srgb,#6366f1 10%,var(--card2));color:var(--tx);font:inherit;font-size:.78rem;font-weight:600;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .2s cubic-bezier(.2,.8,.2,1),background-color .2s,border-color .2s}
+.ai-chip.sm::after{content:"";position:absolute;inset:-6px -3px}
+.ai-chip.sm[hidden]{display:none}
+.ai-chip.sm .ic{display:inline-grid;width:16px;height:16px;flex:none}
+.ai-chip.sm .ic svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ai-chip.sm .ic svg rect{fill:currentColor}
+.ai-chip.sm:active{transform:scale(.95)}
+.ai-chip.sm[aria-busy="true"]{pointer-events:none}
+.ai-chip.sm[aria-pressed="true"]{color:#fff;border-color:transparent;background:linear-gradient(135deg,#22d3ee,#6366f1 60%,#d946ef)}
+.ai-cd,.ai-wv{display:inline-flex;align-items:center;gap:3px;height:16px}
+.ai-cd i{width:5px;height:5px;border-radius:50%;background:currentColor;animation:aiDot 1.2s ease-in-out infinite}
+.ai-cd i:nth-child(2){animation-delay:.16s}.ai-cd i:nth-child(3){animation-delay:.32s}
+.ai-wv i{width:3px;height:100%;border-radius:2px;background:currentColor;animation:aiWave 1s ease-in-out infinite}
+.ai-wv i:nth-child(2){animation-delay:.15s}.ai-wv i:nth-child(3){animation-delay:.3s}
+@keyframes aiWave{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+.ai-cmx{gap:8px}
+html[data-glass="on"] .ai-chip.sm{background:var(--lq-hl),var(--lq-fill);border-color:var(--lq-bd);box-shadow:var(--lq-rim)}
+html[data-glass="on"] .ai-chip.sm[aria-pressed="true"]{background:linear-gradient(135deg,#22d3ee,#6366f1 60%,#d946ef);border-color:transparent}
+html[data-glass="off"] .ai-chip.sm{box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (prefers-reduced-motion:reduce){.ai-cd i,.ai-wv i{animation:none}.ai-cd i{opacity:.8}.ai-wv i{transform:scaleY(.7)}.ai-chip.sm{transition:none}}

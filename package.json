@@ -1,5 +1,10 @@
 {
   "name": "mada",
   "private": true,
-  "dependencies": { "@neondatabase/serverless": "^1.0.0" }
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0"
+  },
+  "scripts": {
+    "smoke": "node scripts/smoke-check.mjs"
+  }
 }
