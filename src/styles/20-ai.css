@@ -54,9 +54,9 @@ html.ai-on #app{position:fixed;top:var(--ai-top,0px);inset-inline:0;box-sizing:b
 .ai-aurora i:nth-child(3){background:#d946ef;top:30%;inset-inline-start:40%;opacity:.16;animation-delay:-11s}
 
 /* المحرر */
-.ai-comp{display:flex;align-items:flex-end;background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid color-mix(in srgb,#6366f1 35%,var(--line));transition:box-shadow .25s,border-color .25s}
+.ai-comp{display:flex;align-items:flex-end;background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid color-mix(in srgb,#6366f1 35%,var(--line));}
 .ai-comp:focus-within{border-color:#818cf8;box-shadow:0 0 0 3px color-mix(in srgb,#6366f1 25%,transparent),0 0 30px color-mix(in srgb,#22d3ee 25%,transparent)}
-.ai-comp textarea{flex:1;background:transparent;border:0;color:var(--tx);font:inherit;resize:none;max-height:140px;outline:0}
+.ai-comp textarea{flex:1;color:var(--tx);font:inherit;resize:none;max-height:140px;}
 .ai-btn{border-radius:50%;background:linear-gradient(135deg,#22d3ee,#6366f1 60%,#d946ef);display:grid;place-items:center;flex:none;}
 
 .ai-btn:focus-visible,.ai-chip:focus-visible,.ai-cp:focus-visible{outline:2px solid var(--gold);outline-offset:2px}

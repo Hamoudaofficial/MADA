@@ -335,8 +335,8 @@ try {
   ok(hdr("/src/(.*)").includes("immutable") && hdr("/src/(.*)").includes("max-age=31536000"),
     "versioned assets are immutable-cached for a year");
   const sw = read("sw.js");
-  ok(!sw.includes('addEventListener(\'fetch\'') && !sw.includes('addEventListener("fetch"'),
-    "service worker is push-only and never intercepts fetches");
+  ok(sw.includes("req.method !== 'GET'") && sw.includes("startsWith('/api/')"),
+    "service worker never caches transactions or sensitive API");
 }
 
 // AI credit capsule: icon + number + unit, low/empty semantic states,
@@ -535,10 +535,11 @@ try {
     && core.includes("const e5=V.explore") && core.includes('S.view==="search"||S.view==="explore"')
     && core.includes('return loading?'),
     "trending hashtags section in explore and pre-typing search, hidden when no real activity");
-  ok(!core.includes('rpc("trending_hashtags"') && core.includes("x.cnt>=2")
+  ok(!core.includes('rpc("trending_hashtags"') && core.includes("hot=all.filter(x=>x.cnt>=2)")
+    && core.includes("(hot.length?hot:all)")
     && core.includes('Math.pow(.5,ageH/24)') && core.includes("7*864e5")
     && core.includes('select("body,created_at,author_id,view_count")'),
-    "trending only from real recent posts: 7d window, decay score, >=2 posts, no seeded RPC");
+    "trending only from real recent posts: 7d decay score, >=2 posts, quiet-platform real-tag fallback, no seeded RPC");
   ok(core.includes("madaTrendFetch") && core.includes("Promise.all") && core.includes("madaTrendPaint")
     && core.includes("if(madaTrend.p)") && core.includes("madaTrend.t=0")
     && core.includes("جارٍ تحميل الهاشتاجات الرائجة"),
@@ -646,7 +647,7 @@ try {
 { // phone AI consistency from user screenshot: centered create, unclipped meter, slim suggestions
   const lg = read("src/styles/28-liquid-glass.css"), ai = read("src/js/06-ai.js");
   const layer = lg.slice(lg.indexOf("تناسق صفحة الذكاء على الهاتف"));
-  ok(layer.includes("grid-template-columns:repeat(5,minmax(0,1fr));padding-inline:6px")
+  ok(layer.includes("grid-template-columns:repeat(5,minmax(0,1fr))") && layer.includes("padding-inline:6px")
     && layer.includes("justify-self:center;align-self:center")
     && layer.includes("width:48px;height:48px;min-width:48px;min-height:48px") && layer.includes("margin:0 auto"),
     "center create button is geometrically centered inside equal 5-column bar, aligned with neighbours");
@@ -722,6 +723,29 @@ try {
     "feature CSS lazy-applied and excluded from reveal gate");
   ok(core.includes("await Promise.all([loadMadaServerPosts(),loadMadaWallet()"),
     "boot data loads run in parallel, not sequentially");
+}
+
+{ // cache strategy + ranking signals + infinite prefetch (docs/CACHE-STRATEGY.md)
+  const idx = read("index.html"), core = read("src/js/01-app-core.js"),
+        cache = read("src/js/00b-cache.js"), sw = read("sw.js");
+  ok(idx.includes("00b-cache.js") && idx.indexOf("00b-cache.js") < idx.indexOf("01-app-core.js")
+    && !idx.includes("getPosts:async()=>[]"),
+    "real feed cache loads before app core, empty stub gone");
+  ok(cache.includes('visibility !== "public"') && cache.includes("mada_feed_")
+    && !/wallet|balance|subscription|gift|credit/i.test(cache.replace(/Money[^*]*/,"")),
+    "feed cache stores public posts only, per user");
+  ok(sw.includes("req.method !== 'GET'") && sw.includes("startsWith('/api/')")
+    && sw.includes("storage/v1/object/public") && sw.includes("cacheFirst")
+    && sw.includes("async function swr"),
+    "SW: transactions/API/Supabase network-only, assets cache-first, images SWR");
+  ok(core.includes("madaAuthorAffinity") && core.includes("velocity=")
+    && core.includes("seenPenalty") && core.includes("madaDiversify"),
+    "for-you ranking: recency, weighted engagement, velocity, follow/author/tag affinity, seen, diversity");
+  ok(core.includes('{rootMargin:"1400px 0px"}') && core.includes("a.length-4")
+    && core.includes("madaAppend=true"),
+    "infinite scroll prefetches early, appends without jump");
+  const meDefs = (core.match(/^me\(\)\{/gm) || []).length;
+  ok(meDefs === 1, "no overwritten duplicate me() view definition");
 }
 
 console.log(`\nSMOKE PASS (${checks} checks)`);

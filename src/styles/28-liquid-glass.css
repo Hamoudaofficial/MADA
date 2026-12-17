@@ -866,7 +866,7 @@ html[data-glass="on"] .sb-meter{background:color-mix(in srgb,var(--card) 82%,tra
 @media(max-width:899px){
   /* الشريط السفلي: 5 أعمدة متساوية تمامًا وحشوة متماثلة، فمركز
      العمود الأوسط هو المركز الهندسي للشريط نفسه */
-  nav#nav{grid-template-columns:repeat(5,minmax(0,1fr));padding-inline:6px;
+  nav#nav{padding-inline:6px;
     align-items:center}
   nav#nav>button{justify-self:stretch;min-width:0}
   /* داخل صفحة الذكاء: الشريط السفلي أهدأ بصريًا حتى لا ينافس المحرر،

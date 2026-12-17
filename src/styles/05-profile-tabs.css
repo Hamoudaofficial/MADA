@@ -23,7 +23,7 @@ html[data-theme=light] .mlb .mlb-c{color:var(--tx);text-shadow:none}
 @media (prefers-reduced-motion:reduce){.mlb-bg{transition:none}.rl-pp.on{animation:none}}
 .pav .av,.pf .av,.pav .av,.cover.cv,.pimgs img,.pgrid img{cursor:zoom-in}.pav{position:relative;z-index:2}
 .rlw{position:fixed;inset:0;background:var(--media-bg);color:var(--on-media);overscroll-behavior-y:contain;touch-action:pan-y}.rlw .rtop{z-index:3}.rlw .rcap{z-index:1}
-.rls-s{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;overscroll-behavior-y:contain;touch-action:pan-y;scrollbar-width:none}.rls-s::-webkit-scrollbar{display:none}
+.rls-s{position:absolute;inset:0;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:none}.rls-s::-webkit-scrollbar{display:none}
 .rl{position:relative;background:var(--media-bg);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .rl video{width:100%;height:100%;object-fit:contain;background:var(--media-bg)}.rl::after{inset:auto 0 0;}
 .rl-pp{position:absolute;inset:0;margin:auto;width:76px;height:76px;border-radius:50%;background:color-mix(in srgb,var(--media-bg) 45%,transparent);display:grid;place-items:center;opacity:0;pointer-events:none;z-index:2}.rl-pp.on{animation:rlpp .55s ease-out}.rl-pp svg{width:34px;height:34px;fill:var(--on-media)}

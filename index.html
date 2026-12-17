@@ -27,7 +27,7 @@ html:not(.mada-ready) :is(#app,#nav,#sheet,#toast,#madaAuthModal,#madaOff,#madaM
 <link rel="preconnect" href="https://zofzvmlnqovhqeymeabo.supabase.co" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap"></noscript>
 <link rel="stylesheet" href="/src/styles/01-base.css?v=32f6370081">
-<script defer fetchpriority="high" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script><script>window.MadaCache||(window.MadaCache={MAX:200,SYNC_MS:0,COLS:"",PROF:"id,username,display_name,official_badge,verified_badge,pioneer_badge,verification_type,is_official,avatar_url",getPosts:async()=>[],putFull:async()=>{},putNew:async()=>{},putOlder:async()=>{},fresh:async()=>false,newest:()=>null,oldest:()=>null,fetchPage:()=>Promise.resolve({error:true}),clear:async()=>{},toWebP:async f=>f})</script><link rel="stylesheet" href="/src/styles/02-loader.css?v=5cf8ffe7b0" id="mada-loader-css">
+<script defer fetchpriority="high" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script><link rel="stylesheet" href="/src/styles/02-loader.css?v=5cf8ffe7b0" id="mada-loader-css">
 <link rel="stylesheet" href="/src/styles/03-image-upload.css?v=4141b47e95" id="mada-imgup-css" media="print" data-lazy="1" onload="this.media='all'">
 <link rel="stylesheet" href="/src/styles/04-video.css?v=c61971a58c" id="mada-video-css">
 <script>
@@ -48,7 +48,7 @@ setTimeout(function(){l.classList.add("hidden");setTimeout(function(){l.remove()
 setTimeout(function(){window.madaBoot()},6000);
 })();
 </script>
-<link rel="stylesheet" href="/src/styles/05-profile-tabs.css?v=85e4ae8c99" id="mada-ptabs-css" media="print" data-lazy="1" onload="this.media='all'"><link rel="stylesheet" href="/src/styles/06-reels.css?v=ee81b3696d" id="mada-reel-css" media="print" data-lazy="1" onload="this.media='all'"><link rel="stylesheet" href="/src/styles/07-badges.css?v=623bf4f6c8" id="mada-badge-css"><link rel="stylesheet" href="/src/styles/08-tags.css?v=b05b007bec" id="mada-tags-css"><link rel="stylesheet" href="/src/styles/09-emoji.css?v=16f0acac28" id="mada-emoji-css" media="print" data-lazy="1" onload="this.media='all'"><link rel="stylesheet" href="/src/styles/10-theme-2026.css?v=e2baeb953f" id="mada-2026"><link rel="stylesheet" href="/src/styles/11-glass-2026.css?v=78e18c8d41" id="mada-glass-2026">
+<link rel="stylesheet" href="/src/styles/05-profile-tabs.css?v=7e1a1cfef9" id="mada-ptabs-css" media="print" data-lazy="1" onload="this.media='all'"><link rel="stylesheet" href="/src/styles/06-reels.css?v=ee81b3696d" id="mada-reel-css" media="print" data-lazy="1" onload="this.media='all'"><link rel="stylesheet" href="/src/styles/07-badges.css?v=623bf4f6c8" id="mada-badge-css"><link rel="stylesheet" href="/src/styles/08-tags.css?v=b05b007bec" id="mada-tags-css"><link rel="stylesheet" href="/src/styles/09-emoji.css?v=16f0acac28" id="mada-emoji-css" media="print" data-lazy="1" onload="this.media='all'"><link rel="stylesheet" href="/src/styles/10-theme-2026.css?v=e2baeb953f" id="mada-2026"><link rel="stylesheet" href="/src/styles/11-glass-2026.css?v=78e18c8d41" id="mada-glass-2026">
 <link rel="stylesheet" href="/src/styles/12-liquid-glass-all.css?v=bc39503f26" id="mada-lg-all">
 <link rel="stylesheet" href="/src/styles/13-liquid-glass-2.css?v=2c5f1aa5c0" id="mada-lg-2">
 <link rel="stylesheet" href="/src/styles/14-follow.css?v=9f2f203947" id="mada-fol" media="print" data-lazy="1" onload="this.media='all'">
@@ -155,7 +155,7 @@ check(false);
 <nav id="nav" aria-label="التنقل الرئيسي"></nav>
 <div id="sheet"></div><div id="toast" role="status" aria-live="polite"></div>
 <script defer src="/src/js/00-boot-guard.js?v=5560e31c16"></script>
-<script defer src="/src/js/01-app-core.js?v=2342245198"></script>
+<script defer src="/src/js/00b-cache.js?v=a117955e55"></script><script defer src="/src/js/01-app-core.js?v=58d689c9be"></script>
 <script defer src="/src/js/01c-subscriptions.js?v=b4c3ebaa51"></script>
 <script defer src="/src/js/01b-longpress.js?v=1049a664ff"></script>
 <link rel="stylesheet" href="/src/styles/19-settings.css?v=a83de2f301" id="mada-settings-css" media="print" data-lazy="1" onload="this.media='all'">
@@ -163,7 +163,7 @@ check(false);
 <script defer id="mada-backstack-js" src="/src/js/03-backstack.js?v=3da53bc48a"></script>
 <script defer id="mada-maint-js" src="/src/js/04-maintenance.js?v=62919a8586"></script>
 <script defer id="mada-push-js" src="/src/js/05-push.js?v=5dffe630e9"></script>
-<link rel="stylesheet" href="/src/styles/20-ai.css?v=8bce277d8a" id="mada-ai-css" media="print" data-lazy="1" onload="this.media='all'">
+<link rel="stylesheet" href="/src/styles/20-ai.css?v=902e7de18f" id="mada-ai-css" media="print" data-lazy="1" onload="this.media='all'">
 <script defer id="mada-ai-js" src="/src/js/06-ai.js?v=a2722f88d9"></script>
 <link rel="stylesheet" href="/src/styles/21-ai-chip.css?v=408b0ad8d1" id="mada-ai-chip-css" media="print" data-lazy="1" onload="this.media='all'">
 <script defer id="mada-ai-chip-js" src="/src/js/07-ai-chip.js?v=7cf0a39f30"></script>
@@ -182,7 +182,7 @@ check(false);
 <script defer id="mada-mentions-js" src="/src/js/16-mentions.js?v=0da311366e"></script>
 <link rel="stylesheet" href="/src/styles/26-polish.css?v=b00ec3c27b" id="mada-polish-css">
 <link rel="stylesheet" href="/src/styles/27-design-system.css?v=f9723c7901" id="mada-design-system-css">
-<link rel="stylesheet" href="/src/styles/28-liquid-glass.css?v=19b8fe886c" id="mada-liquid-glass-css">
+<link rel="stylesheet" href="/src/styles/28-liquid-glass.css?v=19a274da92" id="mada-liquid-glass-css">
 <script defer id="mada-liquid-glass-js" src="/src/js/17-liquid-glass.js?v=c9093c1919"></script>
 <script defer id="mada-ai-everywhere-js" src="/src/js/18-ai-everywhere.js?v=a9e3a0c51b"></script>
 </body>
