@@ -324,12 +324,14 @@ try {
     && !every.includes("اشرح بالذكاء الاصطناعي"),
     "unified spark icon and short labels تلخيص/شرح");
   ok(lgCss.includes(".ai-post-row{display:flex;gap:8px")
-    && lgCss.includes(".ai-post-row .ai-chip.sm{flex:1 1 0;min-width:0;min-height:42px"),
-    "chips share one balanced row, touch height >=40px");
+    && lgCss.includes(".ai-post-row .ai-chip.sm{flex:0 1 auto;width:auto;min-width:0;min-height:38px")
+    && !lgCss.includes(".ai-post-row .ai-chip.sm{flex:1 1 0"),
+    "compact content-width chips in one row, not full-card bars");
   const rowCss = lgCss.slice(lgCss.indexOf(".ai-post-row{display:flex"));
-  ok(rowCss.includes("var(--ds-violet)") && rowCss.includes("backdrop-filter:none")
+  ok(rowCss.includes("color:var(--ds-violet)") && rowCss.includes("border:1px solid var(--line)")
+    && rowCss.includes("backdrop-filter:none")
     && !/backdrop-filter:(?!none)/.test(rowCss),
-    "violet glass identity without per-chip backdrop blur");
+    "neutral surface like reaction pills, violet spark only, no per-chip blur");
   ok(lgCss.includes('html[data-glass="on"] .ai-post-row .ai-chip.sm')
     && lgCss.includes('html[data-glass="off"] .ai-post-row .ai-chip.sm')
     && lgCss.includes(':root[data-theme="light"] .ai-post-row .ai-chip.sm'),
