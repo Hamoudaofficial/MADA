@@ -75,7 +75,7 @@ async function pSave(){if(!madaCurrentUser)return true;try{const {error}=await m
 const ok=()=>{try{localStorage.setItem("mada_local_v1",JSON.stringify(S));return true}catch(e){return false}};
 function sync(){document.querySelectorAll("[data-stsw]").forEach(b=>b.setAttribute("aria-checked",String(!!H[b.dataset.stk].get())));
 document.querySelectorAll(".st-seg").forEach(g=>{const v=String(H[g.dataset.sk].get());let i=0;g.querySelectorAll("button").forEach((b,j)=>{const on=b.dataset.stv===v;b.setAttribute("aria-checked",on);if(on)i=j});g.style.setProperty("--i",i)})}
-async function change(k,val){const h=H[k],old=h.get();if(String(val)===String(old))return;h.apply(val);sync();if(h.re)render();
+async function change(k,val,el){const h=H[k],old=h.get();if(String(val)===String(old))return;if(el&&"stsw" in el.dataset)el.setAttribute("aria-checked",String(!!val));h.apply(val);sync();if(h.re)render();
 let good=ok();if(good&&h.save)good=await h.save(val);
 if(!good){h.apply(old);ok();sync();if(h.re)render();toast(L("تعذر الحفظ، تم التراجع عن التغيير","Couldn’t save. Change reverted."))}else{sync();toast(L("تم الحفظ","Saved"))}}
 /* ===== renderers ===== */
@@ -98,6 +98,6 @@ document.addEventListener("input",e=>{if(e.target.id!=="stq")return;const q=nz(e
 const all=[...settingsConfig.sections,...Object.values(settingsConfig.pages).flatMap(p=>p.sections)].flatMap(s=>s.rows).filter(r=>r.type!=="info"&&!(r.auth&&!madaCurrentUser)&&nz(str(r.t)+" "+(r.d?str(r.d):"")).includes(q));
 l.innerHTML=all.length?`<div class="st-card">${all.map(row).join("")}</div>`:`<p class="st-empty" role="status">${t().noRes}</p>`});
 document.addEventListener("click",e=>{if(S.view!=="settings")return;const b=e.target.closest("[data-stp],[data-stb],[data-stk]");if(!b)return;const d=b.dataset;
-if(d.stp)show(d.stp,"fwd");else if("stb" in d)show(null,"back");else if("stsw" in d)change(d.stk,!H[d.stk].get());else change(d.stk,d.stv)});
+if(d.stp)show(d.stp,"fwd");else if("stb" in d)show(null,"back");else if("stsw" in d)change(d.stk,!H[d.stk].get(),b);else change(d.stk,d.stv)});
 const auto=()=>{if(S.tmode==="auto"){S.theme=mq.matches?"dark":"light";R.dataset.theme=S.theme;ok()}};auto();mq.addEventListener("change",auto);
 })();

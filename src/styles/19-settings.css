@@ -67,3 +67,13 @@ html[dir=rtl] .st-seg::before{transform:translateX(calc(var(--i)*-100%))}
 /* الشريط السفلي لا يحجب آخر عنصر إعدادات */
 .st-root{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
 @media (min-width:900px){.st-root{padding-bottom:24px}}
+/* مفتاح موحد: نفس أخضر النجاح لكل المفاتيح، وتحديث لوني سريع عند الضغط */
+:root{--st-on:var(--ok)}
+.st-sw{transition:background-color .18s}
+/* hover سطح المكتب: تظليل خفيف جدًا داخل الصف بحواف دائرية، لا مستطيل حاد ولا باقٍ */
+@media (hover:hover) and (pointer:fine){
+.st-row:hover{background:none}
+.st-row:hover::after{opacity:.6}
+.st-row:active::after{opacity:1}
+}
+.st-row:focus:not(:focus-visible)::after{opacity:0}

@@ -176,7 +176,7 @@ button[aria-busy="true"]{cursor:progress}
 @media(hover:hover){
   .btn:hover,.pf-main:hover,.sb-cta:hover:not([disabled]){filter:brightness(1.06)}
   .ib:hover,.pill:hover,.fol:hover{transform:translateY(-1px)}
-  .row:hover,.sec:hover,.st-row:hover,.mc:hover,.sb-it:hover{
+  .row:hover,.sec:hover,.mc:hover,.sb-it:hover{
     background:color-mix(in srgb,var(--ds-cyan) 6%,transparent);
   }
 }
