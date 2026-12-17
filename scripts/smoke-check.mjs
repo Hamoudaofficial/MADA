@@ -555,4 +555,24 @@ try {
     "ranking reuses loaded counters (two-stage) and pins displayed order, no heavy new requests");
 }
 
+{ // calm global platform: AI entry, AI chat colours, unified quiet design
+  const lg = read("src/styles/28-liquid-glass.css"), every = read("src/js/18-ai-everywhere.js"),
+    settings = read("src/js/02-settings.js");
+  ok(lg.includes("منصة هادئة عالمية") && lg.includes(".ai-aurora{display:none}")
+    && lg.includes(".ai-row::after,.ai-orb-big i{display:none}"),
+    "calm layer kills aurora glow and continuous AI motion");
+  ok(lg.includes("#aiFab:focus-visible{outline:2px solid var(--ds-violet)")
+    && lg.includes('nav#nav #aiFab .ai-fab-l{display:inline}')
+    && every.includes('placeFab') && settings.includes("madaAiFab"),
+    "AI entry: top capsule/sidebar item with name, focus state, settings hide intact");
+  ok(!lg.slice(lg.indexOf("منصة هادئة عالمية")).includes("linear-gradient"),
+    "calm layer uses no gradients");
+  ok(lg.includes(".ai-user{background:var(--card2)") && lg.includes(".ai-assistant{background:transparent;border:0")
+    && lg.includes(".ai-btn{background:var(--ds-violet-deep)"),
+    "AI chat: neutral user bubble, plain assistant reply, violet only for AI send");
+  ok(lg.includes("--ds-cyan:#4fb6c9") && lg.includes("--ds-violet:#9a9ede")
+    && lg.includes(".post,.card,.note,.ep-card"),
+    "desaturated calm palette and unified card radius/shadow across sections");
+}
+
 console.log(`\nSMOKE PASS (${checks} checks)`);

@@ -814,3 +814,157 @@ body.in-reels nav#nav{opacity:0!important;visibility:hidden;pointer-events:none!
 .rl-rail{z-index:3}
 .rl-cap.rl-title{margin:0;font-size:1rem;font-weight:700;line-height:1.5;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.85);-webkit-line-clamp:2}
 @media(forced-colors:active){.vp-title,.rl-cap.rl-title{color:CanvasText}}
+
+/* ===== منصة هادئة عالمية: زر AI + دردشة AI + تنسيق موحد (2026-12-17) =====
+   مبدأ واحد: عنصر مميز واحد في كل شاشة، ألوان منخفضة التشبع، أسطح
+   محايدة، مساحات تنفس، لا توهج ولا نبض ولا حركة مستمرة. السماوي
+   للفعل الأساسي فقط، والبنفسجي للذكاء فقط. */
+:root{
+  --ds-cyan:#4fb6c9;--ds-cyan-strong:#7fc9d6;
+  --ds-violet:#9a9ede;--ds-violet-deep:#6d6fc4;
+  --bg:#080a0e;--card:#101319;--card2:#171b23;
+  --line:rgba(190,200,214,.16);--tx:#eef1f5;--mut:#a9b2bf;
+  --ds-border:var(--line);--ds-border-strong:rgba(190,200,214,.30);
+  --ds-shadow-card:0 1px 2px rgba(0,0,0,.22);
+  --ds-shadow-pop:0 16px 40px -18px rgba(0,0,0,.55);
+  --ds-shadow-accent:none;--ds-dur:160ms;
+}
+:root[data-theme="light"]{
+  --ds-cyan:#0e7c92;--ds-cyan-strong:#0a6a7e;
+  --ds-violet:#5f63c4;--ds-violet-deep:#4c50a8;
+  --bg:#f4f6f8;--card:#ffffff;--card2:#eceff3;
+  --line:#dde3ea;--tx:#161b22;--mut:#55606e;
+  --ds-border:var(--line);--ds-border-strong:#c6cfda;
+  --ds-shadow-card:0 1px 2px rgba(20,30,45,.06);
+  --ds-shadow-pop:0 16px 40px -20px rgba(20,30,45,.28);
+}
+/* إيقاف الحركة المستمرة والتوهج في كل المنصة */
+body::before{opacity:.06}
+.ai-aurora{display:none}
+.ai-row::after,.ai-orb-big i{display:none}
+.ai-orb,.ai-shim,.bd.pio .i,.sb-meter.lo,.msec::after,
+#madaOff .core,.shd-g,.shd-r,.shd-s,.shd-sc{animation:none}
+.ai-shim{background:none;-webkit-text-fill-color:currentColor;color:var(--mut)}
+.post.lit{box-shadow:var(--ds-shadow-card);border-color:var(--ds-border-strong)}
+.big .vb,.big.pio .i,.vb{filter:none}
+@media(hover:hover){
+  .ib:hover,.pill:hover,.fol:hover,.sb-pl:hover,.card:hover,.ai-sug:hover{transform:none}
+}
+/* تنسيق موحد: عناوين ومسافات وحواف وأزرار عبر كل الأقسام */
+header h1{font-size:1.22rem;font-weight:700}
+h3{font-size:1.02rem;font-weight:650;margin:22px 2px 10px}
+.post,.card,.note,.ep-card,.st-card,.st-prof,.sb-card,.mc,.msec,.wrow{
+  border-radius:20px;box-shadow:var(--ds-shadow-card)}
+.post{padding:16px;margin-bottom:12px}
+.card{padding:16px}
+.grid{gap:12px}
+.row{min-height:56px}.sec{min-height:60px}.st-row{min-height:58px}
+.btn{min-height:48px;border-radius:999px;background:var(--ds-cyan);
+  color:#06222b;box-shadow:none;font-weight:650}
+:root[data-theme="light"] .btn{color:#fff}
+.cf-a .btn:first-child{background:var(--card2);color:var(--tx);box-shadow:none}
+.tabs{padding:4px;border-radius:999px;background:var(--card);box-shadow:none}
+.tabs button{min-height:42px;border-radius:999px;color:var(--mut)}
+.tabs button[aria-selected="true"]{background:var(--card2);color:var(--tx);font-weight:650}
+.sr,.st-search{border-radius:999px;background:var(--card);box-shadow:none}
+.ta,select.ta{border-radius:16px;background:var(--card)}
+.empty,.st-empty{border:1px dashed var(--ds-border-strong);background:transparent;
+  border-radius:20px;padding:40px 22px}
+.empty .i{color:var(--mut)}
+#nav{box-shadow:0 -1px 0 var(--line)}
+@media(min-width:900px){#nav{box-shadow:var(--ds-shadow-card)}}
+#nav button[aria-current="page"]{color:var(--tx);font-weight:650}
+#nav button[aria-current="page"] .i{color:var(--ds-cyan)}
+.dot{background:var(--ds-cyan);box-shadow:none}
+.ring{background:color-mix(in srgb,var(--ds-cyan) 55%,var(--card2))}
+.wtop{background:var(--bg)}
+.sb-hero{background:var(--card);box-shadow:var(--ds-shadow-card)}
+.sb-pl{box-shadow:var(--ds-shadow-card)}
+.sb-tabs button[aria-selected=true]{background:var(--card2);color:var(--tx);box-shadow:none}
+.sh,.sb-sh,.cf-b{box-shadow:var(--ds-shadow-pop)}
+/* زر الذكاء: كبسولة علوية هادئة هاتفًا، عنصر جانبي واضح سطح مكتب */
+#aiFab{transition:background var(--ds-dur) ease,border-color var(--ds-dur) ease,transform var(--ds-dur) ease}
+#aiFab:active{transform:scale(.96)}
+#aiFab:focus-visible{outline:2px solid var(--ds-violet);outline-offset:2px}
+#aiFab[aria-current="page"]{background:color-mix(in srgb,var(--ds-violet) 18%,var(--card));
+  border-color:color-mix(in srgb,var(--ds-violet) 45%,var(--line));color:var(--tx)}
+@media(max-width:899px){
+  #aiFab{height:40px;min-height:40px;padding:0 12px;gap:6px;
+    background:var(--card);border:1px solid var(--line);box-shadow:none;
+    color:var(--tx);font-size:.8rem;font-weight:650}
+  #aiFab svg{width:17px;height:17px;color:var(--ds-violet)}
+  :root[data-theme="light"] #aiFab svg{color:var(--ds-violet-deep)}
+}
+@media(max-width:380px){#aiFab{width:40px;padding:0}}
+@media(min-width:900px){
+  nav#nav #aiFab{display:flex;align-items:center;gap:12px;width:100%;
+    min-height:50px;margin:0;padding:10px 14px;border-radius:14px;
+    background:transparent;border:1px solid transparent;color:var(--tx);
+    font-size:1rem;font-weight:600;box-shadow:none}
+  nav#nav #aiFab svg{width:20px;height:20px;padding:6px;box-sizing:content-box;
+    border-radius:10px;color:var(--ds-violet);
+    background:color-mix(in srgb,var(--ds-violet) 14%,transparent)}
+  :root[data-theme="light"] nav#nav #aiFab{color:var(--tx)}
+  :root[data-theme="light"] nav#nav #aiFab svg{color:var(--ds-violet-deep)}
+  nav#nav #aiFab .ai-fab-s{display:none}
+  nav#nav #aiFab .ai-fab-l{display:inline}
+  nav#nav #aiFab[aria-current="page"]{
+    background:color-mix(in srgb,var(--ds-violet) 14%,transparent);
+    border-color:transparent;box-shadow:none}
+}
+@media(hover:hover){
+  #aiFab:hover{border-color:color-mix(in srgb,var(--ds-violet) 40%,var(--line))}
+  nav#nav #aiFab:hover{background:color-mix(in srgb,var(--tx) 6%,transparent)}
+}
+/* دردشة الذكاء: أسطح محايدة، بنفسجي للذكاء فقط، بلا تدرجات */
+.ai-h{border-bottom:1px solid var(--line)}
+.ai-h .ai-logo.sm,.ai-a .ai-logo.sm,.ai-page .ai-hero .ai-logo.xl{
+  background:color-mix(in srgb,var(--ds-violet) 20%,var(--card2));
+  color:var(--ds-violet);box-shadow:none}
+:root[data-theme="light"] .ai-h .ai-logo.sm,
+:root[data-theme="light"] .ai-a .ai-logo.sm,
+:root[data-theme="light"] .ai-page .ai-hero .ai-logo.xl{color:var(--ds-violet-deep)}
+.ai-logo svg path{fill:currentColor}
+.ai-tag{background:color-mix(in srgb,var(--ds-violet) 14%,transparent);color:var(--ds-violet)}
+.ai-page .ai-log{gap:24px}
+.ai-user{background:var(--card2);color:var(--tx);box-shadow:none;border-radius:22px}
+.ai-assistant{background:transparent;border:0;box-shadow:none;color:var(--tx)}
+.ai-assistant blockquote{border-inline-start-color:var(--line);color:var(--mut)}
+.ai-live::after{background:var(--ds-violet);box-shadow:none;animation:none;opacity:.75}
+.ai-dots i{background:var(--mut);animation-duration:1.6s}
+.ai-page .ai-hero{gap:12px;padding:24px 6px}
+.ai-page .ai-hero h2{font-size:clamp(1.5rem,4.5vw,1.95rem);font-weight:650;color:var(--tx)}
+.ai-hero p{color:var(--mut)}
+.ai-chips{gap:10px}
+.ai-sug{background:var(--card);border:1px solid var(--line);border-radius:18px;
+  box-shadow:none;transition:border-color var(--ds-dur) ease,background var(--ds-dur) ease}
+.ai-sug-ic{background:color-mix(in srgb,var(--ds-violet) 12%,transparent);color:var(--ds-violet)}
+@media(hover:hover){.ai-sug:hover{border-color:var(--ds-border-strong);background:var(--card)}}
+.ai-sug:active{transform:none;background:var(--card2)}
+.ai-comp{background:var(--card);border:1px solid var(--line);border-radius:28px;
+  box-shadow:0 10px 30px -20px rgba(0,0,0,.5)}
+html[data-glass="on"] .ai-comp{background:color-mix(in srgb,var(--card) 88%,transparent);
+  box-shadow:0 10px 30px -20px rgba(0,0,0,.5)}
+html[data-glass="off"] .ai-comp{background:var(--card);box-shadow:0 10px 30px -20px rgba(0,0,0,.5)}
+.ai-comp:focus-within{border-color:var(--ds-border-strong);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--ds-violet) 18%,transparent)}
+.ai-btn{background:var(--ds-violet-deep);color:#fff;box-shadow:none}
+.ai-btn:disabled{background:var(--card2);color:var(--mut)}
+.ai-mode[aria-pressed="true"]{background:var(--card2);color:var(--tx);box-shadow:none}
+.ai-mode[aria-pressed="true"] .i{color:var(--ds-violet)}
+.ai-info{background:transparent;border:0}
+.ai-info p{color:var(--mut)}
+.ai-h .sb-meter{background:transparent;border:1px solid var(--line);box-shadow:none}
+.sb-meter{box-shadow:none}
+.ai-row{background:var(--card);border:1px solid var(--line);box-shadow:none}
+.ai-list{background:var(--card);border:1px solid var(--line);box-shadow:var(--ds-shadow-pop)}
+.ai-li{background:transparent;border:1px solid var(--line)}
+.ai-li.on{border-color:color-mix(in srgb,var(--ds-violet) 50%,var(--line));box-shadow:none}
+@media(prefers-reduced-motion:reduce){
+  #aiFab,.ai-sug,.btn,.tabs button{transition:none}
+  #aiFab:active{transform:none}
+}
+@media(forced-colors:active){
+  #aiFab,.ai-sug,.ai-comp,.ai-user{border:1px solid ButtonText;box-shadow:none}
+  .ai-assistant{border:0}
+}

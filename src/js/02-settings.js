@@ -13,7 +13,7 @@ sections:[{id:"account",ic:"user",t:["الحساب","Account"],rows:[
 {type:"page",page:"display",ic:"sliders",tone:"indigo",t:["حجم النص واللغة والصوت","Text size, language and sound"]}]},
 {id:"mada-ai",ic:"spark",t:["الذكاء الاصطناعي","Artificial intelligence"],rows:[
 {type:"link",go:"ai",ic:"star",tone:"purple",auth:1,t:["مساعد MADA AI","MADA AI assistant"]},
-{type:"switch",key:"aifab",ic:"spark",tone:"purple",t:["إظهار زر MADA AI","Show MADA AI button"],d:["زر MADA AI في شريط التنقل. يُحفظ على هذا الجهاز ويُطبق فورًا.","The MADA AI button in the navigation bar. Saved on this device and applied instantly."]},
+{type:"switch",key:"aifab",ic:"spark",tone:"purple",t:["إظهار زر MADA AI","Show MADA AI button"],d:["كبسولة MADA AI في الشريط العلوي على الهاتف والشريط الجانبي على سطح المكتب. يُحفظ على هذا الجهاز ويُطبق فورًا.","The MADA AI capsule in the top header on mobile and the sidebar on desktop. Saved on this device and applied instantly."]},
 {type:"switch",key:"aimute",ic:"vol-off",tone:"orange",auth:1,t:["كتم أصوات MADA AI","Mute MADA AI sounds"],d:["يكتم أصوات الإرسال والاستلام والخطأ في الدردشة.","Mutes send, receive and error sounds in the chat."]},
 {type:"page",page:"aiset",ic:"shield",tone:"green",auth:1,t:["الذاكرة والحصة","Memory and quota"]}]},
 {id:"notifications",ic:"bell",t:["الإشعارات","Notifications"],rows:[
