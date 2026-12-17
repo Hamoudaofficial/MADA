@@ -37,6 +37,8 @@ h2:has(>.vn){justify-content:center}
 .pcode{margin:8px 0;border:1px solid var(--line);border-radius:14px;background:var(--card2);overflow:hidden;direction:ltr;text-align:left;white-space:normal}
 .pcode-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 4px 12px;border-bottom:1px solid var(--line);color:var(--mut);font-size:.72rem}
 .pcode-c{min-height:30px;padding:0 12px;border-radius:999px;color:var(--gold);font-size:.74rem;font-weight:600}
+.pcode-c:disabled{opacity:.5}
+.pcode-out{border-top:1px solid var(--line);background:var(--bg);color:var(--tx);max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-word}
 .pcode pre{margin:0;padding:10px 12px;overflow-x:auto;font:.82rem/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:4;white-space:pre;-webkit-overflow-scrolling:touch}
 .pcode .k{color:var(--gold);font-weight:600}.pcode .s{color:var(--pio)}.pcode .n{color:#f0b429}.pcode .c{color:var(--mut);font-style:italic}.pcode .b{color:var(--info,#4aa3ff)}.pcode .d{color:#ff9bd0}.pcode .o{color:var(--red)}
 .vbtn:focus-visible,.bd.pio:focus-visible{outline:2px solid var(--info,var(--gold));outline-offset:2px;border-radius:50%}

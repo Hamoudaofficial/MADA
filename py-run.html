@@ -1,0 +1,34 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>MADA Python runner</title>
+<!-- Isolated Python runner: loaded only on first Run click, inside an
+     iframe with sandbox="allow-scripts" (opaque origin, no access to
+     platform DOM/storage/cookies). Its own CSP allows only Pyodide's CDN
+     directory; code receives no platform data and can reach nothing else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/pyodide/v0.26.4/full/; connect-src https://cdn.jsdelivr.net/pyodide/v0.26.4/full/">
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+let py, ready;
+async function init() {
+  py = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });
+  parent.postMessage({ t: "ready" }, "*");
+}
+addEventListener("message", async e => {
+  const code = e.data && e.data.code;
+  if (typeof code !== "string") return;
+  try {
+    if (!ready) ready = init();
+    await ready;
+    let out = "";
+    const cap = s => { if (out.length < 20000) out += s + "\n"; };
+    py.setStdout({ batched: cap });
+    py.setStderr({ batched: cap });
+    const g = py.runPython("dict(__name__='__main__')");
+    try { await py.runPythonAsync(code, { globals: g }); }
+    catch (err) { out += String((err && err.message) || err); }
+    parent.postMessage({ t: "done", out: out.slice(0, 20000) }, "*");
+  } catch (err) {
+    parent.postMessage({ t: "done", out: "تعذّر تحميل بايثون: " + String((err && err.message) || err) }, "*");
+  }
+});
+</script>

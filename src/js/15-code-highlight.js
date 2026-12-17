@@ -8,11 +8,10 @@ function hl(code){let o="",i=0,m,pv="";RE.lastIndex=0;while((m=RE.exec(code))){o
    :KW.has(t)?`<span class="k">${t}</span>`:(pv==="def"||pv==="class"||BI.has(t)||code[m.index+t.length]==="(")?`<span class="b">${t}</span>`:E(t);
   if(id)pv=t;i=m.index+t.length}return o+E(code.slice(i))}
 const isPy=(lg,code)=>/^(py|py3|python|python3)$/.test(lg)||(!lg&&/(^|\n)[ \t]*(def |class |import |from [\w.]+ import|if .+:[ \t]*$|elif .+:[ \t]*$|for .+ in .+:|while .+:|print\(|return\b)/m.test(code));
-/* One shared code block (posts + AI): LTR inside, copy button, exact
-   lines/indentation preserved by <pre>; Python highlighted, incl. untagged. */
+/* One shared code block (posts + AI): LTR inside, copy + Python run,
+   exact lines/indentation preserved by <pre>; Python incl. untagged. */
 window.madaCodeBlock=(code,lg)=>{lg=String(lg||"").toLowerCase();const py=isPy(lg,code);
- return `<div class="pcode" dir="ltr" data-lang="${E(lg)}"><div class="pcode-h"><span>${py?"Python":E(lg||"code")}</span><button type="button" class="pcode-c" data-copycode>${L("نسخ","Copy")}</button></div><pre><code>${py?hl(code):E(code)}</code></pre></div>`};
-window.madaHlPy=hl;
+ return `<div class="pcode" dir="ltr" data-lang="${E(lg)}"><div class="pcode-h"><span>${py?"Python":E(lg||"code")}</span><span>${py?`<button type="button" class="pcode-c" data-runcode>${L("تشغيل","Run")}</button>`:""}<button type="button" class="pcode-c" data-copycode>${L("نسخ","Copy")}</button></span></div><pre><code>${py?hl(code):E(code)}</code></pre>${py?`<pre class="pcode-out" hidden></pre>`:""}</div>`};
 const mb0=madaBody;
 madaBody=function(t,cls){const b=String(t||"");if(b.indexOf("```")<0)return mb0(t,cls);
  const re=/```([A-Za-z0-9_+#-]{0,20})[ \t]*\r?\n?([\s\S]*?)(?:```|$)/g;let o="",i=0,m;
@@ -20,5 +19,20 @@ madaBody=function(t,cls){const b=String(t||"");if(b.indexOf("```")<0)return mb0(
   o+=madaCodeBlock(m[2].replace(/\n$/,""),m[1]);i=m.index+m[0].length;if(!m[0])break}
  if(i<b.length)o+=`<span class="pt">${madaTagify(b.slice(i))}</span>`;
  return `<div class="pb ${cls||""}" dir="auto">${o}</div>`};
-document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest("[data-copycode]");if(!c)return;e.preventDefault();e.stopPropagation();const pre=c.closest(".pcode").querySelector("pre"),txt=pre?pre.textContent:"",done=()=>toast(L("تم النسخ","Copied")),fb=()=>{const ta=document.createElement("textarea");ta.value=txt;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(x){}ta.remove()};navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt).then(done,fb):fb()},true);
+/* Run: lazy Pyodide, sandboxed frame; 45s/10s timeouts. */
+let pyF,pyBusy=0;
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-copycode],[data-runcode]");if(!b)return;e.preventDefault();e.stopPropagation();
+const box=b.closest(".pcode"),txt=box.querySelector("pre").textContent;
+if(b.hasAttribute("data-copycode")){const done=()=>toast(L("تم النسخ","Copied")),fb=()=>{const ta=document.createElement("textarea");ta.value=txt;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(x){}ta.remove()};navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt).then(done,fb):fb();return}
+if(pyBusy)return;pyBusy=1;b.disabled=true;
+const out=box.querySelector(".pcode-out");out.hidden=false;out.textContent=L("جارٍ تحميل بايثون…","Loading Python…");
+if(!pyF){pyF=document.createElement("iframe");pyF.sandbox="allow-scripts";pyF.src="/py-run.html";pyF.style.display="none";document.body.appendChild(pyF);
+pyF.onload=()=>pyF.contentWindow.postMessage({code:txt},"*")}else pyF.contentWindow.postMessage({code:txt},"*");
+let tm=setTimeout(()=>end(L("انتهت مهلة التحميل","Load timed out")),45000);
+const end=t=>{clearTimeout(tm);removeEventListener("message",on);out.textContent=t||L("(لا ناتج)","(no output)");b.disabled=false;pyBusy=0};
+const on=ev=>{if(!pyF||ev.source!==pyF.contentWindow)return;const d=ev.data||{};
+if(d.t==="ready"){out.textContent=L("جارٍ التشغيل…","Running…");clearTimeout(tm);
+tm=setTimeout(()=>{pyF.remove();pyF=null;end(L("انتهت مهلة التشغيل (10 ثوانٍ)","Run timed out (10s)"))},10000)}
+else if(d.t==="done")end(String(d.out||"").slice(0,20000))};
+addEventListener("message",on)},true);
 })();

@@ -31,7 +31,7 @@
       ]
     },
     {
-      "source": "/(index.html|sw.js|manifest.json)",
+      "source": "/(index.html|sw.js|manifest.json|py-run.html)",
       "headers": [
         {
           "key": "Cache-Control",
