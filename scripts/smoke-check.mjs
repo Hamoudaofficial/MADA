@@ -216,7 +216,7 @@ try {
     ok(html.includes(`<symbol id="${id}"`), `sprite has ${id} icon`);
   ok(ai.includes('ic("zap")') && ai.includes('ic("brain")') && !ai.includes("⚡") && !ai.includes("🧠"), "AI fast/deep modes use SVG icons");
   ok(ai.includes('ic("thumb-up")') && ai.includes('ic("thumb-down")') && !ai.includes("👍") && !ai.includes("👎"), "AI feedback uses SVG icons with labels");
-  ok(ev.includes('ic("bulb")') && !ev.includes("✨") && !ev.includes("🏷") && !ev.includes("💡"), "AI-everywhere chips use SVG icons");
+  ok(ev.includes('html("spark"') && !ev.includes("✨") && !ev.includes("🏷") && !ev.includes("💡"), "AI-everywhere chips use SVG icons");
   ok(subs.includes('ic("gift")') && subs.includes('ic("check")') && !subs.includes("✓\")") && !subs.includes('esc(g.icon)'), "subscriptions/gifts use SVG icons, DB gift emoji not rendered");
   ok(!core.includes("🎉") && !core.includes(">✕<") && !core.includes("🔗") && core.includes('ic("x")') && core.includes('ic("link")'), "core close/link/toast glyphs are icons or plain text");
   ok(!base.includes('content:"✓"'), "tier perk check is an SVG mask, not a glyph");
@@ -308,6 +308,35 @@ try {
   ok(aiEvery.includes("window.__aiCtx=ctx") && !aiEvery.includes("i.value=ctx")
     && ai.includes("data-ai-ctx-x") && ai.includes("message:wire"),
     "page context is a removable chip attached only to typed sends");
+}
+
+{
+  // Post AI chips: one shared row after text/read-more, summarize+explain
+  // side by side with unified spark + short labels, light violet glass
+  // (gradient/transparency only, no per-chip backdrop blur), >=40px touch.
+  const chip = read("src/js/07-ai-chip.js"), psum = read("src/js/10-ai-profile-summary.js"),
+    every = read("src/js/18-ai-everywhere.js"), lgCss = read("src/styles/28-liquid-glass.css");
+  ok(chip.includes("ai-post-row") && chip.includes('hasAttribute("data-more")'),
+    "shared AI row sits after post text and read-more");
+  ok(psum.includes('madaAiChip.row(a,p)') && every.includes('madaAiChip.row(a,p)'),
+    "summarize and explain append to the same row, no vertical stacking");
+  ok(psum.includes('html("spark",L("تلخيص"') && every.includes('html("spark",L("شرح"')
+    && !every.includes("اشرح بالذكاء الاصطناعي"),
+    "unified spark icon and short labels تلخيص/شرح");
+  ok(lgCss.includes(".ai-post-row{display:flex;gap:8px")
+    && lgCss.includes(".ai-post-row .ai-chip.sm{flex:1 1 0;min-width:0;min-height:42px"),
+    "chips share one balanced row, touch height >=40px");
+  const rowCss = lgCss.slice(lgCss.indexOf(".ai-post-row{display:flex"));
+  ok(rowCss.includes("var(--ds-violet)") && rowCss.includes("backdrop-filter:none")
+    && !/backdrop-filter:(?!none)/.test(rowCss),
+    "violet glass identity without per-chip backdrop blur");
+  ok(lgCss.includes('html[data-glass="on"] .ai-post-row .ai-chip.sm')
+    && lgCss.includes('html[data-glass="off"] .ai-post-row .ai-chip.sm')
+    && lgCss.includes(':root[data-theme="light"] .ai-post-row .ai-chip.sm'),
+    "chips consistent in glass on/off and light theme");
+  ok(psum.includes('madaAiChip.set(sb,"busy"') && psum.includes('w.insertAdjacentElement("afterend",box)')
+    && every.includes('b.closest(".ai-post-row")'),
+    "busy state on chip, result box below the row");
 }
 
 console.log(`\nSMOKE PASS (${checks} checks)`);

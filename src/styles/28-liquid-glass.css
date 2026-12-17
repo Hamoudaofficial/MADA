@@ -468,3 +468,67 @@ html[data-glass] nav#nav button.add:focus-visible{
 .ai-ctx button{display:grid;place-items:center;width:22px;height:22px;flex:none;
   border-radius:50%;color:var(--mut)}
 .ai-ctx button .i{width:12px;height:12px;color:inherit}
+
+/* ===== شرائح AI على المنشورات: صف واحد زجاجي خفيف (2026-12-17) =====
+   «تلخيص» و«شرح» جنبًا لجنب بعد نص المنشور و«اقرأ المزيد»، بعرض
+   متوازن، بهوية بنفسجية شفافة ولمعان علوي وحافة مضيئة — دون
+   backdrop-filter لكل شريحة (تدرج/شفافية فقط) حفاظًا على الأداء. */
+.ai-post-row{display:flex;gap:8px;margin-top:10px}
+.ai-post-row .ai-chip.sm{flex:1 1 0;min-width:0;min-height:42px;
+  padding:0 14px;border-radius:999px;gap:7px;
+  font-size:.85rem;font-weight:650;color:var(--tx);
+  border:1px solid color-mix(in srgb,var(--ds-violet) 42%,transparent);
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.02) 55%),
+    linear-gradient(135deg,
+      color-mix(in srgb,var(--ds-violet) 20%,transparent),
+      color-mix(in srgb,var(--ds-violet) 8%,transparent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),
+    inset 0 -1px 0 color-mix(in srgb,var(--ds-violet) 20%,transparent),
+    0 4px 14px rgba(0,0,0,.16);
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+.ai-post-row [data-psai]{order:1}
+.ai-post-row [data-aiexplain]{order:2}
+.ai-post-row .ai-chip.sm .ic{width:17px;height:17px;color:var(--ds-violet)}
+.ai-post-row .ai-chip.sm .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (hover:hover){
+  .ai-post-row .ai-chip.sm:hover{
+    border-color:color-mix(in srgb,var(--ds-violet) 65%,transparent);
+    background:
+      linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.03) 55%),
+      linear-gradient(135deg,
+        color-mix(in srgb,var(--ds-violet) 26%,transparent),
+        color-mix(in srgb,var(--ds-violet) 12%,transparent))}}
+.ai-post-row .ai-chip.sm:active{transform:scale(.97)}
+.ai-post-row .ai-chip.sm:focus-visible{outline:2px solid var(--ds-violet);outline-offset:2px}
+.ai-post-row .ai-chip.sm[aria-busy="true"]{opacity:.85;cursor:progress}
+.ai-post-row .ai-cd i{background:var(--ds-violet)}
+/* الزجاج مفعّل: لمعان وشفافية أوضح؛ مطفأ: سطح أهدأ بنفس الهوية */
+html[data-glass="on"] .ai-post-row .ai-chip.sm{
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.03) 55%),
+    linear-gradient(135deg,
+      color-mix(in srgb,var(--ds-violet) 24%,transparent),
+      color-mix(in srgb,var(--ds-violet) 10%,transparent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),
+    inset 0 -1px 0 color-mix(in srgb,var(--ds-violet) 24%,transparent),
+    0 5px 16px rgba(0,0,0,.20)}
+html[data-glass="off"] .ai-post-row .ai-chip.sm{
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--ds-violet) 16%,var(--card)),
+    color-mix(in srgb,var(--ds-violet) 10%,var(--card)));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+/* الثيم الفاتح: بنفسجي أعمق للنص/الأيقونة وشفافية بيضاء هادئة */
+:root[data-theme="light"] .ai-post-row .ai-chip.sm{color:var(--ds-violet-deep);
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,.25) 55%),
+    linear-gradient(135deg,
+      color-mix(in srgb,var(--ds-violet) 16%,transparent),
+      color-mix(in srgb,var(--ds-violet) 7%,transparent));
+  box-shadow:inset 0 1px 0 #fff,
+    inset 0 -1px 0 color-mix(in srgb,var(--ds-violet) 22%,transparent),
+    0 4px 12px rgba(40,50,90,.10)}
+:root[data-theme="light"] .ai-post-row .ai-chip.sm .ic{color:var(--ds-violet-deep)}
+@media (prefers-reduced-motion:reduce){.ai-post-row .ai-chip.sm{transition:none}}
+@media (forced-colors:active){
+  .ai-post-row .ai-chip.sm{border:1px solid ButtonText;box-shadow:none}}
