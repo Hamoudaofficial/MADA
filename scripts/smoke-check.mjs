@@ -133,11 +133,16 @@ ok(core.includes("if(madaVP.lib===pr)madaVP.lib=null"), "HLS library failure cle
 ok(core.includes("recoverMediaError"), "HLS media error recovery is wired");
 ok(core.includes("youtube-nocookie.com/embed/"), "YouTube links use nocookie embed facade");
 ok(core.includes("player.vimeo.com/video/"), "Vimeo links use official embed facade");
-ok(core.includes('preload="none"'), "feed video does not preload before press");
-ok(!core.includes("rootMargin:\"300px\""), "feed video no longer auto-loads near viewport");
+ok(core.includes('preload="none"') && core.includes('rootMargin:"400px 0px"') && core.includes('"metadata"'),
+  "feed video cover loads metadata only near viewport, never the full file");
+ok(core.includes("vp-cover") && core.includes("coverSeek") && core.includes('box.classList.add("has-frame")')
+  && read("src/styles/04-video.css").includes(".vpl.has-frame .vp-cover"),
+  "mp4 feed cover shows a real frame or designed title cover, not black");
+ok(core.includes("if(coverLoaded){v.preload=\"auto\";return}") && core.includes("kind===\"file\"&&!save&&!v.poster"),
+  "cover source is reused on play; save-data/HLS keep designed cover without fetching");
 ok(core.includes("فتح الرابط الأصلي"), "video failure offers open-original link");
 ok(core.includes("mada_vpos_"), "long video resumes from last position");
-ok(core.includes("gestured=1;reload()") && core.includes("if(!gestured){loaded=0"), "video retry opens gesture gate and pre-play errors never destroy player");
+ok(core.includes("gestured=1;reload()") && core.includes("if(!gestured){if(coverLoaded)"), "video retry opens gesture gate and pre-play errors never destroy player");
 ok(read("src/styles/19-settings.css").includes(".st-row[aria-checked=false] .st-sw"), "settings switch off state is explicitly not green");
 const stg = read("src/js/02-settings.js");
 ok(["account","appearance","mada-ai","notifications","privacy","wallet","about"].every(id=>stg.includes('id:"'+id+'"')), "settings sections are organized with icons");
@@ -467,6 +472,10 @@ try {
   ok(core.includes('rpc("trending_hashtags"') && core.includes("madaTrendFallback")
     && core.includes('from("posts").select("body").is("deleted_at",null).eq("visibility","public").order("created_at",{ascending:false}).limit(500)'),
     "trending counts from real posts, fallback counts latest 500 public posts");
+  ok(core.includes("madaTrendFetch") && core.includes("Promise.all") && core.includes("madaTrendPaint")
+    && core.includes("if(madaTrend.p)") && core.includes("madaTrend.t=0")
+    && core.includes("جارٍ تحميل الهاشتاجات الرائجة"),
+    "search/explore share one merged trending source; empty never cached, loading before empty");
 }
 
 {
