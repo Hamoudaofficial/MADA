@@ -110,7 +110,7 @@ ok(aiApi.includes("وحدة واحدة لكل رسالة") && aiApi.includes("ل
 ok(aiApi.includes("stemAr") && aiApi.includes("slice(0, 4)"), "knowledge retrieval stems Arabic and caps topics");
 ok(aiApi.includes("consumeCredits") && aiApi.includes('"ai_consume"') && aiApi.includes("refundCredits"), "AI plan credits deduct via ai_consume with refund on provider failure");
 ok(aiApi.includes("credits_deduction"), "quota endpoint honestly reports whether credit deduction is enabled");
-ok(ai.includes("خصم وحدات خطة AI غير مفعّل بعد"), "AI UI does not claim a deduction that does not happen");
+ok(ai.includes("خصم الوحدات غير مفعّل بعد؛ تُستهلك حصة اليوم فقط"), "AI UI does not claim a deduction that does not happen");
 const aiCss = read("src/styles/20-ai.css");
 ok(ai.includes("vv.offsetTop") && ai.includes("kb-on"), "keyboard state tracks visualViewport offset");
 ok(aiCss.includes("top:var(--ai-top") && aiCss.includes("html.kb-on"), "AI composer stays fully above the keyboard without dark gap");
@@ -598,6 +598,29 @@ try {
   ok(lg.includes("--ds-cyan:#4fb6c9") && lg.includes("--ds-violet:#9a9ede")
     && lg.includes(".post,.card,.note,.ep-card"),
     "desaturated calm palette and unified card radius/shadow across sections");
+}
+
+
+{ // phone AI consistency from user screenshot: centered create, unclipped meter, slim suggestions
+  const lg = read("src/styles/28-liquid-glass.css"), ai = read("src/js/06-ai.js");
+  const layer = lg.slice(lg.indexOf("تناسق صفحة الذكاء على الهاتف"));
+  ok(layer.includes("grid-template-columns:repeat(5,minmax(0,1fr));padding-inline:6px")
+    && layer.includes("justify-self:center;align-self:center")
+    && layer.includes("width:52px;height:52px;min-width:52px;min-height:52px"),
+    "center create button is geometrically centered in equal 5-column bar, 52px touch target");
+  ok(layer.includes(".ai-h .sb-cost{display:none}") && layer.includes(".ai-h .sb-mw{flex:0 1 auto;min-width:0}")
+    && layer.includes(".ai-h .ib,.ai-h .ai-vs .ai-chip{width:44px;height:44px"),
+    "AI header: short unclipped balance capsule, deduction status in details, 44px back/AI buttons");
+  ok(ai.includes("خصم الوحدات غير مفعّل بعد؛ تُستهلك حصة اليوم فقط")
+    && layer.includes("-webkit-line-clamp:2"),
+    "privacy/deduction note is short, two lines max, dismissible");
+  ok(layer.includes(".ai-chips{grid-template-columns:1fr 1fr;gap:8px")
+    && layer.includes(".ai-sug{min-height:72px") && layer.includes("@media(max-width:379px)"),
+    "suggestions slimmer: two columns on wide phones, compact list on narrow");
+  ok(layer.includes("html.ai-on nav#nav>button:not(.add){opacity:.72}")
+    && layer.includes(".ai-btn,.ai-comp .ai-mic{width:44px;height:44px")
+    && layer.includes(".ai-page .ai-modes{flex-wrap:wrap"),
+    "composer rows tidy with 44px send/mic; bottom bar quiet inside AI page");
 }
 
 console.log(`\nSMOKE PASS (${checks} checks)`);

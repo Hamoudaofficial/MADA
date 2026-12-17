@@ -1058,3 +1058,80 @@ html[data-glass="on"] .sb-meter{background:color-mix(in srgb,var(--card) 82%,tra
 @media(max-width:360px){
   :root{--m-pad:10px;--m-icon:40px;--m-btn:46px}
 }
+
+/* ===== تناسق صفحة الذكاء على الهاتف (لقطة المستخدم 2026-12-17) =====
+   زر إنشاء أوسط متمركز، ترويسة لا تُقص، اقتراحات أنحف، محرر مرتب،
+   وشريط سفلي هادئ لا ينافس المحرر داخل صفحة الذكاء. */
+@media(max-width:899px){
+  /* الشريط السفلي: 5 أعمدة متساوية تمامًا وحشوة متماثلة، فمركز
+     العمود الأوسط هو المركز الهندسي للشريط نفسه */
+  nav#nav{grid-template-columns:repeat(5,minmax(0,1fr));padding-inline:6px;
+    align-items:center}
+  nav#nav>button{justify-self:stretch;min-width:0}
+  html[data-glass] nav#nav button.add{
+    justify-self:center;align-self:center;
+    width:52px;height:52px;min-width:52px;min-height:52px;aspect-ratio:auto;
+    margin:-14px 0 0;border-radius:17px;
+    background:#0d7d90!important;box-shadow:0 0 0 3px var(--bg),0 6px 14px rgba(0,0,0,.26)}
+  html[data-glass] nav#nav button.add .i{width:26px;height:26px;stroke-width:2.6}
+  /* داخل صفحة الذكاء: الشريط السفلي أهدأ بصريًا حتى لا ينافس المحرر،
+     ويبقى زر الإنشاء واضحًا كفعل أساسي وحيد */
+  html.ai-on nav#nav{box-shadow:none;border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+  html.ai-on nav#nav>button:not(.add){opacity:.72}
+  html.ai-on nav#nav>button:not(.add)[aria-current="page"]{opacity:1}
+  /* ترويسة الذكاء: رجوع وذكاء 44px متناسقان، عنوان ينكمش، وكبسولة
+     رصيد قصيرة «130 وحدة ذكاء» لا تُقص؛ حالة الخصم في التفاصيل */
+  .ai-h{gap:6px;height:52px;min-height:52px;overflow:hidden}
+  .ai-h .ib,.ai-h .ai-vs .ai-chip{width:44px;height:44px;min-width:44px;min-height:44px;flex:none}
+  .ai-h .ai-logo.sm{width:34px;height:34px;flex:none}
+  .ai-ht{flex:1 1 auto;min-width:0;overflow:hidden}
+  .ai-h h1{font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ai-hq{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ai-h .sb-mw{flex:0 1 auto;min-width:0}
+  .ai-h .sb-meter{min-height:44px;max-width:100%;padding:4px 12px;gap:7px;overflow:hidden}
+  .ai-h .sb-cost{display:none} /* حالة الخصم/التكلفة داخل ورقة التفاصيل */
+  .ai-h .sb-tx b{white-space:nowrap}
+  .ai-h .sb-num{font-size:1.02rem;min-width:0}
+  .ai-h .sb-unit{font-size:.7rem}
+  /* تنبيه الخصوصية/الخصم: سطران كحد أقصى، هادئ، إغلاق واضح */
+  .ai-info{margin:2px 0 4px;padding:2px 4px;gap:4px;align-items:flex-start}
+  .ai-info p{font-size:.72rem;line-height:1.55;text-align:start;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .ai-infox{width:40px;height:40px;flex:none}
+  /* الاقتراحات: أنحف، عمودان على الهاتف الواسع، أيقونة هادئة موحدة */
+  .ai-page .ai-hero{gap:10px;padding:14px 2px}
+  .ai-page .ai-orb-big{width:64px;height:64px}
+  .ai-page .ai-hero .ai-logo.xl{width:46px;height:46px}
+  .ai-page .ai-hero .ai-logo.xl svg{width:25px;height:25px}
+  .ai-chips{grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+  .ai-sug{min-height:72px;padding:11px 12px;margin:0;gap:8px;border-radius:16px;
+    font-size:.82rem;line-height:1.55;align-items:flex-start}
+  .ai-sug>span:last-child{display:-webkit-box;-webkit-line-clamp:3;
+    -webkit-box-orient:vertical;overflow:hidden}
+  .ai-sug-ic{width:26px;height:26px;border-radius:8px}
+  .ai-sug-ic .i{width:14px;height:14px}
+  /* المحرر: صف سياق/وضع يلتف بهدوء، وصف إدخال بأهداف لمس 44px */
+  .ai-comp{padding:8px;gap:6px;border-radius:24px}
+  .ai-page .ai-modes{flex-wrap:wrap;align-items:center;gap:6px;
+    background:transparent;padding:0}
+  .ai-ctx{max-width:100%;min-height:36px;padding-block:5px;font-size:.74rem}
+  .ai-ctx button{width:28px;height:28px}
+  .ai-mode{flex:0 0 auto;min-height:38px;padding:0 14px;font-size:.82rem;
+    border:1px solid var(--line);background:var(--card)}
+  .ai-mode[aria-pressed="true"]{background:var(--card2);border-color:var(--ds-border-strong)}
+  .ai-crow{gap:6px;padding-inline-start:4px;align-items:flex-end}
+  .ai-comp textarea{min-height:44px;padding:10px 2px}
+  .ai-btn,.ai-comp .ai-mic{width:44px;height:44px;min-width:44px;flex:none}
+}
+@media(max-width:379px){
+  /* هاتف ضيق: اقتراحات قائمة مدمجة أنحف بدل عمودين مزدحمين */
+  .ai-chips{grid-template-columns:1fr;gap:7px}
+  .ai-sug{min-height:50px;padding:10px 12px;align-items:center}
+  .ai-sug>span:last-child{-webkit-line-clamp:2}
+  .ai-h .ai-logo.sm{display:none}
+  .ai-h .sb-meter{padding:4px 10px}
+}
+@media(max-width:320px){
+  html[data-glass] nav#nav button.add{width:48px;height:48px;min-width:48px;min-height:48px}
+  .ai-h .sb-unit{display:none}
+}
