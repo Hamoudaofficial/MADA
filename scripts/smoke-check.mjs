@@ -115,6 +115,17 @@ const aiCss = read("src/styles/20-ai.css");
 ok(ai.includes("vv.offsetTop") && ai.includes("kb-on"), "keyboard state tracks visualViewport offset");
 ok(aiCss.includes("top:var(--ai-top") && aiCss.includes("html.kb-on"), "AI composer stays fully above the keyboard without dark gap");
 ok(read("index.html").includes("interactive-widget=resizes-content"), "viewport resizes content with keyboard");
+{const idx=read("index.html");
+ ok(idx.indexOf('id="mada-critical"')>-1&&idx.indexOf('id="mada-critical"')<idx.indexOf("/src/styles/01-base.css"),"FOUC critical gate is inline in head before external CSS");
+ ok(idx.includes("html:not(.mada-ready) :is(#app,#nav,#sheet,#toast,#madaAuthModal,#madaOff,#madaMaint,#madaNetBar){visibility:hidden!important}"),"FOUC gate hides app, mobile nav, auth and overlays until ready");
+ ok(idx.includes("function cssReady")&&idx.includes('classList.add("mada-ready")'),"reveal waits for late stylesheets (AI/design layers) before showing UI");
+ ok(idx.includes("},2500)}")&&idx.includes("setTimeout(function(){window.madaBoot()},6000)"),"FOUC gate has CSS and boot failsafe timeouts, never hides forever");
+ ok(idx.includes("<noscript><style>#mada-loader{display:none!important}</style></noscript>"),"noscript hides loader instead of trapping the page");}
+{const lg=read("src/styles/28-liquid-glass.css");
+ ok(lg.includes("تناسق الهاتف الكامل")&&lg.includes("--m-pad:16px")&&lg.includes("--m-r:20px"),"mobile consistency tokens unify spacing and radius");
+ ok(lg.includes("header,.ai-h{min-height:52px")&&lg.includes(".post,.card,.sb-card,.ai-sug,.msec,.empty{border-radius:var(--m-r)"),"mobile AI header and cards match other sections");
+ ok(lg.includes(".btn,.au-go,.sb-cta,.sb-cta2{min-height:var(--m-btn)")&&lg.includes("input,select,textarea{font-size:16px}"),"mobile buttons unified, inputs avoid iOS zoom");}
+
 ok(ai.includes("ai-ht") && ai.includes("quotaShort") && ai.includes("madaAiVoice.row()"), "AI header is one compact bar with quota, balance meter and voice icon");
 ok(ai.includes("ai-info") && ai.includes("data-ai-infox") && ai.includes("madaAiInfoX"), "AI privacy note is small, dismissible and empty-state only");
 ok(ai.includes('class="ai-comp">${modes}') && ai.includes("ai-crow"), "AI fast/deep modes are segmented inside the composer");

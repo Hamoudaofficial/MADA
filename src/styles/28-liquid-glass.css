@@ -1024,3 +1024,37 @@ html[data-glass="on"] .sb-meter{background:color-mix(in srgb,var(--card) 82%,tra
   .sb-meter.bump{animation:none}
 }
 @media(forced-colors:active){.sb-meter,.sb-plus,.sb-bdg{border:1px solid ButtonText}}
+
+/* ===== تناسق الهاتف الكامل: مقاسات واحدة عبر الذكاء وبقية الأقسام ===== */
+@media(max-width:899px){
+  :root{--m-pad:16px;--m-gap:12px;--m-r:20px;--m-btn:48px;--m-icon:44px;--m-title:1.22rem}
+  #app{padding-inline:var(--m-pad)}
+  header,.ai-h{min-height:52px;gap:8px;padding-block:6px}
+  header h1,.ai-h h1,.ai-h h2{font-size:var(--m-title);line-height:1.25;font-weight:650;letter-spacing:0}
+  h2{font-size:1.08rem;line-height:1.35}h3{font-size:1rem;line-height:1.4}
+  .ib{width:var(--m-icon);height:var(--m-icon);min-width:var(--m-icon);border-radius:50%}
+  .btn,.au-go,.sb-cta,.sb-cta2{min-height:var(--m-btn);border-radius:999px;padding-inline:20px;font-size:.95rem}
+  .pill,.fol,.sq-chip{min-height:40px;border-radius:999px}
+  .tabs{min-height:46px;border-radius:999px;padding:4px;margin-bottom:var(--m-gap)}
+  .tabs button{min-height:38px;border-radius:999px;font-size:.9rem}
+  .post,.card,.sb-card,.ai-sug,.msec,.empty{border-radius:var(--m-r);border:1px solid var(--line);
+    background:var(--card);box-shadow:none}
+  .post,.card,.sb-card,.ai-sug{padding:14px;margin-bottom:var(--m-gap)}
+  .grid{gap:var(--m-gap)}
+  .sr{min-height:48px;border-radius:999px;margin-bottom:var(--m-gap)}
+  .ta,input,select,textarea{font-size:16px} /* يمنع تكبير iOS عند التركيز */
+  .ai-comp{border-radius:24px;border:1px solid var(--line);background:var(--card);box-shadow:none}
+  .ai-user{border-radius:var(--m-r)}
+  .ai-chips{gap:var(--m-gap)}
+  #nav{height:64px;border-radius:999px}
+  #nav button{min-height:48px;font-size:.68rem}
+  .sh{border-radius:28px 28px 0 0}
+}
+@media(max-width:480px){
+  :root{--m-pad:12px;--m-title:1.08rem}
+  .post,.card,.sb-card,.ai-sug{padding:12px}
+  .wtop,.wsheet{margin-inline:calc(-1 * var(--m-pad))}
+}
+@media(max-width:360px){
+  :root{--m-pad:10px;--m-icon:40px;--m-btn:46px}
+}

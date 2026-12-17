@@ -16,31 +16,45 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<style id="mada-critical">/* FOUC gate: one calm loader until app + late stylesheets are ready */
+html{background:#000}html[data-theme=light]{background:#f4f9fb}
+body{margin:0;background:inherit}
+#mada-loader{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#000}
+html[data-theme=light] #mada-loader{background:#f4f9fb}
+html:not(.mada-ready) :is(#app,#nav,#sheet,#toast,#madaAuthModal,#madaOff,#madaMaint,#madaNetBar){visibility:hidden!important}
+</style>
+<noscript><style>#mada-loader{display:none!important}</style></noscript>
 <link rel="preconnect" href="https://zofzvmlnqovhqeymeabo.supabase.co" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap"></noscript>
-<link rel="stylesheet" href="/src/styles/01-base.css?v=7e7eedd274">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script><script>window.MadaCache||(window.MadaCache={MAX:200,SYNC_MS:0,COLS:"",PROF:"id,username,display_name,official_badge,verified_badge,pioneer_badge,verification_type,is_official,avatar_url",getPosts:async()=>[],putFull:async()=>{},putNew:async()=>{},putOlder:async()=>{},fresh:async()=>false,newest:()=>null,oldest:()=>null,fetchPage:()=>Promise.resolve({error:true}),clear:async()=>{},toWebP:async f=>f})</script><link rel="stylesheet" href="/src/styles/02-loader.css?v=7e7eedd274" id="mada-loader-css">
-<link rel="stylesheet" href="/src/styles/03-image-upload.css?v=7e7eedd274" id="mada-imgup-css">
-<link rel="stylesheet" href="/src/styles/04-video.css?v=7e7eedd274" id="mada-video-css">
+<link rel="stylesheet" href="/src/styles/01-base.css?v=11a229043e">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script><script>window.MadaCache||(window.MadaCache={MAX:200,SYNC_MS:0,COLS:"",PROF:"id,username,display_name,official_badge,verified_badge,pioneer_badge,verification_type,is_official,avatar_url",getPosts:async()=>[],putFull:async()=>{},putNew:async()=>{},putOlder:async()=>{},fresh:async()=>false,newest:()=>null,oldest:()=>null,fetchPage:()=>Promise.resolve({error:true}),clear:async()=>{},toWebP:async f=>f})</script><link rel="stylesheet" href="/src/styles/02-loader.css?v=11a229043e" id="mada-loader-css">
+<link rel="stylesheet" href="/src/styles/03-image-upload.css?v=11a229043e" id="mada-imgup-css">
+<link rel="stylesheet" href="/src/styles/04-video.css?v=11a229043e" id="mada-video-css">
 <script>
 /* MADA boot: theme before paint (no flash) + logo helper + loader hide */
 (function(){
 try{document.documentElement.dataset.glass=localStorage.getItem("mada_glass")==="off"?"off":"on"}catch(e){document.documentElement.dataset.glass="on"}try{var s=JSON.parse(localStorage.getItem("mada_local_v1")||"null");document.documentElement.dataset.theme=s&&(s.tmode==="auto"?matchMedia("(prefers-color-scheme: light)").matches:s.theme==="light")?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}
 var t0=Date.now(),done=0;
 window.MLOGO=function(c){return '<svg class="mlogo '+(c||"")+'" viewBox="0 0 200 200" aria-hidden="true" focusable="false">'+'<path class="ms s1" pathLength="1" d="M40 128 L70 70 Q80 52 90 70 L122 128"/><path class="ms s2" pathLength="1" d="M84 132 L114 72 Q124 54 134 72 L160 112"/><circle class="mdot" cx="167" cy="115" r="11"/>'+'</svg>'};
+function cssReady(cb){var ls=[].slice.call(document.querySelectorAll('link[rel="stylesheet"][href^="/src/"]')),pending=ls.filter(function(l){return !l.sheet});
+if(!pending.length)return cb();var left=pending.length,fin=0;
+function one(){if(fin)return;if(--left<=0){fin=1;cb()}}
+pending.forEach(function(l){l.addEventListener("load",one);l.addEventListener("error",one)});
+setTimeout(function(){if(!fin){fin=1;cb()}},2500)}
 window.madaBoot=function(){if(done)return;done=1;try{window.__madaRestore&&window.__madaRestore()}catch(e){}window.__navReady=1;
+cssReady(function(){document.documentElement.classList.add("mada-ready");
 var l=document.getElementById("mada-loader");if(!l)return;
-setTimeout(function(){l.classList.add("hidden");setTimeout(function(){l.remove()},550)},Math.max(0,800-(Date.now()-t0)))};
+setTimeout(function(){l.classList.add("hidden");setTimeout(function(){l.remove()},550)},Math.max(0,800-(Date.now()-t0)))})};
 setTimeout(function(){window.madaBoot()},6000);
 })();
 </script>
-<link rel="stylesheet" href="/src/styles/05-profile-tabs.css?v=7e7eedd274" id="mada-ptabs-css"><link rel="stylesheet" href="/src/styles/06-reels.css?v=7e7eedd274" id="mada-reel-css"><link rel="stylesheet" href="/src/styles/07-badges.css?v=7e7eedd274" id="mada-badge-css"><link rel="stylesheet" href="/src/styles/08-tags.css?v=7e7eedd274" id="mada-tags-css"><link rel="stylesheet" href="/src/styles/09-emoji.css?v=7e7eedd274" id="mada-emoji-css"><link rel="stylesheet" href="/src/styles/10-theme-2026.css?v=7e7eedd274" id="mada-2026"><link rel="stylesheet" href="/src/styles/11-glass-2026.css?v=7e7eedd274" id="mada-glass-2026">
-<link rel="stylesheet" href="/src/styles/12-liquid-glass-all.css?v=7e7eedd274" id="mada-lg-all">
-<link rel="stylesheet" href="/src/styles/13-liquid-glass-2.css?v=7e7eedd274" id="mada-lg-2">
-<link rel="stylesheet" href="/src/styles/14-follow.css?v=7e7eedd274" id="mada-fol">
-<link rel="stylesheet" href="/src/styles/15-glass-off.css?v=7e7eedd274" id="glass-off">
-<link rel="stylesheet" href="/src/styles/16-ios26.css?v=7e7eedd274" id="mada-ios26">
-<link rel="stylesheet" href="/src/styles/17-maintenance.css?v=7e7eedd274" id="mada-maint-css">
+<link rel="stylesheet" href="/src/styles/05-profile-tabs.css?v=11a229043e" id="mada-ptabs-css"><link rel="stylesheet" href="/src/styles/06-reels.css?v=11a229043e" id="mada-reel-css"><link rel="stylesheet" href="/src/styles/07-badges.css?v=11a229043e" id="mada-badge-css"><link rel="stylesheet" href="/src/styles/08-tags.css?v=11a229043e" id="mada-tags-css"><link rel="stylesheet" href="/src/styles/09-emoji.css?v=11a229043e" id="mada-emoji-css"><link rel="stylesheet" href="/src/styles/10-theme-2026.css?v=11a229043e" id="mada-2026"><link rel="stylesheet" href="/src/styles/11-glass-2026.css?v=11a229043e" id="mada-glass-2026">
+<link rel="stylesheet" href="/src/styles/12-liquid-glass-all.css?v=11a229043e" id="mada-lg-all">
+<link rel="stylesheet" href="/src/styles/13-liquid-glass-2.css?v=11a229043e" id="mada-lg-2">
+<link rel="stylesheet" href="/src/styles/14-follow.css?v=11a229043e" id="mada-fol">
+<link rel="stylesheet" href="/src/styles/15-glass-off.css?v=11a229043e" id="glass-off">
+<link rel="stylesheet" href="/src/styles/16-ios26.css?v=11a229043e" id="mada-ios26">
+<link rel="stylesheet" href="/src/styles/17-maintenance.css?v=11a229043e" id="mada-maint-css">
 </head>
 <body class="auth-required">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="mlg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--lg-a)"/><stop offset="1" style="stop-color:var(--lg-b)"/></linearGradient><linearGradient id="mlg2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" style="stop-color:var(--lg-c)"/><stop offset="1" style="stop-color:var(--lg-a)"/></linearGradient></defs></svg>
@@ -91,7 +105,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden&&(st
 check(false);
 })();
 </script>
-<link rel="stylesheet" href="/src/styles/18-auth-app.css?v=7e7eedd274">
+<link rel="stylesheet" href="/src/styles/18-auth-app.css?v=11a229043e">
 <div id="madaAuthModal" role="dialog" aria-modal="true" aria-labelledby="auT"><div class="au"><div class="au-brand"><span id="auLogo"></span><h1 id="auT"></h1><p id="auS"></p></div><div class="au-card">
 
 <div class="tabs" id="auTabs" role="tablist" hidden><button role="tab" id="auTi" data-m="in"></button><button role="tab" id="auTu" data-m="up"></button></div>
@@ -140,36 +154,36 @@ check(false);
 <div id="app"></div>
 <nav id="nav" aria-label="التنقل الرئيسي"></nav>
 <div id="sheet"></div><div id="toast" role="status" aria-live="polite"></div>
-<script src="/src/js/00-boot-guard.js?v=7e7eedd274"></script>
-<script src="/src/js/01-app-core.js?v=7e7eedd274"></script>
-<script src="/src/js/01c-subscriptions.js?v=7e7eedd274"></script>
-<script src="/src/js/01b-longpress.js?v=7e7eedd274"></script>
-<link rel="stylesheet" href="/src/styles/19-settings.css?v=7e7eedd274" id="mada-settings-css">
-<script id="mada-settings-js" src="/src/js/02-settings.js?v=7e7eedd274"></script>
-<script id="mada-backstack-js" src="/src/js/03-backstack.js?v=7e7eedd274"></script>
-<script id="mada-maint-js" src="/src/js/04-maintenance.js?v=7e7eedd274"></script>
-<script id="mada-push-js" src="/src/js/05-push.js?v=7e7eedd274"></script>
-<link rel="stylesheet" href="/src/styles/20-ai.css?v=7e7eedd274" id="mada-ai-css">
-<script id="mada-ai-js" src="/src/js/06-ai.js?v=7e7eedd274"></script>
-<link rel="stylesheet" href="/src/styles/21-ai-chip.css?v=7e7eedd274" id="mada-ai-chip-css">
-<script id="mada-ai-chip-js" src="/src/js/07-ai-chip.js?v=7e7eedd274"></script>
-<link rel="stylesheet" href="/src/styles/22-ai-voice.css?v=7e7eedd274" id="mada-ai-voice-css">
-<script id="mada-ai-voice-js" src="/src/js/08-ai-voice.js?v=7e7eedd274"></script>
-<script id="mada-ai-cm-js" src="/src/js/09-ai-comments.js?v=7e7eedd274"></script>
-<link rel="stylesheet" href="/src/styles/23-ai-ps.css?v=7e7eedd274" id="mada-ai-ps-css">
-<script id="mada-ai-ps-js" src="/src/js/10-ai-profile-summary.js?v=7e7eedd274"></script>
-<link rel="stylesheet" href="/src/styles/24-comment-delete.css?v=7e7eedd274" id="mada-cm-del-css">
-<script id="mada-cm-del-js" src="/src/js/11-comment-delete.js?v=7e7eedd274"></script>
-<link rel="stylesheet" href="/src/styles/25-verified-badge.css?v=7e7eedd274" id="mada-vbadge-css">
-<script id="mada-rowbtn-js" src="/src/js/12-row-button.js?v=7e7eedd274"></script>
-<script id="mada-ask-js" src="/src/js/13-ask-dialog.js?v=7e7eedd274"></script>
-<script id="mada-delchat-js" src="/src/js/14-delete-chat.js?v=7e7eedd274"></script>
-<script id="mada-code-js" src="/src/js/15-code-highlight.js?v=7e7eedd274"></script>
-<script id="mada-mentions-js" src="/src/js/16-mentions.js?v=7e7eedd274"></script>
-<link rel="stylesheet" href="/src/styles/26-polish.css?v=7e7eedd274" id="mada-polish-css">
-<link rel="stylesheet" href="/src/styles/27-design-system.css?v=7e7eedd274" id="mada-design-system-css">
-<link rel="stylesheet" href="/src/styles/28-liquid-glass.css?v=7e7eedd274" id="mada-liquid-glass-css">
-<script id="mada-liquid-glass-js" src="/src/js/17-liquid-glass.js?v=7e7eedd274"></script>
-<script id="mada-ai-everywhere-js" src="/src/js/18-ai-everywhere.js?v=7e7eedd274"></script>
+<script src="/src/js/00-boot-guard.js?v=11a229043e"></script>
+<script src="/src/js/01-app-core.js?v=11a229043e"></script>
+<script src="/src/js/01c-subscriptions.js?v=11a229043e"></script>
+<script src="/src/js/01b-longpress.js?v=11a229043e"></script>
+<link rel="stylesheet" href="/src/styles/19-settings.css?v=11a229043e" id="mada-settings-css">
+<script id="mada-settings-js" src="/src/js/02-settings.js?v=11a229043e"></script>
+<script id="mada-backstack-js" src="/src/js/03-backstack.js?v=11a229043e"></script>
+<script id="mada-maint-js" src="/src/js/04-maintenance.js?v=11a229043e"></script>
+<script id="mada-push-js" src="/src/js/05-push.js?v=11a229043e"></script>
+<link rel="stylesheet" href="/src/styles/20-ai.css?v=11a229043e" id="mada-ai-css">
+<script id="mada-ai-js" src="/src/js/06-ai.js?v=11a229043e"></script>
+<link rel="stylesheet" href="/src/styles/21-ai-chip.css?v=11a229043e" id="mada-ai-chip-css">
+<script id="mada-ai-chip-js" src="/src/js/07-ai-chip.js?v=11a229043e"></script>
+<link rel="stylesheet" href="/src/styles/22-ai-voice.css?v=11a229043e" id="mada-ai-voice-css">
+<script id="mada-ai-voice-js" src="/src/js/08-ai-voice.js?v=11a229043e"></script>
+<script id="mada-ai-cm-js" src="/src/js/09-ai-comments.js?v=11a229043e"></script>
+<link rel="stylesheet" href="/src/styles/23-ai-ps.css?v=11a229043e" id="mada-ai-ps-css">
+<script id="mada-ai-ps-js" src="/src/js/10-ai-profile-summary.js?v=11a229043e"></script>
+<link rel="stylesheet" href="/src/styles/24-comment-delete.css?v=11a229043e" id="mada-cm-del-css">
+<script id="mada-cm-del-js" src="/src/js/11-comment-delete.js?v=11a229043e"></script>
+<link rel="stylesheet" href="/src/styles/25-verified-badge.css?v=11a229043e" id="mada-vbadge-css">
+<script id="mada-rowbtn-js" src="/src/js/12-row-button.js?v=11a229043e"></script>
+<script id="mada-ask-js" src="/src/js/13-ask-dialog.js?v=11a229043e"></script>
+<script id="mada-delchat-js" src="/src/js/14-delete-chat.js?v=11a229043e"></script>
+<script id="mada-code-js" src="/src/js/15-code-highlight.js?v=11a229043e"></script>
+<script id="mada-mentions-js" src="/src/js/16-mentions.js?v=11a229043e"></script>
+<link rel="stylesheet" href="/src/styles/26-polish.css?v=11a229043e" id="mada-polish-css">
+<link rel="stylesheet" href="/src/styles/27-design-system.css?v=11a229043e" id="mada-design-system-css">
+<link rel="stylesheet" href="/src/styles/28-liquid-glass.css?v=11a229043e" id="mada-liquid-glass-css">
+<script id="mada-liquid-glass-js" src="/src/js/17-liquid-glass.js?v=11a229043e"></script>
+<script id="mada-ai-everywhere-js" src="/src/js/18-ai-everywhere.js?v=11a229043e"></script>
 </body>
 </html>
