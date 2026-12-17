@@ -532,3 +532,16 @@ html[data-glass="off"] .ai-post-row .ai-chip.sm{
 @media (prefers-reduced-motion:reduce){.ai-post-row .ai-chip.sm{transition:none}}
 @media (forced-colors:active){
   .ai-post-row .ai-chip.sm{border:1px solid ButtonText;box-shadow:none}}
+
+/* ===== اقرأ المزيد + تهدئة الإعجاب (2026-12-17) =====
+   النص الكامل محمّل أصلًا؛ الاقتطاع بصري فقط بـ line-clamp، والتوسع
+   يزيل الفئة. رابط واضح تابع للنص بهدف لمس ≥40px، وصف شرائح AI أسفله. */
+.pb:not(.clamp){display:block;-webkit-line-clamp:unset;overflow:visible}
+.more-b{display:inline-flex;align-items:center;min-height:40px;
+  padding:2px 4px;margin:0 0 2px;color:var(--ds-cyan);
+  font-size:.88rem;font-weight:650;background:none;border:0;cursor:pointer}
+.more-b:focus-visible{outline:2px solid var(--ds-cyan);outline-offset:2px;border-radius:8px}
+/* الإعجاب: الأحمر للقلب المفعّل فقط، والعدد والحواف محايدة كالتعليق/الحفظ */
+.acts .pill.on{color:var(--tx);border-color:var(--line)}
+html[data-glass="on"] .acts .pill.on{color:var(--tx)}
+.acts .pill.on .i{color:var(--red);fill:var(--red)}
