@@ -434,19 +434,21 @@ html[data-glass] nav#nav button.add:focus-visible{
     min-width:48px;min-height:48px;margin:-16px auto 0}
   header{gap:6px}
   header h1{min-width:0}
-  #aiFab{display:inline-flex;align-items:center;gap:5px;flex:none;
-    height:44px;min-height:44px;margin:0;padding:0 11px;border-radius:999px;
-    border:1px solid color-mix(in srgb,var(--ds-violet) 55%,transparent);
-    background:color-mix(in srgb,var(--ds-violet) 22%,var(--card));
-    color:#fff;font-size:.8rem;font-weight:700}
-  :root[data-theme="light"] #aiFab{color:var(--ds-violet-deep)}
-  #aiFab svg{width:17px;height:17px;flex:none;color:var(--ds-violet)}
+  /* كبسولة مدمجة هادئة متناسقة مع أيقونات الشريط العلوي (.ib):
+     سطح محايد كجيرانها، والبنفسجي للأيقونة ولمسة حافة خفيفة فقط */
+  #aiFab{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;
+    height:38px;min-height:38px;margin:0;padding:0 9px;border-radius:999px;
+    border:1px solid color-mix(in srgb,var(--ds-violet) 28%,var(--line));
+    background:color-mix(in srgb,var(--ds-violet) 8%,color-mix(in srgb,var(--tx) 7%,transparent));
+    box-shadow:inset 0 1px 0 color-mix(in srgb,var(--tx) 14%,transparent);
+    color:var(--tx);font-size:.75rem;font-weight:650;line-height:1}
+  #aiFab svg{width:16px;height:16px;flex:none;color:var(--ds-violet)}
   #aiFab .ai-fab-l{display:none}
 }
 @media (max-width:380px){
   header h1{font-size:1.15rem}
   /* شاشات ضيقة: أيقونة فقط حتى لا يزحم العنوان/البحث/الإشعارات */
-  #aiFab{padding:0 13px}
+  #aiFab{width:38px;padding:0}
   #aiFab .ai-fab-s{display:none}
 }
 @media (min-width:900px){
