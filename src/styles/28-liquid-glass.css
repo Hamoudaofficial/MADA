@@ -1,20 +1,17 @@
-/* MADA Liquid Glass — iOS 26-inspired unified layer (loads last, wins conflicts).
-   Apple HIG: glass = floating control/navigation layer, not content.
-   Real backdrop blur is capped to ~6 floating surfaces; cards/buttons use
-   gradient + rim + specular only, so scrolling lists stay fast. */
+/* MADA Liquid Glass — unified layer (loads last, wins conflicts).
+   Glass ON = real see-through: translucent surface + backdrop blur on the
+   floating layer, NO fake specular/reflection gradients. Glass OFF = solid
+   calm surfaces, no transparency or blur anywhere. */
 html[data-glass="on"]{
-  --lgx:50%;--lgy:0%;
-  --lg-spec:radial-gradient(120% 90% at var(--lgx) var(--lgy),rgba(255,255,255,.34),rgba(255,255,255,0) 46%);
   --lg-drop:0 14px 36px rgba(0,0,0,.42),0 3px 10px rgba(0,0,0,.24);
   --lg-spring:cubic-bezier(.34,1.8,.64,1);
 }
 html[data-glass="on"][data-theme="light"]{
-  --lg-spec:radial-gradient(120% 90% at var(--lgx) var(--lgy),rgba(255,255,255,.95),rgba(255,255,255,0) 48%);
   --lg-drop:0 14px 34px rgba(40,80,100,.22),0 3px 10px rgba(40,80,100,.12);
 }
 /* ---- floating control layer: real glass (blur capped here) ---- */
 html[data-glass="on"] :is(nav#nav,.tabs,#toast,.sh,.sb-sh,.lp-pk){
-  background:var(--lg-spec),var(--lg-tint),color-mix(in srgb,var(--card2) 42%,transparent);
+  background:var(--lg-tint),color-mix(in srgb,var(--card2) 30%,transparent);
   border:1px solid var(--lg-bd);
   box-shadow:var(--lg-rim),var(--lg-drop);
   -webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);
@@ -22,33 +19,25 @@ html[data-glass="on"] :is(nav#nav,.tabs,#toast,.sh,.sb-sh,.lp-pk){
 html[data-glass="on"] nav#nav{border-radius:999px}
 html[data-glass="on"] .tabs{border-radius:999px}
 html[data-glass="on"] #toast{border-radius:999px}
-/* Chromium-only true refraction (SVG displacement); others keep frosted glass */
-@media not (prefers-reduced-transparency:reduce){
-  html[data-glass="on"][data-refract] :is(nav#nav,.tabs,#toast){
-    -webkit-backdrop-filter:url(#mada-refract) blur(7px) saturate(1.9) brightness(1.08);
-    backdrop-filter:url(#mada-refract) blur(7px) saturate(1.9) brightness(1.08);
-  }
-}
 /* sliding lens bubble: brighter, chromatic rim */
 html[data-glass="on"] .gn-b{
-  background:var(--lg-spec),linear-gradient(180deg,rgba(143,233,243,.34),rgba(143,155,255,.18));
+  background:linear-gradient(180deg,rgba(143,233,243,.34),rgba(143,155,255,.18));
 }
 /* ---- content layer: lit material, NO backdrop blur (Apple rule + perf) ---- */
 html[data-glass="on"] :is(.post,.card,.sb-pl,.sb-card,.sb-lv,.st-card,.mc,.msec,.note,.au-card){
-  background:var(--lg-spec),var(--lg-tint),color-mix(in srgb,var(--card) 88%,transparent);
+  background:var(--lg-tint),color-mix(in srgb,var(--card) 88%,transparent);
   border:1px solid var(--lg-bd);
   box-shadow:var(--lg-rim),0 10px 26px rgba(0,0,0,.26);
   -webkit-backdrop-filter:none;backdrop-filter:none;
 }
 html[data-glass="on"] .sb-hero{
-  background:radial-gradient(130% 120% at var(--lgx) var(--lgy),rgba(143,233,243,.38),transparent 52%),
-    linear-gradient(150deg,rgba(32,168,207,.34),rgba(106,76,240,.34) 70%),color-mix(in srgb,var(--card) 72%,transparent);
+  background:linear-gradient(150deg,rgba(32,168,207,.34),rgba(106,76,240,.34) 70%),color-mix(in srgb,var(--card) 72%,transparent);
   border:1px solid rgba(255,255,255,.34);
   box-shadow:var(--lg-rim),0 18px 44px rgba(32,120,180,.32);
 }
 /* icon buttons: remove per-button blur (was dozens of backdrop reads) */
 html[data-glass="on"] .ib{
-  background:var(--lg-spec),var(--lg-tint);
+  background:var(--lg-tint);
   border:1px solid var(--lg-bd);
   -webkit-backdrop-filter:none;backdrop-filter:none;border-radius:999px;
 }
@@ -62,7 +51,7 @@ html[data-glass="on"] :is(.ib,.pill,.btn,.sb-cta,.seg button,.gb):active{
 }
 html[data-glass="on"] :is(.tabs button,nav button):active{transform:scale(.9)}
 html[data-glass="on"] .gp-fx{
-  background:var(--lg-spec),linear-gradient(180deg,rgba(143,233,243,.30),rgba(143,155,255,.14));
+  background:linear-gradient(180deg,rgba(143,233,243,.30),rgba(143,155,255,.14));
   box-shadow:var(--lg-rim),0 6px 20px rgba(0,0,0,.3);
   border:1px solid rgba(255,255,255,.4);
 }
@@ -93,15 +82,12 @@ html[data-glass="on"] .gp-fx{
   }
 }
 
-/* ---- frame-smoothness / lag tier (measured: blur+refraction+card paint) ---- */
+/* ---- frame-smoothness / lag tier (measured: blur+card paint) ---- */
 .post{content-visibility:auto;contain-intrinsic-size:auto 340px}
 @media (max-width:640px){
   
 }
 
-html[data-perf="low"][data-glass="on"][data-refract] :is(nav#nav,.tabs,#toast){
-  -webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);
-}
 html[data-perf="low"][data-glass="on"] :is(.post,.card,.sb-pl,.sb-card,.sb-lv,.st-card,.mc,.msec,.note,.au-card){
   box-shadow:var(--lg-rim),0 4px 12px rgba(0,0,0,.2);
 }
@@ -124,6 +110,8 @@ html[data-glass="off"] :is(.cp [data-dr],.btn-ghost){
 }
 html[data-glass="off"] :is(.ib,.gb,.tabs button,.seg button,.pill,.mlb button){color:var(--tx)}
 html[data-glass="off"] .gsw[aria-checked="true"] i{background:var(--ink)}
+html[data-glass="off"] :is(.post,.card,.sb-pl,.sb-card,.sb-lv,.st-card,.note,.empty,.ai-row,.ai-chip,.ai-sug,.ai-sum,.ai-psbox,.media){background:var(--card);border:1px solid var(--line);box-shadow:none}
+html[data-glass="off"] .ai-aurora{display:none}
 @media (forced-colors:active){
   html[data-glass="off"] :is(.cp .btn,.cp-acts .btn){
     background:ButtonFace!important;color:ButtonText!important;border:1px solid ButtonText;box-shadow:none;
@@ -190,16 +178,14 @@ html[data-glass="off"] .gsw[aria-checked="true"] i{background:var(--ink)}
 
 /* glass: neutral material, faint primary tint only, calmer saturation */
 html[data-glass="on"]{
-  --lg-tint:linear-gradient(160deg,rgba(255,255,255,.07),rgba(53,196,216,.04) 60%,rgba(255,255,255,.02));
-  --lg-spec:radial-gradient(120% 90% at var(--lgx) var(--lgy),rgba(255,255,255,.16),rgba(255,255,255,0) 46%);
-  --lg-rim:inset 0 1px 1px rgba(255,255,255,.4),inset 0 -1px 1px rgba(255,255,255,.08),
+  --lg-tint:linear-gradient(160deg,rgba(255,255,255,.04),rgba(53,196,216,.02) 60%,rgba(255,255,255,.01));
+  --lg-rim:inset 0 1px 1px rgba(255,255,255,.28),inset 0 -1px 1px rgba(255,255,255,.08),
     inset 1px 0 1px rgba(255,255,255,.12),inset -1px 0 1px rgba(255,255,255,.12);
   --lg-bd:rgba(255,255,255,.14);
-  --lg-blur:blur(16px) saturate(1.25) brightness(1.03);
+  --lg-blur:blur(20px) saturate(1.3) brightness(1.02);
 }
 html[data-glass="on"][data-theme="light"]{
-  --lg-tint:linear-gradient(160deg,rgba(255,255,255,.78),rgba(240,246,248,.6));
-  --lg-spec:radial-gradient(120% 90% at var(--lgx) var(--lgy),rgba(255,255,255,.7),rgba(255,255,255,0) 48%);
+  --lg-tint:linear-gradient(160deg,rgba(255,255,255,.55),rgba(240,246,248,.42));
   --lg-rim:inset 0 1px 1px #fff,inset 0 -1px 1px rgba(255,255,255,.6);
   --lg-bd:rgba(20,40,55,.12);
 }
@@ -209,12 +195,12 @@ html[data-glass="on"][data-theme="light"]{
 html[data-perf="low"][data-glass="on"]{--lg-blur:blur(7px) saturate(1.1) brightness(1.01)}
 /* content cards: solid neutral surface, hairline, soft neutral shadow */
 html[data-glass="on"] :is(.post,.card,.sb-pl,.sb-card,.sb-lv,.st-card,.mc,.msec,.note,.au-card){
-  background:color-mix(in srgb,var(--card) 94%,transparent);
+  background:color-mix(in srgb,var(--card) 88%,transparent);
   border:1px solid var(--line);
   box-shadow:var(--ds-shadow-card);
 }
 html[data-glass="on"] .ib{
-  background:color-mix(in srgb,var(--card2) 70%,transparent);
+  background:color-mix(in srgb,var(--card2) 52%,transparent);
   border:1px solid var(--line);box-shadow:none;
 }
 html[data-glass="on"] .gn-b{
