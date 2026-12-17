@@ -32,18 +32,9 @@ function openMenu(btn){
  m.innerHTML='<button type="button" role="menuitem" data-cdm="del">'+TRASH+'<span>'+L("حذف","Delete")+'</span></button>';
  row.appendChild(m);btn.setAttribute("aria-expanded","true");m.querySelector("button").focus();
 }
-function ask(msg,sub){
- return new Promise(res=>{
-  const prev=document.activeElement,d=document.createElement("div");d.className="cm-dlg";
-  d.innerHTML='<div class="cm-dlg-b" role="alertdialog" aria-modal="true" aria-labelledby="cmdt"><div class="cm-dlg-i">'+TRASH+'</div><h4 id="cmdt"></h4>'+(sub?'<p></p>':'')+'<div class="cm-dlg-a"><button type="button" data-no></button><button type="button" data-ok></button></div></div>';
-  d.querySelector("h4").textContent=msg;if(sub)d.querySelector("p").textContent=sub;
-  const no=d.querySelector("[data-no]"),ok=d.querySelector("[data-ok]");no.textContent=L("إلغاء","Cancel");ok.textContent=L("حذف","Delete");
-  const end=v=>{document.removeEventListener("keydown",kd,true);d.remove();if(prev&&prev.isConnected&&prev.focus)try{prev.focus()}catch(e){}res(v)};
-  const kd=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();end(false)}else if(e.key==="Tab"){e.preventDefault();(document.activeElement===no?ok:no).focus()}};
-  d.addEventListener("click",e=>{e.stopPropagation();if(e.target===d||e.target===no)end(false);else if(e.target===ok)end(true)});
-  document.addEventListener("keydown",kd,true);document.body.appendChild(d);no.focus();
- });
-}
+// Reuse the shared dialog (13-ask-dialog.js, loaded before any click can
+// happen) instead of a second copy of the same markup/focus logic.
+const ask=(msg,sub)=>window.madaAsk?madaAsk(msg,sub):Promise.resolve(confirm(msg));
 async function del(row){
  const id=row.dataset.cid,pid=curPid(),sh=document.getElementById("sheet");if(!id||!pid||!sh)return;
  const rows=[...sh.querySelectorAll(".row[data-cid]")],kill=new Set([id]);

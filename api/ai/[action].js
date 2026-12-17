@@ -365,7 +365,7 @@ async function providerHealth(req, res) {
   if (req.method !== "POST") return fail(res, 405, "bad_request");
   const u = await authUser(req); if (!u) return fail(res, 401, "unauthorized");
   const admins = (E.AI_ADMIN_USER_IDS || "").split(",").map(s => s.trim()).filter(Boolean);
-  if (admins.length && !admins.includes(u.id)) return fail(res, 403, "bad_request");
+  if (!admins.length || !admins.includes(u.id)) return fail(res, 403, "bad_request"); // fail closed: no admin list configured = endpoint disabled
   if (Date.now() - _healthCache.at > 300000 || !_healthCache.data) {
     const providers = [];
     for (const p of ["groq", "openrouter", "sambanova", "gemini", "cloudflare"]) providers.push(await probe(p));
@@ -398,6 +398,9 @@ async function simple(action, req, res) {
 async function complete(user, req, prompt, sys) {
   const order = pickOrder(prompt, { private: false, region: blockedRegion(req.headers["x-vercel-ip-country"]), attachments: false });
   if (!order.length) return null;
+  if (inFlight.has(user.id)) return null; // one AI request per user at a time, shared with chat
+  inFlight.add(user.id);
+  try {
   if (!(await takeQuota(user.id))) return "quota";
   const charge = await consumeCredits(user);
   if (charge.error) { await refundQuota(user.id); return charge.error; }
@@ -411,6 +414,7 @@ async function complete(user, req, prompt, sys) {
   } catch (e) {}
   if (!out.trim()) { await refundQuota(user.id); await refundCredits(user, charge.units || 0); return null; }
   return out.trim().slice(0, 4000);
+  } finally { inFlight.delete(user.id); }
 }
 async function assist(req, res) {
   if (req.method !== "POST") return fail(res, 405, "bad_request");
@@ -484,12 +488,13 @@ async function chat(req, res) {
   const order = pickOrder(text, { private: priv, region, mode, attachments: !!(b.attachments && b.attachments.length) });
   if (!order.length) return res.status(503).json({ error: region ? "region_restricted" : "providers_busy" });
   if (inFlight.has(user.id)) return fail(res, 429, "rate_limited");
-  if (!(await takeQuota(user.id))) return fail(res, 429, "quota_exceeded");
-  const charge = await consumeCredits(user);
-  if (charge.error) { await refundQuota(user.id); return fail(res, charge.error === "providers_busy" ? 503 : 402, charge.error); }
-  inFlight.add(user.id);
+  inFlight.add(user.id); // lock before any await: check-then-add across awaits let parallel requests both pass
+  let charge = { units: 0 };
   try {
-    let conv = b.conversation_id;
+    if (!(await takeQuota(user.id))) return fail(res, 429, "quota_exceeded");
+    charge = await consumeCredits(user);
+    if (charge.error) { await refundQuota(user.id); return fail(res, charge.error === "providers_busy" ? 503 : 402, charge.error); }
+    let conv = typeof b.conversation_id === "string" && /^[0-9a-f-]{36}$/i.test(b.conversation_id) ? b.conversation_id : null;
     if (conv) {
       const ok = await q("select 1 from ai_conversations where id=$1 and user_id=$2", [conv, user.id]).catch(() => []);
       if (!ok.length) conv = null;

@@ -111,5 +111,5 @@ document.addEventListener("click",async e=>{
 const app=document.getElementById("app");
 if(app){let q=0;const go2=()=>{q=0;try{syncFab();decorateComposer(app);decoratePosts(app);decorateProfile(app)}catch(e){}};
  new MutationObserver(()=>{if(!q)q=requestAnimationFrame(go2)}).observe(app,{childList:true,subtree:true});go2()}
-setInterval(syncFab,4000);
+setInterval(()=>{if(!document.hidden)syncFab()},8000);
 })();

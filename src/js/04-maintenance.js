@@ -36,7 +36,7 @@ g("mmB").addEventListener("click",function(){if(busy)return;busy=true;var b=this
 g("mmA").addEventListener("click",function(){adminLogin=true;try{sessionStorage.setItem(FLAG,"1")}catch(e){}render()});
 madaSb.auth.onAuthStateChange(function(){setTimeout(role,0)});
 try{madaSb.channel("mada-maint").on("postgres_changes",{event:"*",schema:"public",table:"app_settings",filter:"key=eq.maintenance"},function(p){if(p&&p.new&&p.new.value)apply(p.new.value);else load()}).subscribe()}catch(e){}
-setInterval(load,30000);
+setInterval(function(){if(!document.hidden)load()},60000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)load()});
 addEventListener("online",load);
 new MutationObserver(function(){if(M.enabled)render()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});

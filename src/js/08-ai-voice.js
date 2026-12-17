@@ -3,7 +3,7 @@
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const TTS="speechSynthesis" in window&&"SpeechSynthesisUtterance" in window;
 const Z={st:"idle",full:false,auto:false,rec:null,fin:"",last:"",err:null,drop:false,reading:false,bot:null,spoken:0,q:0,gen:0,done:false,lang:null,nsp:0,msg:"",ov:null,prev:null,unl:false};
-const T=(a,e)=>L(a,e);
+const T=L,need=()=>madaCurrentUser?0:(toast(T("سجّل الدخول لاستخدام MADA AI.","Sign in to use MADA AI.")),1),busy=()=>window.madaAiCtl&&madaAiCtl.busy();
 const ar=()=>/^ar/i.test(navigator.language||"")?navigator.language:"ar-SA";
 const other=()=>/^ar/i.test(navigator.language||"")?"en-US":(navigator.language||"en-US");
 const muted=()=>!!madaPrefs.aimute;
@@ -13,24 +13,24 @@ const clean=t=>String(t||"").replace(/```[\s\S]*?(```|$)/g," ").replace(/`([^`]*
 const MIC='<svg class="ai-s" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const XI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const micLabel=()=>Z.st==="listening"?T("إيقاف التسجيل وإرسال","Stop recording and send"):Z.st==="speaking"||Z.st==="thinking"?T("مقاطعة الرد والتحدث","Interrupt and speak"):T("اضغط للتحدث","Tap to speak");
-const STAT={idle:["اضغط الميكروفون للتحدث","Tap the mic to speak"],listening:["أستمع إليك…","Listening…"],thinking:["يفكّر…","Thinking…"],speaking:["يتحدّث… اضغط الميكروفون للمقاطعة","Speaking… tap the mic to interrupt"]};
-const inp=()=>window.madaAiCtl?madaAiCtl.input():null;
+const STAT={idle:["اضغط الميكروفون للتحدث","Tap the mic to speak"],listening:["أستمع إليك…","Listening…"],thinking:["يفكّر…","Thinking…"],speaking:["يتحدّث… اضغط للمقاطعة","Speaking… tap to interrupt"]};
+const inp=()=>window.madaAiCtl&&madaAiCtl.input();
 function paint(){
  const m=document.getElementById("aiMic");
- if(m){m.dataset.s=Z.st;m.setAttribute("aria-pressed",Z.st==="listening"?"true":"false");m.setAttribute("aria-label",micLabel())}
+ if(m){m.dataset.s=Z.st;m.setAttribute("aria-pressed",String(Z.st==="listening"));m.setAttribute("aria-label",micLabel())}
  const sp=Z.st==="speaking",v=document.querySelector("#aiVs [data-ai-voice]"),s=document.querySelector("#aiVs [data-ai-vstop]");
  if(v)v.hidden=sp;if(s)s.hidden=!sp;
 }
 const AV={idle:"idle",listening:"listening",thinking:"listening",speaking:"speaking"};
 function opaint(){
- const d=Z.ov;if(!d)return;d.dataset.s=Z.st;
- d.querySelector(".aiv-st").textContent=Z.msg||T(STAT[Z.st][0],STAT[Z.st][1]);
- const mic=d.querySelector(".aiv-mic");mic.setAttribute("aria-pressed",Z.st==="listening"?"true":"false");mic.setAttribute("aria-label",micLabel());
- d.querySelector("[data-aiv=vstop]").hidden=Z.st!=="speaking";
- const v=d.querySelector(".aiv-av"),s="/assets/avatar/"+AV[Z.st]+".mp4";
+ const d=Z.ov;if(!d)return;d.dataset.s=Z.st;const q=s=>d.querySelector(s);
+ q(".aiv-st").textContent=Z.msg||T(STAT[Z.st][0],STAT[Z.st][1]);
+ const mic=q(".aiv-mic");mic.setAttribute("aria-pressed",String(Z.st==="listening"));mic.setAttribute("aria-label",micLabel());
+ q("[data-aiv=vstop]").hidden=Z.st!=="speaking";
+ const v=q(".aiv-av"),s="/assets/avatar/"+AV[Z.st]+".mp4";
  if(v.dataset.s!==s){v.dataset.s=s;v.src=s}
  v.play().catch(()=>{});
- const mu=d.querySelector("[data-aiv=mute]");mu.setAttribute("aria-pressed",muted()?"true":"false");
+ const mu=q("[data-aiv=mute]");mu.setAttribute("aria-pressed",String(muted()));
  mu.querySelector(".t").textContent=muted()?T("تشغيل الصوت","Unmute"):T("كتم الصوت","Mute");
 }
 const set=s=>{Z.st=s;paint();opaint()};
@@ -53,6 +53,8 @@ function nospeech(){
 }
 function unlock(){if(!TTS||Z.unl||muted())return;Z.unl=true;try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 function stopSpeech(){Z.gen++;Z.q=0;if(TTS){try{speechSynthesis.cancel()}catch(e){}}}
+const halt=()=>{stopSpeech();Z.reading=false;Z.bot=null;Z.done=false};
+const dropRec=()=>{if(Z.rec){Z.drop=true;try{Z.rec.abort()}catch(e){}Z.rec=null}};
 function begin(){
  let r;try{r=new SR()}catch(e){return notice("unsupported")}
  Z.rec=r;Z.fin="";Z.last="";Z.err=null;Z.drop=false;Z.msg="";
@@ -71,7 +73,7 @@ function begin(){
  try{r.start();set("listening")}catch(e){Z.rec=null;notice("error")}
 }
 function listen(){
- if(!madaCurrentUser){toast(T("سجّل الدخول لاستخدام MADA AI.","Sign in to use MADA AI."));return}
+ if(need())return;
  if(!SR)return notice("unsupported");
  if(Z.rec||Z.st==="listening")return;
  unlock();stopSpeech();begin();
@@ -81,7 +83,7 @@ function submit(tx){
  const i=inp();if(i&&!Z.full){i.value="";i.dispatchEvent(new Event("input",{bubbles:true}))}
  if(!window.madaAiSend)return notice("error");
  stopSpeech();Z.reading=true;Z.bot=null;Z.spoken=0;Z.done=false;set("thinking");
- Promise.resolve(madaAiSend(tx)).then(()=>{if(Z.st==="thinking"&&!Z.bot){Z.reading=false;set("idle")}},()=>{if(Z.st==="thinking"){Z.reading=false;set("idle")}});
+ Promise.resolve(madaAiSend(tx)).finally(()=>{if(Z.st==="thinking"&&!Z.bot){Z.reading=false;set("idle")}});
 }
 function finishTurn(){
  Z.reading=false;Z.bot=null;Z.done=false;Z.spoken=0;Z.q=0;set("idle");
@@ -110,50 +112,49 @@ function flush(b,final){
  }
  Z.spoken=from;
 }
+const capBot=b=>{if(Z.full)cap(clean(b.text).slice(-220))};
 function onDelta(b){
  if(!Z.reading)return;
  if(Z.bot!==b){Z.bot=b;Z.spoken=0}
- if(Z.full)cap(clean(b.text).slice(-220));
+ capBot(b);
  if(TTS&&!muted())flush(b,false);
 }
 function onDone(b){
  if(!Z.reading)return;
- Z.bot=b;Z.done=true;
- if(Z.full)cap(clean(b.text).slice(-220));
+ Z.bot=b;Z.done=true;capBot(b);
  if(b.err||/^\(.*\)$/.test(b.text||"")||!TTS||muted()){finishTurn();return}
  flush(b,true);if(Z.q===0)finishTurn();
 }
 function interrupt(){
- stopSpeech();Z.reading=false;Z.bot=null;Z.done=false;
- if(window.madaAiCtl&&madaAiCtl.busy())madaAiCtl.abort();
+ halt();
+ if(busy())madaAiCtl.abort();
  set("idle");listen();
 }
 function micPress(){
- if(!madaCurrentUser){toast(T("سجّل الدخول لاستخدام MADA AI.","Sign in to use MADA AI."));return}
+ if(need())return;
  if(Z.st==="listening"&&Z.rec){try{Z.rec.stop()}catch(e){}return}
- if(Z.st==="speaking"||Z.st==="thinking"||(window.madaAiCtl&&madaAiCtl.busy())){interrupt();return}
+ if(Z.st==="speaking"||Z.st==="thinking"||busy()){interrupt();return}
  listen();
 }
 function build(){
  const d=document.createElement("div");d.id="aiVoice";d.className="aiv";d.dataset.s="idle";
- d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label",T("محادثة صوتية مع MADA AI","Voice chat with MADA AI"));
- const C=madaAiChip;
- d.innerHTML='<div class="aiv-bg" aria-hidden="true"></div><div class="aiv-frame"><span class="aiv-tag" aria-hidden="true">MADA AI · 3D</span><video class="aiv-av" poster="/assets/avatar/poster.jpg" muted loop playsinline preload="none" aria-hidden="true"></video></div><p class="aiv-st" role="status" aria-live="polite"></p><p class="aiv-cap" dir="auto"></p><div class="aiv-act"><button type="button" class="aiv-b aiv-mic" data-aiv="mic">'+MIC+'</button><button type="button" class="aiv-b aiv-end" data-aiv="end" aria-label="'+esc(T("إنهاء المحادثة الصوتية","End voice chat"))+'">'+XI+'</button></div><div class="aiv-alt">'+C.html("write",T("اكتب بدلًا من ذلك","Type instead"),'data-aiv="type"')+C.html("listen",T("كتم الصوت","Mute"),'data-aiv="mute" aria-pressed="false"')+C.html("stop",T("إيقاف الصوت","Stop voice"),'data-aiv="vstop" hidden')+'</div>';
+ d.role="dialog";d.ariaModal="true";d.ariaLabel=T("محادثة صوتية مع MADA AI","Voice chat with MADA AI");
+ const C=madaAiChip,ty=T("اكتب رسالتك…","Type your message…");
+ d.innerHTML='<div class="aiv-frame"><video class="aiv-av" poster="/assets/avatar/poster.jpg" muted loop playsinline preload="none" aria-hidden="true"></video></div><p class="aiv-st" role="status" aria-live="polite"></p><p class="aiv-cap" dir="auto"></p><div class="aiv-act"><button class="aiv-b aiv-mic" data-aiv="mic">'+MIC+'</button><button class="aiv-b aiv-end" data-aiv="end" aria-label="'+esc(T("إنهاء المحادثة الصوتية","End voice chat"))+'">'+XI+'</button></div><form class="aiv-ty" hidden><input dir="auto" maxlength="8000" aria-label="'+ty+'" placeholder="'+ty+'"><button class="aiv-b" aria-label="'+esc(T("إرسال","Send"))+'"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form><div class="aiv-alt">'+C.html("write",T("اكتب بدلًا من ذلك","Type instead"),'data-aiv="type" aria-expanded="false"')+C.html("listen",T("كتم الصوت","Mute"),'data-aiv="mute" aria-pressed="false"')+C.html("stop",T("إيقاف الصوت","Stop voice"),'data-aiv="vstop" hidden')+'</div>';
  return d;
 }
 function openFull(){
- if(!madaCurrentUser){toast(T("سجّل الدخول لاستخدام MADA AI.","Sign in to use MADA AI."));return}
+ if(need())return;
  if(Z.ov)return;
  Z.prev=document.activeElement;Z.full=true;Z.auto=true;Z.msg="";
  Z.ov=build();document.body.appendChild(Z.ov);set(Z.st==="listening"?"listening":"idle");
- if(muted())cap(T("الصوت مكتوم من إعدادات الدردشة — ستظهر الردود نصًا فقط.","Sound is muted in chat settings — replies will appear as text only."));
+ if(muted())cap(T("الصوت مكتوم — الردود نص فقط.","Muted — replies as text only."));
  const e=Z.ov.querySelector(".aiv-end");if(e)e.focus();
  listen();
 }
 function end(){
- if(Z.rec){Z.drop=true;try{Z.rec.abort()}catch(e){}Z.rec=null}
- if(Z.reading||Z.q)stopSpeech();
- Z.reading=false;Z.bot=null;Z.done=false;Z.auto=false;Z.full=false;Z.msg="";
+ dropRec();halt();
+ Z.auto=false;Z.full=false;Z.msg="";
  if(Z.ov){Z.ov.remove();Z.ov=null;if(Z.prev&&Z.prev.isConnected)Z.prev.focus()}
  if(Z.st!=="idle")set("idle");
 }
@@ -162,21 +163,26 @@ document.addEventListener("click",e=>{
  const a=b.dataset.aiv;
  if(b.hasAttribute("data-ai-mic")||a==="mic")micPress();
  else if(b.hasAttribute("data-ai-voice"))openFull();
- else if(b.hasAttribute("data-ai-vstop")||a==="vstop"){stopSpeech();Z.reading=false;Z.bot=null;Z.done=false;Z.auto=false;set("idle")}
- else if(a==="mute"){madaPrefs={...madaPrefs,aimute:!muted()};madaSb.auth.updateUser({data:{prefs:madaPrefs}});if(muted()){stopSpeech();Z.reading=false;Z.bot=null;Z.done=false;if(Z.st==="speaking")set("idle")}opaint()}
+ else if(b.hasAttribute("data-ai-vstop")||a==="vstop"){halt();Z.auto=false;set("idle")}
+ else if(a==="mute"){madaPrefs={...madaPrefs,aimute:!muted()};madaSb.auth.updateUser({data:{prefs:madaPrefs}});if(muted()){halt();if(Z.st==="speaking")set("idle")}opaint()}
  else if(a==="end")end();
- else if(a==="type"){end();const i=inp();if(i)i.focus()}
+ else if(a==="type"){const f=Z.ov.querySelector(".aiv-ty");f.hidden=!f.hidden;b.ariaExpanded=String(!f.hidden);if(f.hidden){Z.auto=true;if(Z.st==="idle"&&SR)listen()}else{Z.auto=false;dropRec();if(Z.st==="listening")set("idle");unlock();f.querySelector("input").focus()}}
+});
+document.addEventListener("submit",e=>{
+ const f=e.target;if(!f.classList.contains("aiv-ty"))return;e.preventDefault();
+ const i=f.querySelector("input"),tx=i.value.trim();if(!tx||busy())return;
+ i.value="";unlock();submit(tx);
 });
 document.addEventListener("keydown",e=>{
  if(!Z.ov)return;
  if(e.key==="Escape"){e.preventDefault();end();return}
- if(e.key==="Tab"){const f=[...Z.ov.querySelectorAll("button:not([hidden])")];if(!f.length)return;const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}
+ if(e.key==="Tab"){const f=[...Z.ov.querySelectorAll("button,input")].filter(x=>!x.closest("[hidden]"));if(!f.length)return;const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}
 });
-const quiet=()=>{if(Z.rec){Z.drop=true;try{Z.rec.abort()}catch(e){}}if(Z.reading||Z.q)stopSpeech();const v=Z.ov&&Z.ov.querySelector(".aiv-av");if(v)v.pause()};
+const quiet=()=>{dropRec();if(Z.reading||Z.q)stopSpeech();const v=Z.ov&&Z.ov.querySelector(".aiv-av");if(v)v.pause()};
 addEventListener("pagehide",quiet);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)quiet()});
 window.madaAiVoice={
- mic:()=>'<button type="button" id="aiMic" class="ai-btn ai-mic" data-ai-mic data-s="'+Z.st+'" aria-pressed="'+(Z.st==="listening")+'" aria-label="'+esc(micLabel())+'">'+MIC+'</button>',
- row:()=>{const sp=Z.st==="speaking",C=madaAiChip;return '<div class="ai-vs" id="aiVs">'+C.html("voice",T("محادثة صوتية","Voice chat"),'data-ai-voice aria-label="'+esc(T("محادثة صوتية","Voice chat"))+'"'+(sp?" hidden":""))+C.html("stop",T("إيقاف الصوت","Stop voice"),'data-ai-vstop aria-label="'+esc(T("إيقاف الصوت","Stop voice"))+'"'+(sp?"":" hidden"))+'</div>'},
+ mic:()=>'<button id="aiMic" class="ai-btn ai-mic" data-ai-mic data-s="'+Z.st+'" aria-pressed="'+(Z.st==="listening")+'" aria-label="'+esc(micLabel())+'">'+MIC+'</button>',
+ row:()=>{const sp=Z.st==="speaking",C=madaAiChip,v=T("محادثة صوتية","Voice chat"),t=T("إيقاف الصوت","Stop voice");return '<div class="ai-vs" id="aiVs">'+C.html("voice",v,'data-ai-voice aria-label="'+esc(v)+'"'+(sp?" hidden":""))+C.html("stop",t,'data-ai-vstop aria-label="'+esc(t)+'"'+(sp?"":" hidden"))+'</div>'},
  delta:onDelta,done:onDone,end};
 })();
