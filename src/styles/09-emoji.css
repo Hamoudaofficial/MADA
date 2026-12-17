@@ -3,7 +3,7 @@
 .memo-b{display:inline-grid;place-items:center;flex:none;width:36px;height:36px;margin:6px 0 0;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer;padding:0}
 .cbar .memo-b{margin:0 0 5px;width:40px;height:40px}.sr .memo-b{margin:0}
 .memo-b .i{width:20px;height:20px}
-#mepk{position:fixed;inset-inline:0;bottom:0;z-index:120;max-width:640px;margin:0 auto;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px));border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;background:color-mix(in srgb,var(--card2) 94%,transparent);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);animation:ptin .2s both}
+#mepk{position:fixed;inset-inline:0;bottom:0;z-index:120;max-width:640px;margin:0 auto;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px));border-bottom:0;border-radius:24px 24px 0 0;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);animation:ptin .2s both}
 .mep-t{display:flex;gap:6px;margin-bottom:8px;overflow-x:auto}
 .mep-t button{flex:none;padding:6px 12px;border-radius:999px;color:var(--mut);font-size:.85rem;border:1px solid transparent}
 .mep-t button[aria-selected=true]{color:var(--tx)}

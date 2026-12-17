@@ -4,10 +4,10 @@
 .pf-btn svg{width:18px;height:18px;flex:none}
 .pf-btn:active{transform:scale(.96)}
 .pf-btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-.pf-btn:disabled{opacity:.55;pointer-events:none}
-.pf-main{background:linear-gradient(135deg,var(--gold),color-mix(in srgb,var(--gold) 55%,#8f9bff));color:#04121a;box-shadow:0 10px 26px -12px var(--gold)}
+.pf-btn:disabled{pointer-events:none}
+
 .pf-main.on{background:color-mix(in srgb,var(--tx) 8%,transparent);color:var(--tx);border-color:var(--line);box-shadow:none}
-.pf-sec{background:color-mix(in srgb,var(--tx) 8%,transparent);color:var(--tx);border-color:var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.pf-sec{color:var(--tx);border-color:var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .pf-sec .i{width:18px;height:18px}
 .pf-icon{padding:0;background:transparent;color:var(--mut);border-color:var(--line)}
 .pf-danger:hover,.pf-danger:focus-visible{color:var(--red);border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
@@ -15,7 +15,7 @@
 .pfc .acts .ib{width:44px;height:44px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--tx) 8%,transparent)}
 .ep-av{width:64px;height:64px;font-size:1.5rem;flex:none}
 
-.ep-card{background:color-mix(in srgb,var(--tx) 5%,transparent);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:14px}
+.ep-card{margin-bottom:14px}
 .ep-h{margin:6px 4px 8px;font-size:.85rem;color:var(--mut);font-weight:600}
 .ef{display:block;margin-bottom:12px}.ef>span{display:block;font-size:.8rem;color:var(--mut);margin-bottom:6px;font-weight:500}.ef small{display:block;margin-top:5px;font-size:.74rem;color:var(--mut)}
 .ef .ta{margin:0;border-radius:14px;width:100%}.ef textarea.ta{min-height:88px;resize:vertical}
@@ -23,7 +23,7 @@
 .ep-un{display:flex;align-items:center;gap:6px}.ep-un i{font-style:normal;color:var(--mut);font-weight:600}.ep-ct{text-align:end}
 .ep-card .btn{border-radius:16px;min-height:46px;font-weight:600;margin-bottom:0!important}
 .dur{padding:4px;border-radius:999px;background:color-mix(in srgb,var(--tx) 7%,transparent);border:1px solid var(--line)}
-.dur button{border:0;transition:background .2s,color .2s,transform .15s}
+.dur button{transition:background .2s,color .2s,transform .15s}
 .dur button:active{transform:scale(.95)}
-.dur button[aria-pressed="true"]{background:linear-gradient(135deg,var(--gold),color-mix(in srgb,var(--gold) 55%,#8f9bff));color:#04121a;font-weight:600}
+.dur button[aria-pressed="true"]{font-weight:600}
 @media(prefers-reduced-motion:reduce){.pf-btn,.dur button{transition:none}}

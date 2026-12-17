@@ -1,5 +1,5 @@
 
-.ai-chip.sm{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid color-mix(in srgb,#6366f1 38%,var(--line));background:color-mix(in srgb,#6366f1 10%,var(--card2));color:var(--tx);font:inherit;font-size:.78rem;font-weight:600;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .2s cubic-bezier(.2,.8,.2,1),background-color .2s,border-color .2s}
+.ai-chip.sm{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,#6366f1 10%,var(--card2));color:var(--tx);font:inherit;font-size:.78rem;font-weight:600;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .2s cubic-bezier(.2,.8,.2,1),background-color .2s,border-color .2s}
 .ai-chip.sm::after{content:"";position:absolute;}
 .ai-chip.sm[hidden]{display:none}
 .ai-chip.sm .ic{display:inline-grid;width:16px;height:16px;flex:none}
@@ -7,7 +7,7 @@
 .ai-chip.sm .ic svg rect{fill:currentColor}
 .ai-chip.sm:active{transform:scale(.95)}
 .ai-chip.sm[aria-busy="true"]{pointer-events:none}
-.ai-chip.sm[aria-pressed="true"]{color:#fff;border-color:transparent;background:linear-gradient(135deg,#22d3ee,#6366f1 60%,#d946ef)}
+.ai-chip.sm[aria-pressed="true"]{border-color:transparent;}
 .ai-cd,.ai-wv{display:inline-flex;align-items:center;gap:3px;height:16px}
 .ai-cd i{width:5px;height:5px;border-radius:50%;background:currentColor;animation:aiDot 1.2s ease-in-out infinite}
 .ai-cd i:nth-child(2){animation-delay:.16s}.ai-cd i:nth-child(3){animation-delay:.32s}
